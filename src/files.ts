@@ -6,7 +6,8 @@ import { join, relative, sep } from 'node:path';
 
 export type Found = { path: string; abs: string; bytes: number };
 
-/** Never part of a game: tool state, version control, OS junk, and the Homebrewt config itself. */
+/** Never part of a game: tool state, version control, OS junk, the Homebrewt config itself, and Godot editor
+ *  import metadata (*.import), which Godot writes next to images exported inside a project folder. */
 const SKIP_NAMES = new Set(['node_modules', 'Thumbs.db', 'desktop.ini', 'homebrewt.json', 't3.json', 'CLAUDE.md', 'AGENTS.md']);
 
 export async function walk(root: string): Promise<Found[]> {
@@ -14,7 +15,7 @@ export async function walk(root: string): Promise<Found[]> {
   async function go(dir: string) {
     const entries = await readdir(dir, { withFileTypes: true });
     for (const e of entries) {
-      if (e.name.startsWith('.') || SKIP_NAMES.has(e.name)) continue;
+      if (e.name.startsWith('.') || SKIP_NAMES.has(e.name) || e.name.endsWith('.import')) continue;
       const abs = join(dir, e.name);
       if (e.isDirectory()) await go(abs);
       else if (e.isFile()) {

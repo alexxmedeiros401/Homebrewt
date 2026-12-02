@@ -65,7 +65,7 @@ test('missing entry is a clear error', async () => {
 });
 
 test('walk skips dotfiles and tool files', async () => {
-  const dir = await game({ 'index.html': 'x', '.homebrewt/state.json': '{}', 'node_modules/a.js': 'x', 't3.json': '{}', 'CLAUDE.md': 'x' });
+  const dir = await game({ 'index.html': 'x', '.homebrewt/state.json': '{}', 'node_modules/a.js': 'x', 't3.json': '{}', 'CLAUDE.md': 'x', 'index.png.import': 'x' });
   assert.deepEqual((await walk(dir)).map((f) => f.path), ['index.html']);
 });
 
