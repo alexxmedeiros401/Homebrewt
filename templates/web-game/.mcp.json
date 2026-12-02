@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "homebrew-arcade": {
+      "type": "http",
+      "url": "https://mcp.thehomebrewarcade.com/mcp"
+    }
+  }
+}
