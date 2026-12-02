@@ -191,6 +191,8 @@ export default defineConfig({
   fmt: {
     ignorePatterns: [
       ".repos/**",
+      // Homebrewt kit: its own package and conventions; pack.ts must match the arcade's copy byte for byte.
+      "kit/**",
       "infra/task-cache/vendor/**",
       // Macroscope requires one glob per line; Markdown formatting corrupts it.
       ".macroscope/ignore.md",
@@ -227,6 +229,7 @@ export default defineConfig({
     ignorePatterns: [
       ".repos",
       ".repos/**",
+      "kit/**",
       "infra/task-cache/vendor/**",
       "dist",
       "dist-electron",
