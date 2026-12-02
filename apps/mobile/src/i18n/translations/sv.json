@@ -16,10 +16,10 @@
   "ece7c59acc26a52f": "Löser deltan",
   "72ff7998c0bc5796": "Checkar ut filer",
   "f999afca00c8768e": "Har stannat",
-  "1c0b60942485e277": [["organization"], " hanterar uppdateringar av T3 Code."],
-  "3790963245580be2": [
+  "1bad0754159b6714": [["organization"], " hanterar uppdateringar av Homebrewt."],
+  "8c8e14c34e94c48b": [
     ["organization"],
-    " hanterar uppdateringar av T3 Code. Bara stabila versioner kan installeras."
+    " hanterar uppdateringar av Homebrewt. Bara stabila versioner kan installeras."
   ],
   "78f24f0bffc911e5": [["organization"], " begränsar trådar till Övervakat."],
   "3d01047596ba4f86": [["organization"], " begränsar trådar till Godkänn ändringar automatiskt."],
@@ -57,7 +57,7 @@
   "173fdc5b4643db9d": "Inte installerad på den här datorn.",
   "844111bf06abda7b": "Behöver åtkomst till nyckelringen för att läsa sina cookies.",
   "5200d1e06ba2b6af": "Ingen krypteringsnyckel i nyckelringen. Logga in i webbläsaren en gång och försök sedan igen.",
-  "5ca851d41763ed6e": "Ge T3 Code Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
+  "2723d70f1e80a697": "Ge Homebrewt Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
   "0014fd338f658c7e": "Avsluta webbläsaren först så att dess cookie-databas kan läsas.",
   "a9c9b92f663fa340": "Import från den här webbläsaren går inte på den här plattformen.",
   "d8429a8868b599d8": "Systemets nyckelring kunde inte nås. Kontrollera att skrivbordets nyckelring körs och är upplåst och försök sedan igen.",
@@ -2613,23 +2613,23 @@
     ["host"],
     "."
   ],
-  "c74f5d4944999841": [
-    "Den här klienten kräver en nyare server. Uppdatera T3 Code på ",
+  "f709cfe1f99dfa86": [
+    "Den här klienten kräver en nyare server. Uppdatera Homebrewt på ",
     ["host"],
     " för att ansluta."
   ],
   "061db4286660c980": "Den här enheten är offline",
   "7ada273df5553bca": "Den här enheten läser fortfarande in sin T3 Connect-inloggning",
   "bc1e9f13486ec3a5": [["host"], " väntar på att någon ska godkänna den här enheten"],
-  "48914c27b7c236c1": [["host"], " kör en äldre T3 Code"],
+  "c4f6d3dc6d969e48": [["host"], " kör en äldre Homebrewt"],
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
   "7f1fbbeca06af652": [["host"], " är inte länkad till ditt T3 Connect-konto"],
   "a74cb03733de05dd": "T3 Connect returnerade ett fel",
   "9cb566bb725d2984": ["Tunneln för ", ["host"], " håller fortfarande på att konfigureras"],
   "57dea97fc7fb406f": ["T3 Connect är inte aktiverat för ", ["host"]],
   "ec84381209552a7a": ["Tunneln för ", ["host"], " är offline"],
-  "ff7dd3aab2eb7853": ["Tunneln fungerar, men T3 Code på ", ["host"], " svarade inte"],
-  "d5e292bd317ce0f5": ["T3 Code på ", ["host"], " skickade ett oväntat svar"],
+  "34e8723e67d22500": ["Tunneln fungerar, men Homebrewt på ", ["host"], " svarade inte"],
+  "1b4ae146c2d82b4b": ["Homebrewt på ", ["host"], " skickade ett oväntat svar"],
   "1eaee247ae41504e": ["Tunneladressen för ", ["host"], " kunde inte slås upp"],
   "e10f24b8aaffb6cc": ["Den säkra anslutningen till tunneln för ", ["host"], " misslyckades"],
   "89afd6fd3f7e1da0": ["Tunneln för ", ["host"], " nekade anslutningen"],
@@ -2639,16 +2639,16 @@
   "c987a6d0235cc6c4": "Den här enheten når inte T3 Connect",
   "8f820ec6dbabefd2": ["Den här enheten når inte tunneln för ", ["host"]],
   "5ec39810fe974f5c": ["T3 Connect kunde inte nå tunneln för ", ["host"]],
-  "51ae508ed80acee6": ["T3 Code på ", ["host"], " godtog inte den här enheten"],
-  "0bdc021cb93821d7": ["T3 Code på ", ["host"], " svarade inte"],
+  "6fdde6e45164bce9": ["Homebrewt på ", ["host"], " godtog inte den här enheten"],
+  "e78dcef236c6016c": ["Homebrewt på ", ["host"], " svarade inte"],
   "bb54c41bcdcd711b": [
     "Öppna Inställningar > Delning och åtkomst på ",
     ["host"],
     " eller kör `t3 connect status`."
   ],
-  "b3fb340aca1c3cf1": "Anslut den här enheten till internet. T3 Code återansluter av sig själv.",
-  "6c121f1343c70355": "Vänta en stund. T3 Code försöker igen av sig själv.",
-  "50aa3d832d08ed63": "Om den fortsätter att vänta, läs in igen eller starta om T3 Code på den här enheten.",
+  "124e8e820c16a006": "Anslut den här enheten till internet. Homebrewt återansluter av sig själv.",
+  "f81c217d80d5e194": "Vänta en stund. Homebrewt försöker igen av sig själv.",
+  "44b17753272562f6": "Om den fortsätter att vänta, läs in igen eller starta om Homebrewt på den här enheten.",
   "d8acbd125d2486c5": [
     "Öppna Inställningar > Delning och åtkomst på en enhet som redan är ansluten till ",
     ["host"],
@@ -2668,7 +2668,7 @@
     ["host"],
     "."
   ],
-  "2cdb53a074eaf3e2": ["Uppdatera T3 Code på ", ["host"], "."],
+  "6362829374777c3a": ["Uppdatera Homebrewt på ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Aktivera automatiskt datum och tid på den här enheten och på ",
     ["host"],
@@ -2680,18 +2680,18 @@
     ["host"],
     " och aktivera T3 Connect."
   ],
-  "5aa542d96a0586e4": "Vänta en minut. T3 Code försöker igen av sig själv.",
-  "da20a85d67fc4a71": "Vänta några minuter. T3 Code försöker igen av sig själv.",
+  "fd9fdbe2ff829dc2": "Vänta en minut. Homebrewt försöker igen av sig själv.",
+  "56d0755fd6c758ff": "Vänta några minuter. Homebrewt försöker igen av sig själv.",
   "e3f82d69d5f4af68": "Om det fortsätter att misslyckas, kopiera diagnostiken och rapportera det.",
-  "22c061bbf746d551": ["Se till att ", ["host"], " är vaken och att T3 Code körs på den."],
+  "a52189ecf953a1c6": ["Se till att ", ["host"], " är vaken och att Homebrewt körs på den."],
   "39eb7a38b5f05efa": [
     "Ett VPN eller en Tailscale-exitnod på ",
     ["host"],
     " kan blockera tunneln (port 7844). Stäng av det eller tillåt tunneln."
   ],
-  "3819e28f9f4791d8": ["Öppna eller starta om T3 Code på ", ["host"], "."],
+  "7d541965a1b94498": ["Öppna eller starta om Homebrewt på ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Se till att ", ["host"], " är vaken och online."],
-  "66be29976146fa46": "Starta om T3 Code på den här enheten.",
+  "6650de08e6a19fbc": "Starta om Homebrewt på den här enheten.",
   "a06bdd94d9a766d7": [
     "Om det fortsätter att misslyckas, ta bort ",
     ["host"],
@@ -2709,11 +2709,11 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Se till att T3 Code körs på ", ["host"], "."],
+  "4b079c60380aaac3": ["Se till att Homebrewt körs på ", ["host"], "."],
   "908211dc25baaa25": "Försök igen. Om det fortsätter att misslyckas, kopiera diagnostiken.",
   "d794ec1b0592d85a": "Den här enheten",
   "febd60fc49e52e52": ["Tunnel för ", ["host"]],
-  "77cf0dd437e97fc8": ["T3 Code på ", ["host"]],
+  "5c2d5fd3d5a0d034": ["Homebrewt på ", ["host"]],
   "19525502f7f9d83d": "Orsak",
   "142615b813f083e3": "HTTP-status",
   "5097e97ca9105f0b": "Försök",
@@ -2731,8 +2731,8 @@
     ["connectionId"],
     " är inte tillgänglig."
   ],
-  "14c3786a3f156c23": [
-    "Den här adressen kör nu en annan T3 Code-installation (",
+  "c8d2bed8fd739130": [
+    "Den här adressen kör nu en annan Homebrewt-installation (",
     ["actual"],
     ", inte ",
     ["expected"],
@@ -2759,7 +2759,7 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["T3 Code på ", ["host"], " var för upptagen för att svara."],
+  "e395271e1b654e60": ["Homebrewt på ", ["host"], " var för upptagen för att svara."],
   "8abbb805af80b2a5": "Uppgifterna för parkopplingen är ogiltiga.",
   "f0d1a3ad1f6a872f": [
     "Den adressen leder till ",
@@ -2770,12 +2770,12 @@
   "78b74c9039fcde9a": "Bara sparade bearer-miljöer kan redigeras.",
   "3aebd53b885b54da": "Den sparade bearer-uppgiften är inte tillgänglig.",
   "91944040850cf263": "Miljöns etikett får inte vara tom.",
-  "b621c5f18bf15dbe": [
-    "Uppdatera T3 Code på ",
+  "9546f04eb26dc525": [
+    "Uppdatera Homebrewt på ",
     ["host"],
     " manuellt; det kan inte uppdatera sig självt."
   ],
-  "eb5348123c451d7e": [["host"], " kom inte tillbaka med en kompatibel version av T3 Code."],
+  "55f584bf813bcdeb": [["host"], " kom inte tillbaka med en kompatibel version av Homebrewt."],
   "967e098b5f1cd486": "Tillgänglig",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Ansluter...",
@@ -2909,7 +2909,7 @@
   "95690dfe04bff138": ["Reläet råkade ut för ett internt fel (", ["reason"], ")."],
   "451052f59781a678": "Reläet fick timeout innan begäran var klar (HTTP 504). Försök igen om några minuter. Om det fortsätter att misslyckas, kopiera spårnings-ID:t när du rapporterar det.",
   "cd1b7f7fe4209f60": ["Reläet returnerade en oväntad HTTP ", ["status"], "."],
-  "9aaa21da01497d8d": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta T3 Code på den datorn och uppdatera till den senaste versionen för att återansluta.",
+  "da8d6a8f2936d44c": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta Homebrewt på den datorn och uppdatera till den senaste versionen för att återansluta.",
   "2047a3b7ca77f365": "Kunde inte läsa in reläets DPoP-bevisnyckel.",
   "9516251633488486": "Tidsgränsen nåddes vid utbyte av reläets DPoP-åtkomsttoken.",
   "1860144bdea16f13": "Tidsgränsen nåddes vid listning av reläets miljöer.",
@@ -3279,12 +3279,12 @@
   "94e485621988ab44": ["Sökväg: ", ["path"]],
   "ff56417bdb195448": ["Miljö: ", ["environment"]],
   "d4c2ae84e841347e": ["Det här tar bort ", ["count"], " grupperade projektposter."],
-  "883dcb0264d65bf1": "De trådarna och eventuella arkiverade trådar tas bort från T3 Code. Leverantörssessioner behålls.",
-  "f8991a490732b907": "Eventuella arkiverade trådar tas bort från T3 Code. Leverantörssessioner behålls.",
+  "ad9b0fbabdbcfe3f": "De trådarna och eventuella arkiverade trådar tas bort från Homebrewt. Leverantörssessioner behålls.",
+  "10f86dc3c6038978": "Eventuella arkiverade trådar tas bort från Homebrewt. Leverantörssessioner behålls.",
   "bebcd316dae945d9": "Det här tar bara bort projektposterna, inte filerna på disken.",
   "35dbd4fa0d95b57e": "Andra poster i det här grupperade projektet påverkas inte.",
   "0e54bead1984a4c7": "Den här åtgärden kan inte ångras.",
-  "fc2ffe5f298d89fa": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna T3 Code igen.",
+  "a8235c1c026cf640": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna Homebrewt igen.",
   "f35ed412353e4761": "Miljön svarade inte på PR-begäran.",
   "fbd8f6c6e68baa18": "Miljön togs bort.",
   "d08ccb18ce9f350f": "Miljöns HTTP-anslutning är inte klar.",
@@ -3524,7 +3524,7 @@
   "86fd5e56fce46f08": "Konfigurerad hook",
   "983f531acc51c3c2": "Varför får jag den här frågan?",
   "2f74dfe54d8347e3": "Full åtkomst hoppar över godkännanden, men en fråga-regel i agentens egna inställningar matchar den här åtgärden, så den frågar ändå. Ta bort eller begränsa regeln för att slippa de här frågorna.",
-  "ec72bcb7a2beb08b": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. T3 Code kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
+  "0dc275a095da9c2d": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. Homebrewt kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
   "1c7d050a23500052": [
     [
       "count",
@@ -5459,15 +5459,15 @@
   "b6696b946a92478c": [["name"], " (installation, när klar)"],
   "28876a1af0f91aaf": [["name"], " (installation)"],
   "88cabe9d3d76aa3c": [["name"], " (när klar)"],
-  "1d532ae8b2574e59": [
+  "878e5b98ccca24fb": [
     "Den här prompten är längre än ",
     ["maxLength"],
-    " tecken, så T3 Code öppnade den inte."
+    " tecken, så Homebrewt öppnade den inte."
   ],
-  "6c259b0d84925fb1": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. T3 Code öppnade den inte.",
-  "5ce2e1997e265e92": "Den här länken pekar på en pull request som T3 Code inte kan läsa.",
+  "12f677dd2a356979": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. Homebrewt öppnade den inte.",
+  "c506c563f7bb37e7": "Den här länken pekar på en pull request som Homebrewt inte kan läsa.",
   "7e2a2a42f64ae9aa": "Den här länken har ingen prompt.",
-  "a1c2c8fb58478ef7": "Den här länken pekar på ett repo som T3 Code inte kan läsa.",
+  "0f1e82102a5646cd": "Den här länken pekar på ett repo som Homebrewt inte kan läsa.",
   "f6dd82054d2c8b75": [
     "När du stoppar skickar ",
     ["environment"],
@@ -5761,7 +5761,7 @@
   "5d4dcc8a1fbee6bf": "Förhandsversion",
   "11d80d67a8861a8c": "Beta",
   "72204cfcf2944f48": "Mobil kontrollyta för dina aktiva kodmiljöer",
-  "4dff75c6cde64b6e": "T3 Code, trådar",
+  "4160d29601410c3a": "Homebrewt, trådar",
   "fef8fba3d31d6e90": ["Försök ladda upp ", ["name"], " igen"],
   "c487d01b5d9e8bf4": ["Laddar upp ", ["name"], ", ", ["percent"], " %"],
   "6958c12e7c5bf16f": "Försök igen",
@@ -6755,12 +6755,12 @@
     ["reason"],
     " Du kan fortfarande använda den strömmade webbläsaren för den här fliken."
   ],
-  "dfeb121b3d5b58c6": ["Uppdatera T3 Code på ", ["environment"]],
+  "0d65fd5d5b753bd4": ["Uppdatera Homebrewt på ", ["environment"]],
   "75468727bc97f171": ["Inte ansluten till ", ["environment"]],
   "ef0966762e0bc8a2": ["Kan inte nå ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "463bff0d54d807bf": [
     ["environment"],
-    " kör en version av T3 Code som inte kan öppna sina localhost-sidor på den här enheten. Uppdatera den där och försök sedan igen."
+    " kör en version av Homebrewt som inte kan öppna sina localhost-sidor på den här enheten. Uppdatera den där och försök sedan igen."
   ],
   "e0024a2eaf9b5531": [
     "Sidor på localhost i ",
@@ -6841,7 +6841,7 @@
   "d3525873a1d4f72a": "Ny flik",
   "a7ddc2e3231f2462": "Uppdatera miljöer",
   "b7a9f45c51f95881": ["Logga in på ditt T3-konto för att konfigurera ", ["product"], "."],
-  "bb42e5259b4a0da4": "Hjälper T3 Code-teamet att åtgärda anslutningsproblem. Spårningar innehåller tider, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra det under Inställningar > Om T3 Code > Diagnostik.",
+  "8a78f5f48b240750": "Hjälper Homebrewt-teamet att åtgärda anslutningsproblem. Spårningar innehåller tider, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra det under Inställningar > Om Homebrewt > Diagnostik.",
   "ec88a8212d95fe67": "Visa inte det här igen",
   "e6c774f715d65012": "Länkdatumet är inte tillgängligt",
   "94faa9bf76c95da8": ["Länkad ", ["date"]],
@@ -6927,13 +6927,13 @@
   "a35685d9ad9de747": "Läser in länkade molnmiljöer.",
   "91ca3ba7b2f9d6b6": "Inga ytterligare länkade molnmiljöer.",
   "25ac3bfd75b701a9": ["Ny enhet inloggad på ", ["environment"]],
-  "dc169b011b0738a6": [
+  "0c85e675811ad871": [
     ["device"],
     " anslöt via ",
     ["product"],
-    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i T3 Code på den datorn."
+    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i Homebrewt på den datorn."
   ],
-  "c8b9648b261cadc6": [
+  "8fb35d579baf28aa": [
     [
       "count",
       "plural",
@@ -6944,7 +6944,7 @@
     ],
     " anslöt via ",
     ["product"],
-    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i T3 Code på den datorn."
+    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i Homebrewt på den datorn."
   ],
   "f4482215b2e1d77f": "Begäran väntar inte längre",
   "e6ba1e177afbaf94": "Den har gått ut eller besvarats någon annanstans.",
@@ -7183,14 +7183,14 @@
   "b769ecfb64585798": "Kraschrapporter",
   "dc7bb245682702c3": "Skicka kraschrapporter",
   "ca49803f0ea85df9": "Anslutningsdiagnostik",
-  "e98d7b1583b5057c": [
+  "95737fd29be08210": [
     "När appen ansluter till en dator via ",
     ["product"],
-    " skickar den hur lång tid varje steg tog, feltypen, ett ID för den här appsessionen och appversionen till T3 Code-teamet. Spårningar innehåller aldrig dina trådar, prompter eller din kod."
+    " skickar den hur lång tid varje steg tog, feltypen, ett ID för den här appsessionen och appversionen till Homebrewt-teamet. Spårningar innehåller aldrig dina trådar, prompter eller din kod."
   ],
   "93eb8ae0bf209025": "Läser kraschloggen…",
   "4429ccae147b2b2f": "Klistra in rapporten i ett GitHub-ärende. Den innehåller appversionen, JavaScript-felmeddelandet och komponentstacken. Felmeddelanden kan citera värden från appen, så läs igenom den innan du delar den.",
-  "58df920ec2681250": "När appen kraschar eller stöter på ett fel skickas felmeddelandet, stackspårningen, appversionen samt enhetsmodell och OS-version till T3 Code-teamet. Varje start skickar också starttider. Rapporterna har ett slumpmässigt id för den här installationen.",
+  "e64a07f6c81b0226": "När appen kraschar eller stöter på ett fel skickas felmeddelandet, stackspårningen, appversionen samt enhetsmodell och OS-version till Homebrewt-teamet. Varje start skickar också starttider. Rapporterna har ett slumpmässigt id för den här installationen.",
   "1dd993097b000338": "Kunde inte visa diffen",
   "9f5803fbf9c4c9f2": "Försök läsa in diff-vyn igen.",
   "6303d25312581389": "Försök med diffen igen",
@@ -7403,9 +7403,9 @@
   "20de429f218cecde": [["name"], " är överbelastad"],
   "cc68f10e6c5a1150": "Agenterna väntar hela tiden medan systemet frigör minne och kan sluta svara. Att stoppa den största agenten hjälper resten.",
   "86bfd4007360f1b2": "Agenterna misslyckas när disken är full. Ta bort worktrees du inte längre behöver.",
-  "54088d2b7b56b87b": [
+  "a5f7c2d52772c23b": [
     ["free"],
-    " kvar där T3 Code sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
+    " kvar där Homebrewt sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
   ],
   "79c1175191d93fb9": "Arbetet väntar på en ledig processor större delen av tiden, så agenter och byggen går långsamt.",
   "a6932d527b6e3772": "Arbetet väntar på läsningar och skrivningar till disken större delen av tiden, så agenterna går långsamt.",
@@ -7661,7 +7661,7 @@
   "a20baba0c6f9c47f": "Anslut en miljö",
   "ae0851d12d2bdf5d": "Ärenden från dina miljöers projekt visas här.",
   "d499607681259951": "Anslut igen för att läsa in ärenden.",
-  "129754340233135d": "Uppdatera miljöns T3 Code-server för att bläddra bland ärenden.",
+  "212c5df1634ddcd9": "Uppdatera miljöns Homebrewt-server för att bläddra bland ärenden.",
   "6302509a41c43566": "Lägg till en miljö i Inställningar för att bläddra bland dess ärenden.",
   "fc6d5dcb13f10325": "Den här enheten får inte ändra versionshantering i den här miljön.",
   "e3637d4c1e914b96": "Anslut igen för att göra ändringar.",
@@ -7678,6 +7678,7 @@
   "e5303c69b96c06dc": "Granska ändringar",
   "d06b4f34bb41ab30": "Kopiera PR-länk eller tråd",
   "ee6c5844f9bfa854": "Dela med en gäst",
+  "37217296b2d03faf": "Flytta till projekt…",
   "338147cdb95ab166": "Fortsätt på en annan dator",
   "4e5476e3ca5fb3ab": ["Ny tråd · ", ["environment"]],
   "f101ed3586e8039c": "Stäng kommandopaletten",
@@ -7720,6 +7721,7 @@
   "b7dc7d87177ab427": "Projektet skapades men har inte nått den här enheten än. Det visas i projektlistan när anslutningen har kommit ikapp.",
   "f547f83be0bbe900": "Skapat utan en första commit",
   "9311d191093f2b50": ["Kunde inte skapa ", ["provider"], "-repot"],
+  "3b89afbe41e33667": "Sökväg till mappen",
   "ea5758af01cd62b9": "Starta eller återanslut en miljö innan du lägger till ett projekt.",
   "e0d8f72e5eb2c0a9": [["provider"], "-repo"],
   "50202720d8a9c7b6": "Klona från en fjärr-URL",
@@ -7743,6 +7745,9 @@
   "47d6ff1f1ce9259b": "Skapa projekt",
   "773b27e0db18f18e": "Lägg till befintligt projekt",
   "ba013365eeb16a3c": "Öppna en mapp eller klona ett repo",
+  "a2b6a9bf7a33afb7": "Byt projektmapp",
+  "e7bd97e7e42f893c": "Välj en arbetsmapp",
+  "39db243430e8a76e": "Använd mapp",
   "a0f6a0dbc5d114e1": "Ett meddelande väntar fortfarande på att skickas från den här enheten. Skicka eller kasta det först.",
   "36ece9a6a959f73c": "Det gick inte att starta kloningen.",
   "314c0ce228e82d6e": "Mål för kloning",
@@ -10007,7 +10012,7 @@
   "67b629d0f2dcabdb": "När jag ber om det",
   "0c642bfe7530bfda": "När du ber om det visas en kort rapport som du kan godkänna och skicka.",
   "7649181bd2173f19": "Automatisk",
-  "1c3550ca6f3e631a": "Agenter rapporterar även problem med T3 Code som de själva stöter på.",
+  "ef59856402a74a42": "Agenter rapporterar även problem med Homebrewt som de själva stöter på.",
   "c8c52fccfab3ed12": "Inaktiva dagar",
   "bd1801b4c1402c9f": "Standardvärdena för automatisk markering som klar skiljer sig åt",
   "a39859173ceced06": "Fäll in arbetande och övervakande trådar i avsnittet Arbetar. De återvänder överst i listan när de behöver dig. När detta är på sorteras aktiva trådar efter tid och kan inte flyttas.",
@@ -10994,12 +10999,13 @@
   "2d70e3b344c65591": "Konversationen kunde inte visas",
   "84f4cf2931251360": "Skicka feedback för att avböja den här begäran",
   "071b8c1c6ac06f60": "Skicka ett meddelande för att avböja och styra om agenten",
+  "4cf9f622f256004d": "Arbetsmappen saknas",
   "3931dd33281646aa": "Startar uppgiften…",
   "1e4799a24780496c": "Kopiera promptlänk",
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " token"],
   "a2195e7a986c1341": "Väntar",
   "c2cd1abeed1da46d": "Kontextkomprimering",
-  "202218c66cf95127": "Skickat av T3 Code",
+  "8ccea6e29a73883d": "Skickat av Homebrewt",
   "c37f986818531665": "Redigera väntande meddelande",
   "de5331276861cb54": "Kopiera meddelande",
   "afe99176d9110617": "Forka från det här svaret",
@@ -11354,6 +11360,16 @@
   ],
   "ad759f5617a56aad": "Dess tråd är inte tillgänglig än",
   "2a61b633ec5035a5": "Inga agenter än",
+  "16b4c53c12aac779": "Välj mapp",
+  "73ec94623d406aa9": "Fortsätt utan projekt",
+  "82bae19370780d87": "Kontrollera igen",
+  "498701a5b08b60f0": "Flytta tråden till ett projekt",
+  "fcd156036dc2d6e9": "Det gick inte att byta arbetsyta.",
+  "6984eaf8ef935d1e": "Flytta tråd",
+  "0ee67c40e79362f8": "Arbetsmappen saknas",
+  "2df76011417604dd": "Tråden fortsätter i en tom mapp. Konversationen finns kvar här.",
+  "9ed416604a3e6a5f": "Konversationen följer med tråden. Filerna ligger kvar i den nuvarande mappen.",
+  "6837963e9a802a65": "Nuvarande mapp",
   "d78f456d2f703d4b": ["Återupptas ", ["date"], "."],
   "d9bd02973d2041d5": ["Återställdes ", ["date"], "."],
   "08dda9f2f412fd4b": ["Återställs ", ["date"], "."],
@@ -11773,7 +11789,7 @@
   ],
   "1f8486f9b5a75976": "Kunde inte spara användningsåtkomst",
   "411d9136c9e0dae3": "Visa agenternas användning?",
-  "b8621dc367f22530": "T3 Code läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
+  "76fda67970dade35": "Homebrewt läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
   "16d1331d666983ae": "Du kan ändra detta för varje agent under Inställningar → Leverantörer på webben eller i skrivbordsappen.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Tillåt",
@@ -12023,7 +12039,7 @@
   "3c3a60f7ed588826": "Inspelningen kunde inte läsas. Försök spela in igen.",
   "136e886dfbe5951a": "Röstinspelaren är inte redo. Försök igen.",
   "a10ccb794f8ad2a5": "Installera en transkriberingsmodell för den här miljön under Inställningar → Röst och försök sedan igen.",
-  "8aa3e3ac3bbc5255": "Uppdatera T3 Code för att transkribera i en miljö.",
+  "78a1cc99224ec0f3": "Uppdatera Homebrewt för att transkribera i en miljö.",
   "392ddd7038b5cc2b": "Förbereder",
   "357e12a1c75e47a0": ["Spelar in ", ["time"]],
   "ab3942bf93ba68fc": "Transkriberar",
@@ -12666,21 +12682,5 @@
   "729aee320c60dae6": "Dölj alla",
   "85e05be6a9ae3c23": "Zen",
   "9ef3a733ac26bb62": "Verktygsanrop i chatten",
-  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid.",
-  "37217296b2d03faf": "Flytta till projekt…",
-  "3b89afbe41e33667": "Sökväg till mappen",
-  "a2b6a9bf7a33afb7": "Byt projektmapp",
-  "e7bd97e7e42f893c": "Välj en arbetsmapp",
-  "39db243430e8a76e": "Använd mapp",
-  "4cf9f622f256004d": "Arbetsmappen saknas",
-  "16b4c53c12aac779": "Välj mapp",
-  "73ec94623d406aa9": "Fortsätt utan projekt",
-  "82bae19370780d87": "Kontrollera igen",
-  "498701a5b08b60f0": "Flytta tråden till ett projekt",
-  "fcd156036dc2d6e9": "Det gick inte att byta arbetsyta.",
-  "6984eaf8ef935d1e": "Flytta tråd",
-  "0ee67c40e79362f8": "Arbetsmappen saknas",
-  "2df76011417604dd": "Tråden fortsätter i en tom mapp. Konversationen finns kvar här.",
-  "9ed416604a3e6a5f": "Konversationen följer med tråden. Filerna ligger kvar i den nuvarande mappen.",
-  "6837963e9a802a65": "Nuvarande mapp"
+  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid."
 }

@@ -16,10 +16,10 @@
   "ece7c59acc26a52f": "Resolving deltas",
   "72ff7998c0bc5796": "Checking out files",
   "f999afca00c8768e": "Stalled",
-  "1c0b60942485e277": [["organization"], " manages T3 Code updates."],
-  "3790963245580be2": [
+  "1bad0754159b6714": [["organization"], " manages Homebrewt updates."],
+  "8c8e14c34e94c48b": [
     ["organization"],
-    " manages T3 Code updates. Only stable releases can be installed."
+    " manages Homebrewt updates. Only stable releases can be installed."
   ],
   "78f24f0bffc911e5": [["organization"], " limits threads to Supervised."],
   "3d01047596ba4f86": [["organization"], " limits threads to Auto-accept edits."],
@@ -48,7 +48,7 @@
   "173fdc5b4643db9d": "Not installed on this machine.",
   "844111bf06abda7b": "Needs Keychain access to read its cookies.",
   "5200d1e06ba2b6af": "No encryption key in your Keychain. Sign in to that browser once, then retry.",
-  "5ca851d41763ed6e": "Give T3 Code Full Disk Access in System Settings → Privacy & Security, then retry.",
+  "2723d70f1e80a697": "Give Homebrewt Full Disk Access in System Settings → Privacy & Security, then retry.",
   "0014fd338f658c7e": "Quit the browser first so its cookie database can be read.",
   "a9c9b92f663fa340": "Importing from this browser isn't possible on this platform.",
   "d8429a8868b599d8": "The system keyring could not be accessed. Make sure your desktop keyring is running and unlocked, then retry.",
@@ -2576,23 +2576,23 @@
     ["host"],
     "."
   ],
-  "c74f5d4944999841": [
-    "This client requires a newer server. Update T3 Code on ",
+  "f709cfe1f99dfa86": [
+    "This client requires a newer server. Update Homebrewt on ",
     ["host"],
     " to connect."
   ],
   "061db4286660c980": "This device is offline",
   "7ada273df5553bca": "This device is still loading its T3 Connect sign-in",
   "bc1e9f13486ec3a5": [["host"], " is waiting for someone to approve this device"],
-  "48914c27b7c236c1": [["host"], " runs an older T3 Code"],
+  "c4f6d3dc6d969e48": [["host"], " runs an older Homebrewt"],
   "1264a8595d7f54c0": "This device's clock is off",
   "7f1fbbeca06af652": [["host"], " is not linked to your T3 Connect account"],
   "a74cb03733de05dd": "T3 Connect returned an error",
   "9cb566bb725d2984": [["host"], "'s tunnel is still being set up"],
   "57dea97fc7fb406f": ["T3 Connect is not turned on for ", ["host"]],
   "ec84381209552a7a": [["host"], "'s tunnel is offline"],
-  "ff7dd3aab2eb7853": ["Tunnel works, but T3 Code on ", ["host"], " did not answer"],
-  "d5e292bd317ce0f5": ["T3 Code on ", ["host"], " sent an unexpected answer"],
+  "34e8723e67d22500": ["Tunnel works, but Homebrewt on ", ["host"], " did not answer"],
+  "1b4ae146c2d82b4b": ["Homebrewt on ", ["host"], " sent an unexpected answer"],
   "1eaee247ae41504e": [["host"], "'s tunnel address did not resolve"],
   "e10f24b8aaffb6cc": ["Secure connection to ", ["host"], "'s tunnel failed"],
   "89afd6fd3f7e1da0": [["host"], "'s tunnel refused the connection"],
@@ -2602,16 +2602,16 @@
   "c987a6d0235cc6c4": "This device can't reach T3 Connect",
   "8f820ec6dbabefd2": ["This device can't reach ", ["host"], "'s tunnel"],
   "5ec39810fe974f5c": ["T3 Connect could not reach ", ["host"], "'s tunnel"],
-  "51ae508ed80acee6": ["T3 Code on ", ["host"], " did not accept this device"],
-  "0bdc021cb93821d7": ["T3 Code on ", ["host"], " did not answer"],
+  "6fdde6e45164bce9": ["Homebrewt on ", ["host"], " did not accept this device"],
+  "e78dcef236c6016c": ["Homebrewt on ", ["host"], " did not answer"],
   "bb54c41bcdcd711b": [
     "On ",
     ["host"],
     ", check Settings > Sharing & access or run `t3 connect status`."
   ],
-  "b3fb340aca1c3cf1": "Connect this device to the internet. T3 Code reconnects on its own.",
-  "6c121f1343c70355": "Wait a moment. T3 Code retries on its own.",
-  "50aa3d832d08ed63": "If it keeps waiting, reload or restart T3 Code on this device.",
+  "124e8e820c16a006": "Connect this device to the internet. Homebrewt reconnects on its own.",
+  "f81c217d80d5e194": "Wait a moment. Homebrewt retries on its own.",
+  "44b17753272562f6": "If it keeps waiting, reload or restart Homebrewt on this device.",
   "d8acbd125d2486c5": [
     "On a device already connected to ",
     ["host"],
@@ -2625,7 +2625,7 @@
     ", open Settings > Sharing & access and approve this device."
   ],
   "f3e316ff9ac84c8f": ["Or run `t3 auth connect-device approve ", ["code"], "` on ", ["host"], "."],
-  "2cdb53a074eaf3e2": ["Update T3 Code on ", ["host"], "."],
+  "6362829374777c3a": ["Update Homebrewt on ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Turn on automatic date and time on this device and on ",
     ["host"],
@@ -2637,18 +2637,18 @@
     ["host"],
     ", open Settings > Sharing & access and turn T3 Connect on."
   ],
-  "5aa542d96a0586e4": "Wait a minute. T3 Code retries on its own.",
-  "da20a85d67fc4a71": "Wait a few minutes. T3 Code retries on its own.",
+  "fd9fdbe2ff829dc2": "Wait a minute. Homebrewt retries on its own.",
+  "56d0755fd6c758ff": "Wait a few minutes. Homebrewt retries on its own.",
   "e3f82d69d5f4af68": "If it keeps failing, copy the diagnostics and report it.",
-  "22c061bbf746d551": ["Make sure ", ["host"], " is awake and T3 Code is running on it."],
+  "a52189ecf953a1c6": ["Make sure ", ["host"], " is awake and Homebrewt is running on it."],
   "39eb7a38b5f05efa": [
     "A VPN or Tailscale exit node on ",
     ["host"],
     " can block the tunnel (port 7844). Turn it off or allow the tunnel."
   ],
-  "3819e28f9f4791d8": ["Open or restart T3 Code on ", ["host"], "."],
+  "7d541965a1b94498": ["Open or restart Homebrewt on ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Make sure ", ["host"], " is awake and online."],
-  "66be29976146fa46": "Restart T3 Code on this device.",
+  "6650de08e6a19fbc": "Restart Homebrewt on this device.",
   "a06bdd94d9a766d7": [
     "If it keeps failing, remove ",
     ["host"],
@@ -2666,11 +2666,11 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Make sure T3 Code is running on ", ["host"], "."],
+  "4b079c60380aaac3": ["Make sure Homebrewt is running on ", ["host"], "."],
   "908211dc25baaa25": "Retry. If it keeps failing, copy the diagnostics.",
   "d794ec1b0592d85a": "This device",
   "febd60fc49e52e52": [["host"], " tunnel"],
-  "77cf0dd437e97fc8": ["T3 Code on ", ["host"]],
+  "5c2d5fd3d5a0d034": ["Homebrewt on ", ["host"]],
   "19525502f7f9d83d": "Cause",
   "142615b813f083e3": "HTTP status",
   "5097e97ca9105f0b": "Attempts",
@@ -2684,8 +2684,8 @@
   "1a0b465bc6ae14a6": [["host"], " did not answer on any saved route."],
   "f5ab5f07f6647836": ["Connection profile ", ["connectionId"], " is unavailable."],
   "1b71a62f4551088c": ["Connection credential ", ["connectionId"], " is unavailable."],
-  "14c3786a3f156c23": [
-    "This address now runs a different T3 Code install (",
+  "c8d2bed8fd739130": [
+    "This address now runs a different Homebrewt install (",
     ["actual"],
     ", not ",
     ["expected"],
@@ -2712,7 +2712,7 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["T3 Code on ", ["host"], " was too busy to answer."],
+  "e395271e1b654e60": ["Homebrewt on ", ["host"], " was too busy to answer."],
   "8abbb805af80b2a5": "The pairing details are invalid.",
   "f0d1a3ad1f6a872f": [
     "That address reaches ",
@@ -2723,8 +2723,8 @@
   "78b74c9039fcde9a": "Only saved bearer environments can be edited.",
   "3aebd53b885b54da": "The saved bearer credential is unavailable.",
   "91944040850cf263": "Environment label cannot be empty.",
-  "b621c5f18bf15dbe": ["Update T3 Code on ", ["host"], " manually; it cannot update itself."],
-  "eb5348123c451d7e": [["host"], " did not come back on a compatible T3 Code version."],
+  "9546f04eb26dc525": ["Update Homebrewt on ", ["host"], " manually; it cannot update itself."],
+  "55f584bf813bcdeb": [["host"], " did not come back on a compatible Homebrewt version."],
   "967e098b5f1cd486": "Available",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Connecting...",
@@ -2850,7 +2850,7 @@
   "95690dfe04bff138": ["Relay encountered an internal error (", ["reason"], ")."],
   "451052f59781a678": "Relay timed out before it finished the request (HTTP 504). Try again in a few minutes. If it keeps failing, copy the trace ID when you report it.",
   "cd1b7f7fe4209f60": ["Relay returned an unexpected HTTP ", ["status"], "."],
-  "9aaa21da01497d8d": "Offline for a while, so its T3 Connect tunnel was removed. Start T3 Code on that computer and update it to the latest version to reconnect.",
+  "da8d6a8f2936d44c": "Offline for a while, so its T3 Connect tunnel was removed. Start Homebrewt on that computer and update it to the latest version to reconnect.",
   "2047a3b7ca77f365": "Could not load relay DPoP proof key.",
   "9516251633488486": "Relay DPoP access token exchange timed out.",
   "1860144bdea16f13": "Relay environment listing timed out.",
@@ -3223,12 +3223,12 @@
   "94e485621988ab44": ["Path: ", ["path"]],
   "ff56417bdb195448": ["Environment: ", ["environment"]],
   "d4c2ae84e841347e": ["This removes ", ["count"], " grouped project entries."],
-  "883dcb0264d65bf1": "Those threads and any archived threads are deleted from T3 Code. Provider sessions are kept.",
-  "f8991a490732b907": "Any archived threads are deleted from T3 Code. Provider sessions are kept.",
+  "ad9b0fbabdbcfe3f": "Those threads and any archived threads are deleted from Homebrewt. Provider sessions are kept.",
+  "10f86dc3c6038978": "Any archived threads are deleted from Homebrewt. Provider sessions are kept.",
   "bebcd316dae945d9": "This removes only the project entries, not the files on disk.",
   "35dbd4fa0d95b57e": "Other entries in this grouped project are unaffected.",
   "0e54bead1984a4c7": "This action cannot be undone.",
-  "fc2ffe5f298d89fa": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T3 Code.",
+  "a8235c1c026cf640": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen Homebrewt.",
   "f35ed412353e4761": "The environment did not respond to the PR request.",
   "fbd8f6c6e68baa18": "The environment was removed.",
   "d08ccb18ce9f350f": "The environment HTTP connection is not ready.",
@@ -3468,7 +3468,7 @@
   "86fd5e56fce46f08": "Configured hook",
   "983f531acc51c3c2": "Why am I being asked this?",
   "2f74dfe54d8347e3": "Full access skips approvals, but an ask rule in the agent's own settings matches this action, so it still asks. Remove or narrow that rule to stop these prompts.",
-  "ec72bcb7a2beb08b": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T3 Code can't turn these off, so check the request and approve it if it's what you expect.",
+  "0dc275a095da9c2d": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. Homebrewt can't turn these off, so check the request and approve it if it's what you expect.",
   "1c7d050a23500052": [
     [
       "count",
@@ -5389,15 +5389,15 @@
   "b6696b946a92478c": [["name"], " (setup, on settle)"],
   "28876a1af0f91aaf": [["name"], " (setup)"],
   "88cabe9d3d76aa3c": [["name"], " (on settle)"],
-  "1d532ae8b2574e59": [
+  "878e5b98ccca24fb": [
     "This prompt is longer than ",
     ["maxLength"],
-    " characters, so T3 Code did not open it."
+    " characters, so Homebrewt did not open it."
   ],
-  "6c259b0d84925fb1": "This prompt had only hidden characters, so it may be malicious. T3 Code did not open it.",
-  "5ce2e1997e265e92": "This link names a pull request T3 Code cannot read.",
+  "12f677dd2a356979": "This prompt had only hidden characters, so it may be malicious. Homebrewt did not open it.",
+  "c506c563f7bb37e7": "This link names a pull request Homebrewt cannot read.",
   "7e2a2a42f64ae9aa": "This link has no prompt.",
-  "a1c2c8fb58478ef7": "This link names a repository T3 Code cannot read.",
+  "0f1e82102a5646cd": "This link names a repository Homebrewt cannot read.",
   "f6dd82054d2c8b75": [
     "After you stop, ",
     ["environment"],
@@ -5688,7 +5688,7 @@
   "5d4dcc8a1fbee6bf": "Preview",
   "11d80d67a8861a8c": "Beta",
   "72204cfcf2944f48": "Mobile control surface for your live coding environments",
-  "4dff75c6cde64b6e": "T3 Code, Threads",
+  "4160d29601410c3a": "Homebrewt, Threads",
   "fef8fba3d31d6e90": ["Retry uploading ", ["name"]],
   "c487d01b5d9e8bf4": ["Uploading ", ["name"], ", ", ["percent"], "%"],
   "6958c12e7c5bf16f": "Retry",
@@ -6669,12 +6669,12 @@
   "82bcca755b3375da": "The preview tunnel is off there, so its local servers only open in the streamed browser.",
   "02149a5e94cf92b9": "This device can't open localhost pages",
   "01e9eeba94f16e47": [["reason"], " You can still use the streamed browser for this tab."],
-  "dfeb121b3d5b58c6": ["Update T3 Code on ", ["environment"]],
+  "0d65fd5d5b753bd4": ["Update Homebrewt on ", ["environment"]],
   "75468727bc97f171": ["Not connected to ", ["environment"]],
   "ef0966762e0bc8a2": ["Can't reach ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "463bff0d54d807bf": [
     ["environment"],
-    " runs a version of T3 Code that can't open its localhost pages on this device. Update it there, then try again."
+    " runs a version of Homebrewt that can't open its localhost pages on this device. Update it there, then try again."
   ],
   "e0024a2eaf9b5531": [
     "Pages on ",
@@ -6754,7 +6754,7 @@
   "d3525873a1d4f72a": "New tab",
   "a7ddc2e3231f2462": "Refresh environments",
   "b7a9f45c51f95881": ["Sign in to your T3 account to set up ", ["product"], "."],
-  "bb42e5259b4a0da4": "Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics.",
+  "8a78f5f48b240750": "Helps the Homebrewt team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About Homebrewt > Diagnostics.",
   "ec88a8212d95fe67": "Don't show this again",
   "e6c774f715d65012": "Link date unavailable",
   "94faa9bf76c95da8": ["Linked ", ["date"]],
@@ -6836,13 +6836,13 @@
   "a35685d9ad9de747": "Loading linked cloud environments.",
   "91ca3ba7b2f9d6b6": "No additional linked cloud environments.",
   "25ac3bfd75b701a9": ["New device signed in to ", ["environment"]],
-  "dc169b011b0738a6": [
+  "0c85e675811ad871": [
     ["device"],
     " connected through ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in T3 Code on that computer."
+    ". If this was not you, remove it in Settings → Access in Homebrewt on that computer."
   ],
-  "c8b9648b261cadc6": [
+  "8fb35d579baf28aa": [
     [
       "count",
       "plural",
@@ -6853,7 +6853,7 @@
     ],
     " connected through ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in T3 Code on that computer."
+    ". If this was not you, remove them in Settings → Access in Homebrewt on that computer."
   ],
   "f4482215b2e1d77f": "Request no longer waiting",
   "e6ba1e177afbaf94": "It expired or was answered elsewhere.",
@@ -7087,14 +7087,14 @@
   "b769ecfb64585798": "Crash reports",
   "dc7bb245682702c3": "Send crash reports",
   "ca49803f0ea85df9": "Connection diagnostics",
-  "e98d7b1583b5057c": [
+  "95737fd29be08210": [
     "When the app connects to a computer through ",
     ["product"],
-    ", it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
+    ", it sends the Homebrewt team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
   ],
   "93eb8ae0bf209025": "Reading crash log…",
   "4429ccae147b2b2f": "Paste the report into a GitHub issue. It contains the app version, the JavaScript error message, and the component stack. Error messages can quote values from the app, so read it over before sharing.",
-  "58df920ec2681250": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T3 Code team. Each launch also sends startup timings. Reports carry a random ID for this install.",
+  "e64a07f6c81b0226": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the Homebrewt team. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "1dd993097b000338": "Could not display diff",
   "9f5803fbf9c4c9f2": "Try loading the diff view again.",
   "6303d25312581389": "Retry diff",
@@ -7303,9 +7303,9 @@
   "20de429f218cecde": [["name"], " is overloaded"],
   "cc68f10e6c5a1150": "Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest agent helps the rest.",
   "86bfd4007360f1b2": "Agents fail once the disk is full. Remove worktrees you no longer need.",
-  "54088d2b7b56b87b": [
+  "a5f7c2d52772c23b": [
     ["free"],
-    " left where T3 Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+    " left where Homebrewt keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
   "79c1175191d93fb9": "Work waits for a free CPU most of the time, so agents and builds run slowly.",
   "a6932d527b6e3772": "Work waits on disk reads and writes most of the time, so agents run slowly.",
@@ -7569,7 +7569,7 @@
   "a20baba0c6f9c47f": "Connect an environment",
   "ae0851d12d2bdf5d": "Issues from your environments' projects appear here.",
   "d499607681259951": "Reconnect to load issues.",
-  "129754340233135d": "Update the environment's T3 Code server to browse issues.",
+  "212c5df1634ddcd9": "Update the environment's Homebrewt server to browse issues.",
   "6302509a41c43566": "Add an environment in Settings to browse its issues.",
   "fc6d5dcb13f10325": "This device isn't allowed to change source control on this environment.",
   "e3637d4c1e914b96": "Reconnect to make changes.",
@@ -7586,6 +7586,7 @@
   "e5303c69b96c06dc": "Review changes",
   "d06b4f34bb41ab30": "Copy PR link or thread",
   "ee6c5844f9bfa854": "Share with guest",
+  "37217296b2d03faf": "Move to project…",
   "338147cdb95ab166": "Continue on another machine",
   "4e5476e3ca5fb3ab": ["New thread · ", ["environment"]],
   "f101ed3586e8039c": "Close command palette",
@@ -7628,6 +7629,7 @@
   "b7dc7d87177ab427": "The project was created but has not reached this device yet. It will appear in the project list once the connection catches up.",
   "f547f83be0bbe900": "Created without a first commit",
   "9311d191093f2b50": ["Could not create the ", ["provider"], " repository"],
+  "3b89afbe41e33667": "Folder path",
   "ea5758af01cd62b9": "Start or reconnect an environment before adding a project.",
   "e0d8f72e5eb2c0a9": [["provider"], " repository"],
   "50202720d8a9c7b6": "Clone from a remote URL",
@@ -7651,6 +7653,9 @@
   "47d6ff1f1ce9259b": "Create project",
   "773b27e0db18f18e": "Add existing project",
   "ba013365eeb16a3c": "Open a folder or clone a repository",
+  "a2b6a9bf7a33afb7": "Change project folder",
+  "e7bd97e7e42f893c": "Choose a workspace folder",
+  "39db243430e8a76e": "Use folder",
   "a0f6a0dbc5d114e1": "A message is still waiting to send from this device. Send or discard it first.",
   "36ece9a6a959f73c": "Could not start the clone.",
   "314c0ce228e82d6e": "Clone destination",
@@ -9915,7 +9920,7 @@
   "67b629d0f2dcabdb": "When I ask",
   "0c642bfe7530bfda": "When you ask, you see a short report and send it if you approve.",
   "7649181bd2173f19": "Automatic",
-  "1c3550ca6f3e631a": "Agents also report T3 Code problems they hit on their own.",
+  "ef59856402a74a42": "Agents also report Homebrewt problems they hit on their own.",
   "c8c52fccfab3ed12": "Inactive days",
   "bd1801b4c1402c9f": "Auto-settle defaults differ",
   "a39859173ceced06": "Fold working and monitoring threads into a Working section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved.",
@@ -10896,12 +10901,13 @@
   "2d70e3b344c65591": "The conversation couldn't be displayed",
   "84f4cf2931251360": "Send feedback to decline this request",
   "071b8c1c6ac06f60": "Send a message to decline and redirect the agent",
+  "4cf9f622f256004d": "Workspace folder missing",
   "3931dd33281646aa": "Starting the task…",
   "1e4799a24780496c": "Copy prompt link",
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " tokens"],
   "a2195e7a986c1341": "Pending",
   "c2cd1abeed1da46d": "Context compaction",
-  "202218c66cf95127": "Sent by T3 Code",
+  "8ccea6e29a73883d": "Sent by Homebrewt",
   "c37f986818531665": "Edit pending message",
   "de5331276861cb54": "Copy message",
   "afe99176d9110617": "Fork from this response",
@@ -11254,6 +11260,16 @@
   ],
   "ad759f5617a56aad": "Its thread is not available yet",
   "2a61b633ec5035a5": "No agents yet",
+  "16b4c53c12aac779": "Choose folder",
+  "73ec94623d406aa9": "Continue without project",
+  "82bae19370780d87": "Check again",
+  "498701a5b08b60f0": "Move thread to project",
+  "fcd156036dc2d6e9": "Could not change the workspace.",
+  "6984eaf8ef935d1e": "Move thread",
+  "0ee67c40e79362f8": "Workspace folder missing",
+  "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
+  "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
+  "6837963e9a802a65": "Current folder",
   "d78f456d2f703d4b": ["Resumes ", ["date"], "."],
   "d9bd02973d2041d5": ["Reset ", ["date"], "."],
   "08dda9f2f412fd4b": ["Resets ", ["date"], "."],
@@ -11675,7 +11691,7 @@
   ],
   "1f8486f9b5a75976": "Could not save usage access",
   "411d9136c9e0dae3": "Show agent usage?",
-  "b8621dc367f22530": "T3 Code reads these from each agent, system-wide. Pick which agents to allow.",
+  "76fda67970dade35": "Homebrewt reads these from each agent, system-wide. Pick which agents to allow.",
   "16d1331d666983ae": "You can change this for each agent in web or desktop Settings → Providers.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Allow",
@@ -11950,7 +11966,7 @@
   "3c3a60f7ed588826": "This recording couldn’t be read. Try recording again.",
   "136e886dfbe5951a": "The voice recorder isn’t ready. Try again.",
   "a10ccb794f8ad2a5": "Install a transcription model for this environment in Settings → Voice, then try again.",
-  "8aa3e3ac3bbc5255": "Update T3 Code to transcribe on an environment.",
+  "78a1cc99224ec0f3": "Update Homebrewt to transcribe on an environment.",
   "392ddd7038b5cc2b": "Preparing",
   "357e12a1c75e47a0": ["Recording ", ["time"]],
   "ab3942bf93ba68fc": "Transcribing",
@@ -12593,21 +12609,5 @@
   "729aee320c60dae6": "Hide all",
   "85e05be6a9ae3c23": "Zen",
   "9ef3a733ac26bb62": "Tool calls in chat",
-  "8d545d54c0a9e950": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show.",
-  "37217296b2d03faf": "Move to project…",
-  "3b89afbe41e33667": "Folder path",
-  "a2b6a9bf7a33afb7": "Change project folder",
-  "e7bd97e7e42f893c": "Choose a workspace folder",
-  "39db243430e8a76e": "Use folder",
-  "4cf9f622f256004d": "Workspace folder missing",
-  "16b4c53c12aac779": "Choose folder",
-  "73ec94623d406aa9": "Continue without project",
-  "82bae19370780d87": "Check again",
-  "498701a5b08b60f0": "Move thread to project",
-  "fcd156036dc2d6e9": "Could not change the workspace.",
-  "6984eaf8ef935d1e": "Move thread",
-  "0ee67c40e79362f8": "Workspace folder missing",
-  "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
-  "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
-  "6837963e9a802a65": "Current folder"
+  "8d545d54c0a9e950": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show."
 }

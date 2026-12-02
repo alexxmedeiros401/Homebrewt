@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.homebrewt.app</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Homebrewt</name>
+  <summary>Make games with AI agents</summary>
+  <developer id="com.homebrewt">
+    <name>Homebrewt</name>
+  </developer>
+  <description>
+    <p>
+      Homebrewt is an open-source desktop app for making games with AI agents.
+      Work with your existing agent subscriptions, play your game as it is
+      built, and publish it when it is ready.
+    </p>
+    <p>
+      Connect from desktop, web, or mobile to continue working remotely.
+    </p>
+    <p>
+      Homebrewt is an unofficial fork based on the T3 Code source code.
+    </p>
+  </description>
+  <launchable type="desktop-id">homebrewt.desktop</launchable>
+  <icon type="stock">homebrewt</icon>
+  <provides>
+    <binary>homebrewt</binary>
+  </provides>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <url type="homepage">https://homebrewt.com</url>
+  <url type="bugtracker">https://github.com/alexxmedeiros401/homebrewt/issues</url>
+  <url type="vcs-browser">https://github.com/alexxmedeiros401/homebrewt</url>
+</component>

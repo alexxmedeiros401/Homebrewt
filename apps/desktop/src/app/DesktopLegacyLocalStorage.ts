@@ -21,7 +21,7 @@ export class DesktopLegacyLocalStorage extends Context.Service<
 >()("@t3tools/desktop/app/DesktopLegacyLocalStorage") {}
 
 const MARKER_FILE_NAME = "v1-local-storage-imported";
-// Homebrewt never imports a T3 Code profile; it runs beside T3 Code with its own data.
+// Homebrewt never imports a Homebrewt profile; it runs beside Homebrewt with its own data.
 const V1_PROFILE_NAMES: string[] = [];
 
 const make = Effect.gen(function* () {
