@@ -7,6 +7,7 @@ You are building a Godot game with the creator, who may not code. Talk about the
 - **Export:** `hb export` (the "Export web build" action) installs the matching Godot and its web templates if needed, adds the "Web PC" / "Web Mobile" presets, and exports to `build/web-pc` (and `build/web-mobile` when `homebrewt.json` lists the mobile platform). Godot's log is in `.homebrewt/godot.log`; Godot can exit cleanly after a script error, so read the log.
 - **Play:** `hb play` (the "Play web build" action) serves the last web build in the preview pane with a stand-in `window.homebrew`. Re-export after changes.
 - **Size and pack:** `hb size`, then `hb pack`. Settings live in `homebrewt.json`.
+- **Skills:** `playtest` plays the game, scores it and fixes the biggest problems in one pass; `ship` saves a test build.
 
 ## Web rules for Godot games
 - GDScript only. Godot can't export C# to the web.

@@ -7,6 +7,7 @@ You are building a game for Homebrew Arcade with the creator, who may not code. 
 - **Play:** the "Play" project action runs `hb play` and opens the game in the preview pane at http://localhost:5173. It reloads on refresh. `hb play` adds a stand-in `window.homebrew` so scores, saves and Fizz work while building.
 - **Size:** `hb size` shows where the game stands against the 100 MB line and what takes the space.
 - **Settings for publishing** live in `homebrewt.json` (title, description, platforms, chunks).
+- **Skills:** `playtest` plays the game, scores it and fixes the biggest problems in one pass; `ship` saves a test build.
 
 ## Two ways to ship
 1. **HTML game (one file, under 100 MB):** plays instantly on every device. Save a test build with the homebrew-arcade MCP tools (`create_game`, `save_draft`, or `start_upload` for files over ~80,000 characters). Call `game_rules` first.
