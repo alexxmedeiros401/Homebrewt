@@ -1227,15 +1227,14 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
   @variant dark {
     color-scheme: dark;
-    /* The canvas is true black, matching the sidebar. Raised surfaces keep the tone they had
-       over neutral-950, so cards, popovers, and the composer still lift. Borders and hover
-       states provide separation without milky gray fills. */
+    /* Near-black canvas with cards, popovers, and the composer one step lighter so they
+       lift. These match the shared dark palette; themePalette.browser.test.ts holds them equal. */
     --background: #18181a;
-    --surface-raised: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --surface-raised: #222226;
     --foreground: var(--color-neutral-100);
-    --card: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --card: #1f1f22;
     --card-foreground: var(--color-neutral-100);
-    --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --popover: #1f1f22;
     --popover-foreground: var(--color-neutral-100);
     --primary: #c4f53d;
     --primary-foreground: #19191b;
@@ -1246,7 +1245,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --accent: --alpha(var(--color-white) / 4%);
     --accent-foreground: var(--color-neutral-100);
     /* A user turn sits above the composer tone, level with the selected sidebar row. */
-    --message-surface: color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-white));
+    --message-surface: #26262a;
     --error: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
     --error-foreground: var(--color-red-400);
     --tool-error-icon: #fca5a5;
