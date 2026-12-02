@@ -1,0 +1,6 @@
+{
+  "title": "{{TITLE}}",
+  "description": "",
+  "entry": "index.html",
+  "platforms": ["pc", "mobile"]
+}

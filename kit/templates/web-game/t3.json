@@ -1,0 +1,28 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Play",
+      "command": "hb play",
+      "icon": "play",
+      "previewUrl": "http://localhost:5173",
+      "autoOpenPreview": true,
+      "stopOnSettle": true
+    },
+    {
+      "name": "Size check",
+      "command": "hb size",
+      "icon": "test"
+    },
+    {
+      "name": "Build pack",
+      "command": "hb pack",
+      "icon": "build"
+    },
+    {
+      "name": "Save test build (pack)",
+      "command": "hb publish",
+      "icon": "build"
+    }
+  ]
+}

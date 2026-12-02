@@ -1,0 +1,22 @@
+{
+  "name": "homebrewt",
+  "version": "0.1.0",
+  "description": "Homebrewt kit: build, pack and publish Homebrew Arcade games from T3 Code or any terminal.",
+  "type": "module",
+  "bin": {
+    "hb": "./bin/hb.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates",
+    "themes"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  },
+  "license": "MIT"
+}

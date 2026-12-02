@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>{{TITLE}}</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #19191b; color: #f4f1e8; font-family: system-ui, sans-serif; overflow: hidden; touch-action: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #home { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  #home h1 { margin: 0; color: #c4f53d; font-size: 40px; }
+  button { font: inherit; font-size: 20px; padding: 14px 28px; border: 0; border-radius: 999px; background: #c4f53d; color: #19191b; font-weight: 700; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="home">
+  <h1>{{TITLE}}</h1>
+  <div id="best"></div>
+  <button id="play">Play</button>
+</div>
+<script>
+// window.homebrew is the arcade's bridge. "hb play" provides a stand-in while you build.
+const hb = window.homebrew || null;
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const home = document.getElementById('home');
+let W = 0, H = 0, running = false, score = 0;
+const saved = (hb && hb.load()) || { best: 0 };
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+addEventListener('resize', resize);
+resize();
+
+function showHome() {
+  running = false;
+  document.getElementById('best').textContent = saved.best ? 'Best: ' + saved.best : '';
+  home.classList.remove('hidden');
+}
+
+function start() {
+  score = 0; running = true;
+  home.classList.add('hidden');
+}
+
+function gameOver() {
+  if (score > saved.best) { saved.best = score; hb && hb.save(saved); }
+  hb && hb.submitScore(score);
+  showHome();
+}
+
+canvas.addEventListener('pointerdown', () => { if (running) score++; });
+document.getElementById('play').addEventListener('click', start);
+
+let last = performance.now(), timeLeft = 10;
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  ctx.fillStyle = '#19191b'; ctx.fillRect(0, 0, W, H);
+  if (running) {
+    timeLeft -= dt;
+    if (timeLeft <= 0) { timeLeft = 10; gameOver(); }
+    ctx.fillStyle = '#c4f53d'; ctx.font = 'bold 64px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(String(score), W / 2, H / 2);
+    ctx.font = '20px system-ui'; ctx.fillStyle = '#f4f1e8';
+    ctx.fillText('Tap fast! ' + Math.ceil(timeLeft) + 's', W / 2, H / 2 + 48);
+  }
+  requestAnimationFrame(frame);
+}
+showHome();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
