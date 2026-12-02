@@ -13,6 +13,8 @@ export type HbConfig = {
   orientation?: string;
   visibility?: string;
   game_id?: string | null;
+  /** Godot projects: exact editor version ("4.7.2"). Default: newest patch of the version project.godot names. */
+  godot?: string;
   entry?: string;
   platforms?: Tier[];
   /** Folder for each tier, relative to the game folder. Default: the game folder itself for every platform. */

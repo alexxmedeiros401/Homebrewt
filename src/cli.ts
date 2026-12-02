@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { login, logout, setSetting, whoami } from './auth.ts';
 import { buildManifest, CONFIG, readConfig, saveManifest, startChunkAdvice, writeConfig, type HbConfig } from './build.ts';
 import { fmt, walk } from './files.ts';
+import { exportWeb, isGodotProject, projectInfo } from './godot.ts';
+import type { Tier } from './pack.ts';
 import { publish } from './publish.ts';
 import { serve } from './serve.ts';
 import { HTML_LIMIT, sizeReport } from './size.ts';
@@ -16,7 +18,8 @@ const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HELP = `Homebrewt (hb) — build, pack and publish Homebrew Arcade games
 
   hb new <folder> [--title "Name"]   Start a new web game from the template
-  hb init [folder]                   Add Homebrewt to an existing game folder
+  hb init [folder]                   Add Homebrewt to an existing game folder (web or Godot)
+  hb export [folder] [--debug]       Godot games: export the web build(s) (installs Godot if needed)
   hb play [folder] [--port 5173]     Run the game for the preview pane (stand-in window.homebrew)
   hb size [folder]                   Size against the 100 MB line, and what takes the space
   hb pack [folder]                   Build and check the pack manifest (nothing is uploaded)
@@ -48,6 +51,28 @@ async function copyTemplate(name: string, dest: string, title: string) {
   }
 }
 
+async function addSupportFiles(dir: string, template: string, title: string) {
+  for (const f of ['t3.json', 'CLAUDE.md', '.mcp.json']) {
+    const target = join(dir, f);
+    if (existsSync(target)) continue;
+    await copyFile(join(KIT, 'templates', template, f), target);
+    if (f === 'CLAUDE.md') await writeFile(target, (await readFile(target, 'utf8')).replaceAll('{{TITLE}}', title));
+  }
+  await cp(join(KIT, 'templates', template, '.claude'), join(dir, '.claude'), { recursive: true, force: false });
+}
+
+async function godotConfig(dir: string, flags: Record<string, string>): Promise<HbConfig> {
+  const info = await projectInfo(dir);
+  return {
+    title: flags.title ?? info.name,
+    description: '',
+    orientation: info.width > info.height ? 'sideways' : 'upright',
+    entry: 'index.html',
+    platforms: ['pc'],
+    tiers: { pc: 'build/web-pc' },
+  };
+}
+
 async function main() {
   const [cmd = 'help', ...args] = process.argv.slice(2);
   const { flags, rest } = parse(args);
@@ -65,26 +90,53 @@ async function main() {
     }
     case 'init': {
       if (existsSync(join(dir, CONFIG))) throw new Error(`${CONFIG} already exists here.`);
+      if (isGodotProject(dir)) {
+        const cfg = await godotConfig(dir, flags);
+        await writeConfig(dir, cfg);
+        await addSupportFiles(dir, 'godot', cfg.title);
+        console.log(`Added Homebrewt to "${cfg.title}" (Godot, ${cfg.orientation}, PC-only to start).`);
+        console.log('Next: add a 20–500 character description to homebrewt.json, then run "hb export".');
+        return;
+      }
       const files = await walk(dir);
       const total = files.reduce((s, f) => s + f.bytes, 0);
       const entry = files.find((f) => f.path === 'index.html')?.path ?? files.find((f) => /\.html?$/i.test(f.path) && !f.path.includes('/'))?.path;
-      if (!entry) throw new Error('No HTML file at the top of this folder. Point hb at the folder that holds the game\'s index.html.');
+      if (!entry) throw new Error('No HTML file at the top of this folder. Point hb at the folder that holds the game\'s index.html (or a Godot project).');
       const cfg: HbConfig = { title: flags.title ?? basename(dir), description: '', entry, platforms: total > HTML_LIMIT ? ['pc'] : ['pc', 'mobile'] };
       await writeConfig(dir, cfg);
-      for (const f of ['t3.json', 'CLAUDE.md', '.mcp.json']) {
-        if (!existsSync(join(dir, f))) await copyFile(join(KIT, 'templates', 'web-game', f), join(dir, f));
-      }
-      const claude = join(dir, 'CLAUDE.md');
-      await writeFile(claude, (await readFile(claude, 'utf8')).replaceAll('{{TITLE}}', cfg.title));
-      await cp(join(KIT, 'templates', 'web-game', '.claude'), join(dir, '.claude'), { recursive: true, force: false });
+      await addSupportFiles(dir, 'web-game', cfg.title);
       console.log(`Added Homebrewt to "${cfg.title}" (${fmt(total)}, entry ${entry}).`);
       if (total > HTML_LIMIT) console.log('It\'s over 100 MB, so it starts as PC-only. Switch "platforms" in homebrewt.json once it runs well on phones.');
       console.log('Next: add a 20–500 character description to homebrewt.json, then run "hb pack".');
       return;
     }
+    case 'export': {
+      if (!isGodotProject(dir)) throw new Error('hb export is for Godot projects (no project.godot here). Web games need no export step.');
+      if (!existsSync(join(dir, CONFIG))) {
+        await writeConfig(dir, await godotConfig(dir, flags));
+        console.log(`Made ${CONFIG} (PC-only to start).`);
+      }
+      const cfg = await readConfig(dir);
+      const tiers = (cfg.platforms ?? ['pc']).filter((t): t is Tier => t === 'pc' || t === 'mobile');
+      const r = await exportWeb(dir, tiers, { version: cfg.godot, debug: flags.debug === 'true' });
+      const wanted = Object.fromEntries(tiers.map((t) => [t, `build/web-${t}`]));
+      if (JSON.stringify(cfg.tiers ?? {}) !== JSON.stringify(wanted)) {
+        cfg.tiers = wanted;
+        await writeConfig(dir, cfg);
+      }
+      for (const [tier, folder] of Object.entries(r.folders)) {
+        const files = await walk(join(dir, folder!));
+        console.log(`${tier}: ${fmt(files.reduce((s, f) => s + f.bytes, 0))} in ${folder}`);
+      }
+      console.log(`\nExported with Godot ${r.version}. Next: "hb play" to try it, "hb pack" to check the pack.`);
+      return;
+    }
     case 'play': {
       const cfg = existsSync(join(dir, CONFIG)) ? await readConfig(dir) : null;
       const tierDir = cfg?.tiers?.pc ?? cfg?.tiers?.mobile ?? '.';
+      if (isGodotProject(dir) && !existsSync(join(resolve(dir, tierDir), cfg?.entry ?? 'index.html'))) {
+        throw new Error('No web build yet. Run "hb export" first.');
+      }
       const port = Number(flags.port ?? 5173);
       await serve(resolve(dir, tierDir), cfg?.entry ?? 'index.html', port);
       console.log(`Playing ${cfg?.title ?? basename(dir)} at http://localhost:${port}  (Ctrl+C to stop)`);

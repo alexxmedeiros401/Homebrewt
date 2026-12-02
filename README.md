@@ -9,8 +9,8 @@ T3 Code) comes later and ships this kit inside it, so nothing here is throwaway.
 
 | Piece | What it does |
 | --- | --- |
-| `hb` command | New games, a play server for the preview pane, size checks, pack builds, resumable pack publishing |
-| Game template | `index.html`, `homebrewt.json`, `t3.json` project actions, `CLAUDE.md` arcade rules, the arcade connector, a `ship` skill |
+| `hb` command | New games, Godot web exports, a play server for the preview pane, size checks, pack builds, resumable pack publishing |
+| Templates | Web game and Godot: `homebrewt.json`, `t3.json` project actions, `CLAUDE.md` arcade rules, the arcade connector, a `ship` skill |
 | Theme | Lime on near-black for T3 Code |
 
 ## Install (Windows, macOS, Linux)
@@ -39,6 +39,23 @@ hb size     # where it stands against 100 MB and what takes the space
 hb pack     # build and check the manifest; nothing is uploaded
 hb publish  # upload (resumable, only changed files) and save a private test build
 ```
+
+## Godot games
+
+```sh
+hb init path/to/godot-project   # homebrewt.json, T3 Code actions, CLAUDE.md for Godot
+hb export path/to/godot-project # web build(s) into build/web-pc (and build/web-mobile)
+hb play path/to/godot-project   # play the web build in the preview pane
+```
+
+`hb export` reads the Godot version from `project.godot`, installs that editor into `~/.homebrewt/godot` the first
+time, and installs only the web export templates (about 19 MB, pulled out of Godot's 1.3 GB template archive with
+range requests). It adds "Web PC" and "Web Mobile" presets (single-threaded, so no special server headers) without
+touching your other presets, and writes Godot's log to `.homebrewt/godot.log`. Pin a version with `"godot": "4.7.2"`
+in `homebrewt.json`, or point `GODOT` at an editor you already have. GDScript only: Godot can't export C# to the web.
+
+Godot loads a game's whole main `.pck` into memory on the web, so big games need a small main pack plus one pack per
+level or area, loaded when the player gets there. The Godot `CLAUDE.md` explains the pattern to Claude.
 
 ## Packs
 
