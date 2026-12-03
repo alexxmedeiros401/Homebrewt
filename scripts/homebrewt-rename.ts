@@ -45,7 +45,6 @@ const KEEP = new Set([
   "apps/server/src/orchestration-v2/testkit/ThreadFork.integration.test.ts",
   "apps/server/src/speech/SpeechService.test.ts",
   "apps/web/src/components/mcp/mcpApps.test.ts",
-  "apps/web/src/index.css",
   "packages/client-runtime/src/authorization/remote.test.ts",
   "packages/shared/src/paletteSearch.test.ts",
   "packages/shared/src/remote.ts",
