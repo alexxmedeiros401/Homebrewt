@@ -6630,14 +6630,10 @@
   "69154433587763c0": "Keine passenden Aktionen.",
   "90c3a382ecefa0ce": "Keine passenden Befehle, Projekte oder Threads.",
   "55d9530a0a1374e0": ["Einstellungen · ", ["section"]],
-  "0462710704f77d56": "System",
-  "4aba6b8ab9dc0484": "Hell",
-  "cfa1cbe98de1978a": "Dunkel",
   "7c067f50ce59afde": "Design-Auswahl konnte nicht gespeichert werden",
   "988da29897defaed": "Versuche es erneut.",
   "978d2fa74487f6d1": "Für den hellen Modus",
   "7091b38857ecfc7b": "Für den dunklen Modus",
-  "26561a1523aa23d3": "Darstellung ändern",
   "5e351fc3c9f2c301": "Design-Editor umschalten",
   "02c340f8d0bb7649": "Aktuell",
   "2f385da7651ca4b1": ["Berechtigungen: ", ["label"]],
@@ -8924,17 +8920,6 @@
   ],
   "886648d451e3a22e": "Vorschau nur auf dem Desktop",
   "2ee71ae8a30c307a": "Öffne Homebrewt in der Desktop-App, um die App-Vorschau zu nutzen.",
-  "ea57f4b5a0a6b25f": [
-    [
-      "mode",
-      "select",
-      {
-        "light": "Darstellung: Hell",
-        "other": "Darstellung: Dunkel",
-        "system": "Darstellung: System"
-      }
-    ]
-  ],
   "81f473568aa60ee9": ["Mikrofon ", ["number"]],
   "a4f79a86f16abbaf": "Die Sprachtranskription ist nicht vorbereitet.",
   "23b31ad724242aba": "Verarbeitung des Mikrofons fehlgeschlagen.",
@@ -20029,6 +20014,8 @@
   "693e114c9f789723": "Das Design konnte nicht erstellt werden.",
   "c167a54bfb678882": "Name des Designs",
   "0be9c94f32dd62cd": "z. B. Aurora",
+  "4aba6b8ab9dc0484": "Hell",
+  "cfa1cbe98de1978a": "Dunkel",
   "8f4856b31829e80b": "Darstellung des Designs",
   "879a50cb8891852d": "Farben filtern",
   "bf893040e7e8c981": "Erweiterte Designfarben verwenden",
@@ -20174,10 +20161,6 @@
   "b964f298bb5a040b": "Für hell und dunkel verwenden",
   "2c720fa3093b1a00": "Designauswahl konnte nicht gespeichert werden",
   "92e7ba839f4303ed": "Design konnte nicht entfernt werden",
-  "6f51c824d48f2358": "Darstellungsmodus",
-  "51a0a7b4979ebaaf": "Der Systemdarstellung folgen",
-  "0c77a4b58ee4661c": "Hellen Modus verwenden",
-  "ed5c578b721bb839": "Dunklen Modus verwenden",
   "c723e7e9b895c396": [["label"], " Kopie"],
   "0ba43ff0bdd2944b": [
     [

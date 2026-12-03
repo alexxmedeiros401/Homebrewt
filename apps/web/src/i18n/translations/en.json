@@ -6427,14 +6427,10 @@
   "69154433587763c0": "No matching actions.",
   "90c3a382ecefa0ce": "No matching commands, projects, or threads.",
   "55d9530a0a1374e0": ["Settings · ", ["section"]],
-  "0462710704f77d56": "System",
-  "4aba6b8ab9dc0484": "Light",
-  "cfa1cbe98de1978a": "Dark",
   "7c067f50ce59afde": "Couldn't save theme selection",
   "988da29897defaed": "Try again.",
   "978d2fa74487f6d1": "For light mode",
   "7091b38857ecfc7b": "For dark mode",
-  "26561a1523aa23d3": "Change appearance",
   "5e351fc3c9f2c301": "Toggle theme editor",
   "02c340f8d0bb7649": "Current",
   "2f385da7651ca4b1": ["Permissions: ", ["label"]],
@@ -8692,17 +8688,6 @@
   ],
   "886648d451e3a22e": "Preview is desktop-only",
   "2ee71ae8a30c307a": "Open Homebrewt in the desktop app to use the in-app preview.",
-  "ea57f4b5a0a6b25f": [
-    [
-      "mode",
-      "select",
-      {
-        "light": "Appearance: Light",
-        "other": "Appearance: Dark",
-        "system": "Appearance: System"
-      }
-    ]
-  ],
   "81f473568aa60ee9": ["Microphone ", ["number"]],
   "a4f79a86f16abbaf": "Voice transcription is not prepared.",
   "23b31ad724242aba": "Microphone processing failed.",
@@ -19724,6 +19709,8 @@
   "693e114c9f789723": "Could not create the theme.",
   "c167a54bfb678882": "Theme name",
   "0be9c94f32dd62cd": "e.g. Aurora",
+  "4aba6b8ab9dc0484": "Light",
+  "cfa1cbe98de1978a": "Dark",
   "8f4856b31829e80b": "Theme appearance",
   "879a50cb8891852d": "Filter colors",
   "bf893040e7e8c981": "Use advanced theme colors",
@@ -19869,10 +19856,6 @@
   "b964f298bb5a040b": "Use for both light and dark",
   "2c720fa3093b1a00": "Couldn’t save theme selection",
   "92e7ba839f4303ed": "Couldn’t remove theme",
-  "6f51c824d48f2358": "Appearance mode",
-  "51a0a7b4979ebaaf": "Follow the system appearance",
-  "0c77a4b58ee4661c": "Use light mode",
-  "ed5c578b721bb839": "Use dark mode",
   "c723e7e9b895c396": [["label"], " copy"],
   "0ba43ff0bdd2944b": [
     [

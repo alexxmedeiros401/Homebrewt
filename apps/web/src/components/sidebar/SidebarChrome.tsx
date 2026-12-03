@@ -187,23 +187,13 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
-    <span className="inline-flex min-w-0 items-baseline gap-1 text-sm font-medium tracking-tight">
-      <T3Wordmark
-        aria-label="Homebrewt"
-        className={cn(
-          "h-[1.1em] w-auto shrink-0",
-          onBackdrop ? "text-(--stage-art-highlight)" : "text-primary",
-        )}
-      />
-      <span
-        className={cn(
-          "truncate [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",
-          onBackdrop ? "text-white/70" : "text-muted-foreground",
-        )}
-      >
-        {"Homebrewt"}
-      </span>
-    </span>
+    <T3Wordmark
+      aria-label="Homebrewt"
+      className={cn(
+        "h-4 w-auto shrink-0",
+        onBackdrop ? "text-(--stage-art-highlight)" : "text-primary",
+      )}
+    />
   );
 }
 

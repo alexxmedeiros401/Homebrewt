@@ -6500,14 +6500,10 @@
   "69154433587763c0": "Inga matchande åtgärder.",
   "90c3a382ecefa0ce": "Inga matchande kommandon, projekt eller trådar.",
   "55d9530a0a1374e0": ["Inställningar · ", ["section"]],
-  "0462710704f77d56": "System",
-  "4aba6b8ab9dc0484": "Ljust",
-  "cfa1cbe98de1978a": "Mörkt",
   "7c067f50ce59afde": "Kunde inte spara temavalet",
   "988da29897defaed": "Försök igen.",
   "978d2fa74487f6d1": "För ljust läge",
   "7091b38857ecfc7b": "För mörkt läge",
-  "26561a1523aa23d3": "Ändra utseende",
   "5e351fc3c9f2c301": "Växla temaredigerare",
   "02c340f8d0bb7649": "Aktuell",
   "2f385da7651ca4b1": ["Behörigheter: ", ["label"]],
@@ -8791,17 +8787,6 @@
   ],
   "886648d451e3a22e": "Förhandsvisning finns bara i skrivbordsappen",
   "2ee71ae8a30c307a": "Öppna Homebrewt i skrivbordsappen för att använda förhandsvisningen i appen.",
-  "ea57f4b5a0a6b25f": [
-    [
-      "mode",
-      "select",
-      {
-        "light": "Utseende: ljust",
-        "other": "Utseende: mörkt",
-        "system": "Utseende: system"
-      }
-    ]
-  ],
   "81f473568aa60ee9": ["Mikrofon ", ["number"]],
   "a4f79a86f16abbaf": "Rösttranskribering är inte förberedd.",
   "23b31ad724242aba": "Mikrofonbearbetningen misslyckades.",
@@ -19870,6 +19855,8 @@
   "693e114c9f789723": "Kunde inte skapa temat.",
   "c167a54bfb678882": "Temanamn",
   "0be9c94f32dd62cd": "t.ex. Aurora",
+  "4aba6b8ab9dc0484": "Ljust",
+  "cfa1cbe98de1978a": "Mörkt",
   "8f4856b31829e80b": "Temats utseende",
   "879a50cb8891852d": "Filtrera färger",
   "bf893040e7e8c981": "Använd avancerade temafärger",
@@ -20025,10 +20012,6 @@
   "b964f298bb5a040b": "Använd för både ljust och mörkt",
   "2c720fa3093b1a00": "Kunde inte spara temavalet",
   "92e7ba839f4303ed": "Kunde inte ta bort temat",
-  "6f51c824d48f2358": "Utseendeläge",
-  "51a0a7b4979ebaaf": "Följ systemets utseende",
-  "0c77a4b58ee4661c": "Använd ljust läge",
-  "ed5c578b721bb839": "Använd mörkt läge",
   "c723e7e9b895c396": [["label"], " kopia"],
   "0ba43ff0bdd2944b": [
     [

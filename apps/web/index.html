@@ -256,15 +256,8 @@
           const storedFollowSystem = window.localStorage.getItem(THEME_FOLLOW_SYSTEM_STORAGE_KEY);
           const preferenceMode =
             theme === "light" || theme === "dark" ? theme : (legacyMode ?? baseAppearance);
-          const appearanceMode = isThemePreferenceMode(storedAppearanceMode)
-            ? storedAppearanceMode
-            : storedFollowSystem === "true"
-              ? "system"
-              : storedFollowSystem === "false"
-                ? preferenceMode
-                : theme === "system"
-                  ? "system"
-                  : preferenceMode;
+          // Homebrewt is dark only; mirrors readAppearanceModePreference.
+          const appearanceMode = "dark";
           // A valid mix half for the wanted appearance takes over: it decides
           // light vs dark even when the base theme cannot render that mode.
           // Mirrors the runtime's halves-aware resolveThemeAppearance.
@@ -302,14 +295,7 @@
               : themeModes.includes(appearanceMode)
                 ? appearanceMode
                 : baseAppearance;
-          const isDark =
-            halfThemeId !== null
-              ? wantedMode === "dark"
-              : isThemed
-                ? themeMode === "dark"
-                : appearanceMode === "system"
-                  ? prefersDark
-                  : appearanceMode === "dark";
+          const isDark = true;
           const effectiveIsThemed = halfThemeId !== null || isThemed;
           const effectiveThemeId = halfThemeId ?? themeId;
           const effectiveCustomTheme = halfThemeId !== null ? halfCustomTheme : customTheme;
@@ -379,16 +365,11 @@
           }
           setThemeColor(chromeColor);
         } catch {
-          let prefersDark = true;
-          try {
-            prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          } catch {}
           delete document.documentElement.dataset.themeId;
           delete document.documentElement.dataset.themeSelected;
-          document.documentElement.classList.toggle("dark", prefersDark);
-          const fallbackColor = prefersDark ? DARK_BACKGROUND : LIGHT_BACKGROUND;
-          document.documentElement.style.backgroundColor = fallbackColor;
-          setThemeColor(fallbackColor);
+          document.documentElement.classList.add("dark");
+          document.documentElement.style.backgroundColor = DARK_BACKGROUND;
+          setThemeColor(DARK_BACKGROUND);
         }
       })();
     </script>

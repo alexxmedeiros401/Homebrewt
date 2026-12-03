@@ -7279,14 +7279,10 @@
   "69154433587763c0": "Brak pasujących akcji.",
   "90c3a382ecefa0ce": "Brak pasujących poleceń, projektów ani wątków.",
   "55d9530a0a1374e0": ["Ustawienia · ", ["section"]],
-  "0462710704f77d56": "System",
-  "4aba6b8ab9dc0484": "Jasny",
-  "cfa1cbe98de1978a": "Ciemny",
   "7c067f50ce59afde": "Nie udało się zapisać wyboru motywu",
   "988da29897defaed": "Spróbuj ponownie.",
   "978d2fa74487f6d1": "Dla trybu jasnego",
   "7091b38857ecfc7b": "Dla trybu ciemnego",
-  "26561a1523aa23d3": "Zmień wygląd",
   "5e351fc3c9f2c301": "Przełącz edytor motywów",
   "02c340f8d0bb7649": "Bieżące",
   "2f385da7651ca4b1": ["Uprawnienia: ", ["label"]],
@@ -9770,17 +9766,6 @@
   ],
   "886648d451e3a22e": "Podgląd tylko na desktopie",
   "2ee71ae8a30c307a": "Otwórz Homebrewt w aplikacji desktopowej, aby korzystać z podglądu w aplikacji.",
-  "ea57f4b5a0a6b25f": [
-    [
-      "mode",
-      "select",
-      {
-        "light": "Wygląd: Jasny",
-        "other": "Wygląd: Ciemny",
-        "system": "Wygląd: Systemowy"
-      }
-    ]
-  ],
   "81f473568aa60ee9": ["Mikrofon ", ["number"]],
   "a4f79a86f16abbaf": "Transkrypcja głosowa nie jest przygotowana.",
   "23b31ad724242aba": "Przetwarzanie mikrofonu nie powiodło się.",
@@ -21430,6 +21415,8 @@
   "693e114c9f789723": "Nie udało się utworzyć motywu.",
   "c167a54bfb678882": "Nazwa motywu",
   "0be9c94f32dd62cd": "np. Aurora",
+  "4aba6b8ab9dc0484": "Jasny",
+  "cfa1cbe98de1978a": "Ciemny",
   "8f4856b31829e80b": "Wygląd motywu",
   "879a50cb8891852d": "Filtruj kolory",
   "bf893040e7e8c981": "Użyj zaawansowanych kolorów motywu",
@@ -21581,10 +21568,6 @@
   "b964f298bb5a040b": "Użyj dla trybu jasnego i ciemnego",
   "2c720fa3093b1a00": "Nie udało się zapisać wyboru motywu",
   "92e7ba839f4303ed": "Nie udało się usunąć motywu",
-  "6f51c824d48f2358": "Tryb wyglądu",
-  "51a0a7b4979ebaaf": "Zgodnie z wyglądem systemu",
-  "0c77a4b58ee4661c": "Użyj trybu jasnego",
-  "ed5c578b721bb839": "Użyj trybu ciemnego",
   "c723e7e9b895c396": [["label"], " (kopia)"],
   "0ba43ff0bdd2944b": [
     [

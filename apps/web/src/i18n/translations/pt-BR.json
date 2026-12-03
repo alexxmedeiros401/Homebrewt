@@ -6563,14 +6563,10 @@
   "69154433587763c0": "Nenhuma ação correspondente.",
   "90c3a382ecefa0ce": "Nenhum comando, projeto ou thread correspondente.",
   "55d9530a0a1374e0": ["Configurações · ", ["section"]],
-  "0462710704f77d56": "Sistema",
-  "4aba6b8ab9dc0484": "Claro",
-  "cfa1cbe98de1978a": "Escuro",
   "7c067f50ce59afde": "Não foi possível salvar a seleção de tema",
   "988da29897defaed": "Tente novamente.",
   "978d2fa74487f6d1": "Para o modo claro",
   "7091b38857ecfc7b": "Para o modo escuro",
-  "26561a1523aa23d3": "Mudar aparência",
   "5e351fc3c9f2c301": "Alternar editor de temas",
   "02c340f8d0bb7649": "Atual",
   "2f385da7651ca4b1": ["Permissões: ", ["label"]],
@@ -8875,17 +8871,6 @@
   ],
   "886648d451e3a22e": "A pré-visualização é exclusiva do desktop",
   "2ee71ae8a30c307a": "Abra o Homebrewt no app para desktop para usar a pré-visualização no app.",
-  "ea57f4b5a0a6b25f": [
-    [
-      "mode",
-      "select",
-      {
-        "light": "Aparência: clara",
-        "other": "Aparência: escura",
-        "system": "Aparência: sistema"
-      }
-    ]
-  ],
   "81f473568aa60ee9": ["Microfone ", ["number"]],
   "a4f79a86f16abbaf": "A transcrição de voz não está preparada.",
   "23b31ad724242aba": "Falha no processamento do microfone.",
@@ -19985,6 +19970,8 @@
   "693e114c9f789723": "Não foi possível criar o tema.",
   "c167a54bfb678882": "Nome do tema",
   "0be9c94f32dd62cd": "ex.: Aurora",
+  "4aba6b8ab9dc0484": "Claro",
+  "cfa1cbe98de1978a": "Escuro",
   "8f4856b31829e80b": "Aparência do tema",
   "879a50cb8891852d": "Filtrar cores",
   "bf893040e7e8c981": "Usar cores avançadas do tema",
@@ -20130,10 +20117,6 @@
   "b964f298bb5a040b": "Usar para claro e escuro",
   "2c720fa3093b1a00": "Não foi possível salvar a seleção de tema",
   "92e7ba839f4303ed": "Não foi possível remover o tema",
-  "6f51c824d48f2358": "Modo de aparência",
-  "51a0a7b4979ebaaf": "Seguir a aparência do sistema",
-  "0c77a4b58ee4661c": "Usar modo claro",
-  "ed5c578b721bb839": "Usar modo escuro",
   "c723e7e9b895c396": ["Cópia de ", ["label"]],
   "0ba43ff0bdd2944b": [
     [

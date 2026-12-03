@@ -1,5 +1,4 @@
 import type { AnyRouter } from "@tanstack/react-router";
-import { msg, select } from "gt-react";
 
 import {
   dispatchCommandPalette,
@@ -7,11 +6,8 @@ import {
   useCommandPaletteStore,
 } from "../commandPaletteStore";
 import { overlayModeForCommand } from "../components/CommandPalette.logic";
-import { APPEARANCE_OPTIONS, notifyThemeSaveFailure } from "../components/CommandPaletteThemeItems";
 import { toggleThemeEditorForTheme } from "../components/settings/themeEditorStore";
-import { toastManager } from "../components/ui/toast";
-import { getThemeSnapshot, setAppearanceMode } from "../hooks/useTheme";
-import { m } from "../i18n/messages";
+import { getThemeSnapshot } from "../hooks/useTheme";
 import { selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import { type CommandHandler, type CommandScopeOptions, registerCommands } from "./dispatcher";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
@@ -65,30 +61,9 @@ export function installCommandPaletteCommands(
 
   const disposeCommands = registerCommands(
     {
+      // Homebrewt is dark only; the shortcut stays bound so it never falls through to the page.
       "appearance.cycle": (event) => {
         consume(event);
-        if (event.repeat) return;
-        const { appearanceMode } = getThemeSnapshot();
-        const index = APPEARANCE_OPTIONS.findIndex((option) => option.mode === appearanceMode);
-        const nextMode = APPEARANCE_OPTIONS[(index + 1) % APPEARANCE_OPTIONS.length]!.mode;
-        if (!setAppearanceMode(nextMode)) {
-          notifyThemeSaveFailure();
-          return;
-        }
-        toastManager.add({
-          id: "appearance-cycle",
-          title: m(
-            msg`${select(
-              { mode: nextMode },
-              {
-                system: "Appearance: System",
-                light: "Appearance: Light",
-                other: "Appearance: Dark",
-              },
-            )}`,
-          ),
-          timeout: 1500,
-        });
       },
       "theme.select": (event) => {
         consume(event);

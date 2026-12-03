@@ -6604,14 +6604,10 @@
   "69154433587763c0": "Aucune action correspondante.",
   "90c3a382ecefa0ce": "Aucune commande, aucun projet ni aucun fil correspondant.",
   "55d9530a0a1374e0": ["Paramètres · ", ["section"]],
-  "0462710704f77d56": "Système",
-  "4aba6b8ab9dc0484": "Clair",
-  "cfa1cbe98de1978a": "Sombre",
   "7c067f50ce59afde": "Impossible d’enregistrer le choix du thème",
   "988da29897defaed": "Réessayez.",
   "978d2fa74487f6d1": "Pour le mode clair",
   "7091b38857ecfc7b": "Pour le mode sombre",
-  "26561a1523aa23d3": "Changer l’apparence",
   "5e351fc3c9f2c301": "Afficher/masquer l’éditeur de thème",
   "02c340f8d0bb7649": "Actuel",
   "2f385da7651ca4b1": ["Autorisations : ", ["label"]],
@@ -8897,17 +8893,6 @@
   ],
   "886648d451e3a22e": "L’aperçu est réservé à l’app desktop",
   "2ee71ae8a30c307a": "Ouvrez Homebrewt dans l’app desktop pour utiliser l’aperçu intégré.",
-  "ea57f4b5a0a6b25f": [
-    [
-      "mode",
-      "select",
-      {
-        "light": "Apparence : clair",
-        "other": "Apparence : sombre",
-        "system": "Apparence : système"
-      }
-    ]
-  ],
   "81f473568aa60ee9": ["Micro ", ["number"]],
   "a4f79a86f16abbaf": "La transcription vocale n’est pas prête.",
   "23b31ad724242aba": "Échec du traitement du micro.",
@@ -20059,6 +20044,8 @@
   "693e114c9f789723": "Impossible de créer le thème.",
   "c167a54bfb678882": "Nom du thème",
   "0be9c94f32dd62cd": "ex. Aurora",
+  "4aba6b8ab9dc0484": "Clair",
+  "cfa1cbe98de1978a": "Sombre",
   "8f4856b31829e80b": "Apparence du thème",
   "879a50cb8891852d": "Filtrer les couleurs",
   "bf893040e7e8c981": "Utiliser les couleurs avancées du thème",
@@ -20220,10 +20207,6 @@
   "b964f298bb5a040b": "Utiliser pour le mode clair et le mode sombre",
   "2c720fa3093b1a00": "Impossible d’enregistrer la sélection du thème",
   "92e7ba839f4303ed": "Impossible de supprimer le thème",
-  "6f51c824d48f2358": "Mode d’apparence",
-  "51a0a7b4979ebaaf": "Suivre l’apparence du système",
-  "0c77a4b58ee4661c": "Utiliser le mode clair",
-  "ed5c578b721bb839": "Utiliser le mode sombre",
   "c723e7e9b895c396": ["Copie de ", ["label"]],
   "0ba43ff0bdd2944b": [
     [

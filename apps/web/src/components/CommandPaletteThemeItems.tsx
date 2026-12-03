@@ -1,6 +1,6 @@
 import { BUILT_IN_THEMES } from "@t3tools/shared/themePalettes";
-import { msg, T, useGT, useMessages } from "gt-react";
-import { MonitorIcon, MoonIcon, PaletteIcon, SunIcon } from "lucide-react";
+import { msg, T, useGT } from "gt-react";
+import { PaletteIcon } from "lucide-react";
 
 import { m } from "../i18n/messages";
 import { useCustomThemes } from "../hooks/useCustomThemes";
@@ -21,13 +21,7 @@ import {
 } from "./settings/ThemePreviewCircles";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 
-export const APPEARANCE_OPTIONS = [
-  { mode: "system", label: msg("System"), icon: MonitorIcon },
-  { mode: "light", label: msg("Light"), icon: SunIcon },
-  { mode: "dark", label: msg("Dark"), icon: MoonIcon },
-] as const;
-
-export function notifyThemeSaveFailure(): void {
+function notifyThemeSaveFailure(): void {
   toastManager.add(
     stackedThreadToast({
       type: "error",
@@ -56,18 +50,9 @@ function useThemeCards() {
 }
 
 export function useCommandPaletteThemeItems() {
-  const {
-    theme,
-    themeHalves,
-    resolvedTheme,
-    appearanceMode,
-    setAppearanceMode,
-    setTheme,
-    setThemeHalf,
-  } = useTheme();
+  const { theme, themeHalves, resolvedTheme, appearanceMode, setTheme, setThemeHalf } = useTheme();
   const themeCards = useThemeCards();
   const gt = useGT();
-  const messages = useMessages();
 
   const changeThemeItem: CommandPaletteSubmenuItem = {
     kind: "submenu",
@@ -124,38 +109,6 @@ export function useCommandPaletteThemeItems() {
     ],
   };
 
-  const changeAppearanceItem: CommandPaletteSubmenuItem = {
-    kind: "submenu",
-    value: "action:change-appearance",
-    searchTerms: ["change appearance", "light", "dark", "system", "mode", "toggle"],
-    title: gt`Change appearance`,
-    icon: <MonitorIcon className={ITEM_ICON_CLASS} />,
-    addonIcon: <MonitorIcon className={ADDON_ICON_CLASS} />,
-    shortcutCommand: "appearance.cycle",
-    groups: [
-      {
-        value: "appearance",
-        label: gt`Change appearance`,
-        items: APPEARANCE_OPTIONS.map(({ mode, label, icon: Icon }) => ({
-          kind: "action",
-          value: `appearance:${mode}`,
-          title: messages(label),
-          searchTerms: [messages(label), label, "appearance", "mode"],
-          icon: <Icon className={ITEM_ICON_CLASS} />,
-          titleTrailingContent:
-            appearanceMode === mode ? (
-              <span className="text-xs text-muted-foreground/70">
-                <T context="the theme or mode in use now">Current</T>
-              </span>
-            ) : undefined,
-          run: async () => {
-            if (!setAppearanceMode(mode)) notifyThemeSaveFailure();
-          },
-        })),
-      },
-    ],
-  };
-
   const themeEditorItem: CommandPaletteActionItem = {
     kind: "action",
     value: "action:theme-editor",
@@ -172,5 +125,5 @@ export function useCommandPaletteThemeItems() {
     },
   };
 
-  return { changeThemeItem, changeAppearanceItem, themeEditorItem };
+  return { changeThemeItem, themeEditorItem };
 }

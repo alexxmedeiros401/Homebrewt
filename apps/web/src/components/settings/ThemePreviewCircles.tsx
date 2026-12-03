@@ -60,25 +60,23 @@ export const STANDARD_THEME_CARDS: ReadonlyArray<ThemeCardDefinition> = [
   {
     id: "default",
     label: "Homebrewt",
-    previews: (["light", "dark"] as const).map((mode) => ({
+    previews: (["dark"] as const).map((mode) => ({
       mode,
       colors: STANDARD_THEME_PREVIEW_COLORS[mode],
     })),
   },
 ];
 
-export function previewColorsOf(
-  card: ThemeCardDefinition,
-  mode: ThemeAppearance,
-): ThemeCardPreviewColors | null {
-  return card.previews.find((preview) => preview.mode === mode)?.colors ?? null;
+// Homebrewt is dark only, so a theme that has a dark palette shows just that one.
+function darkOnlyModes(modes: ReadonlyArray<ThemeAppearance>): ReadonlyArray<ThemeAppearance> {
+  return modes.includes("dark") ? ["dark"] : modes;
 }
 
 export function getThemeCardDefinition(theme: ThemeDefinition): ThemeCardDefinition {
   return {
     id: theme.id,
     label: theme.label,
-    previews: getThemeModes(theme).map((mode) => {
+    previews: darkOnlyModes(getThemeModes(theme)).map((mode) => {
       const colors = getThemeColorsForMode(theme, mode) ?? theme.colors;
       return {
         mode,

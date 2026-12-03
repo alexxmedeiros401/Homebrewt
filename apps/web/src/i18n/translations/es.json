@@ -6556,14 +6556,10 @@
   "69154433587763c0": "No hay acciones que coincidan.",
   "90c3a382ecefa0ce": "No hay comandos, proyectos ni hilos que coincidan.",
   "55d9530a0a1374e0": ["Ajustes · ", ["section"]],
-  "0462710704f77d56": "Sistema",
-  "4aba6b8ab9dc0484": "Claro",
-  "cfa1cbe98de1978a": "Oscuro",
   "7c067f50ce59afde": "No se pudo guardar el tema seleccionado",
   "988da29897defaed": "Vuelve a intentarlo.",
   "978d2fa74487f6d1": "Para el modo claro",
   "7091b38857ecfc7b": "Para el modo oscuro",
-  "26561a1523aa23d3": "Cambiar apariencia",
   "5e351fc3c9f2c301": "Mostrar u ocultar el editor de temas",
   "02c340f8d0bb7649": "Actual",
   "2f385da7651ca4b1": ["Permisos: ", ["label"]],
@@ -8835,17 +8831,6 @@
   ],
   "886648d451e3a22e": "La vista previa solo está en el escritorio",
   "2ee71ae8a30c307a": "Abre Homebrewt en la app de escritorio para usar la vista previa integrada.",
-  "ea57f4b5a0a6b25f": [
-    [
-      "mode",
-      "select",
-      {
-        "light": "Apariencia: clara",
-        "other": "Apariencia: oscura",
-        "system": "Apariencia: sistema"
-      }
-    ]
-  ],
   "81f473568aa60ee9": ["Micrófono ", ["number"]],
   "a4f79a86f16abbaf": "La transcripción de voz no está preparada.",
   "23b31ad724242aba": "Falló el procesamiento del micrófono.",
@@ -19956,6 +19941,8 @@
   "693e114c9f789723": "No se pudo crear el tema.",
   "c167a54bfb678882": "Nombre del tema",
   "0be9c94f32dd62cd": "p. ej., Aurora",
+  "4aba6b8ab9dc0484": "Claro",
+  "cfa1cbe98de1978a": "Oscuro",
   "8f4856b31829e80b": "Apariencia del tema",
   "879a50cb8891852d": "Filtrar colores",
   "bf893040e7e8c981": "Usar colores de tema avanzados",
@@ -20101,10 +20088,6 @@
   "b964f298bb5a040b": "Usar para claro y oscuro",
   "2c720fa3093b1a00": "No se pudo guardar la selección de tema",
   "92e7ba839f4303ed": "No se pudo quitar el tema",
-  "6f51c824d48f2358": "Modo de apariencia",
-  "51a0a7b4979ebaaf": "Seguir la apariencia del sistema",
-  "0c77a4b58ee4661c": "Usar modo claro",
-  "ed5c578b721bb839": "Usar modo oscuro",
   "c723e7e9b895c396": ["Copia de ", ["label"]],
   "0ba43ff0bdd2944b": [
     [
