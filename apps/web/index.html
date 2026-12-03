@@ -12,7 +12,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       (() => {
-        const LIGHT_BACKGROUND = "#ffffff";
+        const LIGHT_BACKGROUND = "#fcfcfc";
         const DARK_BACKGROUND = "#18181a";
         const CUSTOM_THEMES_STORAGE_KEY = "t3code:themes:v1";
         const ENVIRONMENT_THEMES_STORAGE_KEY = "t3code:environment-themes:v1";
@@ -402,15 +402,15 @@
       }
 
       body {
-        background: #ffffff;
-        color: #262626;
+        background: #fcfcfc;
+        color: #27272a;
         font-family:
           -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
       }
 
       html.dark body {
-        background: #000000;
-        color: #f5f5f5;
+        background: #18181a;
+        color: #f4f4ee;
       }
 
       #boot-shell {
@@ -477,7 +477,7 @@
 
       html.dark #boot-error {
         --boot-error-fg: #f5f5f5;
-        --boot-error-bg: #000000;
+        --boot-error-bg: #18181a;
       }
 
       html[data-theme-selected="true"] #boot-error {
