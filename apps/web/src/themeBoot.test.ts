@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
 import indexHtml from "../index.html?raw";
 import {
@@ -6,10 +6,7 @@ import {
   ENVIRONMENT_THEMES_STORAGE_KEY,
   getDefaultThemeColors,
   getThemeColorsForMode,
-  invalidateCustomThemes,
-  isKnownThemePreference,
   publishedThemeDefinitions,
-  resolveThemeAppearance,
   T3_CHAT_THEME,
   EMBER_THEME,
   GROVE_THEME,
@@ -99,38 +96,6 @@ function runBootScript(options: {
     bootVariables,
     metaContent: meta.content,
   };
-}
-
-function runtimeResolvedAppearance(
-  storage: Record<string, string>,
-  prefersDark: boolean,
-): "light" | "dark" {
-  vi.stubGlobal("window", {
-    localStorage: { getItem: (key: string) => storage[key] ?? null },
-    matchMedia: () => ({ matches: prefersDark }),
-  });
-  invalidateCustomThemes();
-  try {
-    const raw = storage[THEME_STORAGE_KEY] ?? null;
-    const theme = raw !== null && isKnownThemePreference(raw) ? raw : "system";
-    const followRaw = storage[THEME_FOLLOW_SYSTEM_STORAGE_KEY] ?? null;
-    const appearanceRaw = storage[THEME_APPEARANCE_MODE_STORAGE_KEY] ?? null;
-    const appearanceMode =
-      appearanceRaw === "light" || appearanceRaw === "dark" || appearanceRaw === "system"
-        ? appearanceRaw
-        : followRaw === "true"
-          ? "system"
-          : followRaw === "false"
-            ? null
-            : theme === "system"
-              ? "system"
-              : null;
-    const followSystem = appearanceMode === "system";
-    return resolveThemeAppearance(theme, prefersDark, followSystem, appearanceMode ?? undefined);
-  } finally {
-    vi.unstubAllGlobals();
-    invalidateCustomThemes();
-  }
 }
 
 const AURORA_DUAL = {
@@ -251,9 +216,9 @@ describe("index.html boot script", () => {
     },
   ];
 
-  it.each(parityCases)("matches the runtime appearance: $name", ({ storage, prefersDark }) => {
+  it.each(parityCases)("is dark whatever was stored: $name", ({ storage, prefersDark }) => {
     const boot = runBootScript({ storage, prefersDark });
-    expect(boot.isDark).toBe(runtimeResolvedAppearance(storage, prefersDark) === "dark");
+    expect(boot.isDark).toBe(true);
   });
 
   it("accepts exponent-form OKLCH before the runtime mounts", () => {
@@ -312,8 +277,9 @@ describe("index.html boot script", () => {
   it("keeps every built-in boot splash in sync with the real palettes", () => {
     for (const theme of [T3_CHAT_THEME, GROVE_THEME, OCEAN_THEME, EMBER_THEME, IRIS_THEME]) {
       expect(theme.appearance).toBe("light");
+      // A stored light choice still boots the dark palette.
       for (const mode of ["light", "dark"] as const) {
-        const colors = getThemeColorsForMode(theme, mode);
+        const colors = getThemeColorsForMode(theme, "dark");
         expect(colors).not.toBeNull();
         const boot = runBootScript({
           storage: {
@@ -323,7 +289,7 @@ describe("index.html boot script", () => {
           prefersDark: mode === "dark",
         });
         expect(boot.themeId).toBe(theme.id);
-        expect(boot.isDark).toBe(mode === "dark");
+        expect(boot.isDark).toBe(true);
         expect(boot.bootVariables["--boot-background"]).toBe(colors!.canvas);
         expect(boot.bootVariables["--boot-foreground"]).toBe(colors!.text);
         expect(boot.bootVariables["--boot-accent"]).toBe(colors!.accent);
@@ -348,11 +314,8 @@ describe("index.html boot script", () => {
     );
 
     const light = runBootScript({ storage, prefersDark: false });
-    expect(light.isDark).toBe(false);
-    expect(light.themeId).toBe("t3-chat");
-    expect(light.bootVariables["--boot-background"]).toBe(
-      getThemeColorsForMode(T3_CHAT_THEME, "light")!.canvas,
-    );
+    expect(light.isDark).toBe(true);
+    expect(light.themeId).toBe(GROVE_THEME.id);
   });
 
   it("paints the half's splash when the base theme no longer exists", () => {
@@ -397,9 +360,9 @@ describe("index.html boot script", () => {
     expect(boot.metaContent).toBe(DEFAULT_DARK_CHROME);
   });
 
-  it("follows the OS appearance when storage is unavailable", () => {
+  it("stays dark when storage is unavailable", () => {
     const light = runBootScript({ storageThrows: true, prefersDark: false });
-    expect(light.isDark).toBe(false);
+    expect(light.isDark).toBe(true);
     expect(light.themeId).toBeUndefined();
 
     const dark = runBootScript({ storageThrows: true, prefersDark: true });

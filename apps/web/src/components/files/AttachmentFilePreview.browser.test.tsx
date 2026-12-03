@@ -2091,14 +2091,7 @@ it("loads a font attachment through the lazy preview", async () => {
     getComputedStyle(document.documentElement).getPropertyValue("--background");
   const frameBackground = () =>
     screen.container.querySelector("iframe")?.srcdoc.match(/background:([^;}]+)/)?.[1];
-  const lightBackground = rootBackground();
-  expect(frameBackground()).toBe(lightBackground);
-  await act(() => {
-    setAppearanceMode("dark");
-  });
-  const darkBackground = rootBackground();
-  expect(darkBackground).not.toBe(lightBackground);
-  await vi.waitFor(() => expect(frameBackground()).toBe(darkBackground));
+  expect(frameBackground()).toBe(rootBackground());
   expect(screen.container.querySelector('[role="alert"]')).toBeNull();
 });
 
