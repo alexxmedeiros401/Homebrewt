@@ -69,14 +69,14 @@ const REPOSITORY_TESTS = new Set([
 const FIXTURES = "apps/server/src/orchestration-v2/testkit/fixtures/";
 const TRANSLATIONS = /\/src\/i18n\/translations\//;
 
-function git(args: ReadonlyArray<string>): string {
+function git(args) {
   return NodeChildProcess.execFileSync("git", args, {
     encoding: "utf8",
     maxBuffer: 1024 * 1024 * 1024,
   });
 }
 
-function renameFixture(file: string, text: string): string {
+function renameFixture(file, text) {
   // Whole transcripts for providers whose recorded instructions name the app.
   if (/\/(muse|kiro)_transcript\.ndjson$/.test(file)) return text.replaceAll(FROM, TO);
   if (!file.endsWith("/codex_transcript.ndjson")) return text;
@@ -89,7 +89,7 @@ function renameFixture(file: string, text: string): string {
     .replaceAll(`came through ${FROM}'s tools`, `came through ${TO}'s tools`);
 }
 
-function renameSource(file: string, text: string): string {
+function renameSource(file, text) {
   if (KEEP.has(file)) return text;
   let next = text.replaceAll(FROM, TO);
   if (REPOSITORY_TESTS.has(file) || !KEEP_REPOSITORY.test(file)) {
@@ -98,11 +98,11 @@ function renameSource(file: string, text: string): string {
   return next;
 }
 
-function renameAll(check: boolean): number {
+function renameAll(check) {
   const files = git(["ls-files", "-z", "--", ...SCOPE])
     .split("\0")
     .filter((file) => file !== "" && !TRANSLATIONS.test(file));
-  const changed: Array<string> = [];
+  const changed = [];
   for (const file of files) {
     const fixture = file.startsWith(FIXTURES);
     if (!fixture && !EXTENSIONS.has(NodePath.extname(file))) continue;
@@ -119,9 +119,7 @@ function renameAll(check: boolean): number {
   return changed.length;
 }
 
-type Catalog = Record<string, unknown>;
-
-function renameValue(value: unknown, from: string, to: string): unknown {
+function renameValue(value, from, to) {
   if (typeof value === "string") return value.replaceAll(from, to);
   if (Array.isArray(value)) return value.map((entry) => renameValue(entry, from, to));
   if (typeof value === "object" && value !== null) {
@@ -134,23 +132,21 @@ function renameValue(value: unknown, from: string, to: string): unknown {
 
 // Catalog keys hash the English text, so a renamed string has a new key. Each key is matched
 // back to upstream by its English text, and the upstream translation is carried over renamed.
-function carryTranslations(upstreamRef: string): number {
+function carryTranslations(upstreamRef) {
   let missing = 0;
   for (const app of ["apps/web", "apps/mobile", "apps/desktop"]) {
     const directory = `${app}/src/i18n/translations`;
-    const english = JSON.parse(NodeFS.readFileSync(`${directory}/en.json`, "utf8")) as Catalog;
-    const upstreamEnglish = JSON.parse(
-      git(["show", `${upstreamRef}:${directory}/en.json`]),
-    ) as Catalog;
+    const english = JSON.parse(NodeFS.readFileSync(`${directory}/en.json`, "utf8"));
+    const upstreamEnglish = JSON.parse(git(["show", `${upstreamRef}:${directory}/en.json`]));
     const upstreamKeyByText = new Map(
       Object.entries(upstreamEnglish).map(([key, value]) => [JSON.stringify(value), key]),
     );
     for (const name of NodeFS.readdirSync(directory)) {
       if (!name.endsWith(".json") || name === "en.json") continue;
       const path = `${directory}/${name}`;
-      const current = JSON.parse(NodeFS.readFileSync(path, "utf8")) as Catalog;
-      const upstream = JSON.parse(git(["show", `${upstreamRef}:${path}`])) as Catalog;
-      const next: Catalog = {};
+      const current = JSON.parse(NodeFS.readFileSync(path, "utf8"));
+      const upstream = JSON.parse(git(["show", `${upstreamRef}:${path}`]));
+      const next = {};
       for (const [key, value] of Object.entries(english)) {
         const upstreamKey = upstreamKeyByText.get(JSON.stringify(renameValue(value, TO, FROM)));
         if (upstreamKey !== undefined && upstreamKey in upstream) {
@@ -177,7 +173,7 @@ const args = process.argv.slice(2);
 if (args[0] === "--i18n") {
   const upstreamRef = args[1];
   if (upstreamRef === undefined) {
-    console.error("Usage: node scripts/homebrewt-rename.ts --i18n <upstream-ref>");
+    console.error("Usage: node scripts/homebrewt-rename.mjs --i18n <upstream-ref>");
     process.exit(2);
   }
   carryTranslations(upstreamRef);
