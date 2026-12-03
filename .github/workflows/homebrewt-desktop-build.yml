@@ -53,7 +53,11 @@ jobs:
       - name: Install
         run: vp install
 
+      # Upstream cross-builds from Linux, where the server compile cache is never generated, and
+      # its payload file limit assumes that. This flag skips the cache (and the bundle self-check).
       - name: Build installer
+        env:
+          T3CODE_DESKTOP_UNTRUSTED_BUNDLE: "true"
         run: vp run dist:desktop:win:x64 --keep-stage
 
       - name: List packaged files after a failed build
