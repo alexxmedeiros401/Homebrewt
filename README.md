@@ -47,6 +47,10 @@ The kit has its own README: [kit/README.md](./kit/README.md).
 git remote add upstream https://github.com/pingdotgg/t3code
 git fetch upstream main
 git merge upstream/main
+vp run homebrewt:rename                               # put the Homebrewt name back
+vp run i18n:generate                                  # in apps/web, apps/mobile and apps/desktop
+vp run homebrewt:rename --i18n upstream/main          # carry upstream's translations over
+vp fmt apps/*/src/i18n/translations
 ```
 
 Homebrewt keeps upstream's code paths and component names where it can (for example `T3Wordmark` now draws the
