@@ -128,8 +128,9 @@ export default defineConfig({
     // Fixture subprocesses must not inherit the outer task runner’s cache policy.
     env: { VP_REMOTE_CACHE: "off", VP_REMOTE_CACHE_URL: "" },
     exclude: TEST_EXCLUDE,
-    hookTimeout: 60_000,
-    testTimeout: 60_000,
+    // Twice upstream's ceiling: this fork's CI runs on GitHub's standard runners.
+    hookTimeout: 120_000,
+    testTimeout: 120_000,
     allowOnly: !process.env.CI,
     // Flaky tests are fixed, not retried.
     retry: 0,
