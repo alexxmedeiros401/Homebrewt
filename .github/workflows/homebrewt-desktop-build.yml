@@ -1,5 +1,7 @@
-# Builds an unsigned Homebrewt desktop installer for Windows and keeps it as a
-# run artifact. Manual, or by pushing the `desktop-build` branch.
+# Builds an unsigned Homebrewt desktop installer for Windows, keeps it as a run artifact, and
+# publishes it as the `desktop-latest` pre-release so it downloads without a GitHub login:
+#   https://github.com/<owner>/<repo>/releases/download/desktop-latest/Homebrewt-Setup-x64.exe
+# Manual, or by pushing the `desktop-build` branch.
 #
 #   gh workflow run homebrewt-desktop-build.yml --ref main
 name: Homebrewt Desktop Build
@@ -11,7 +13,7 @@ on:
       - desktop-build
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: homebrewt-desktop-build-${{ github.ref }}
@@ -79,3 +81,20 @@ jobs:
             release/*.exe
           if-no-files-found: error
           retention-days: 14
+
+      # A moving pre-release: the updater only reads full releases, so installed apps ignore it.
+      - name: Publish pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $installer = Get-ChildItem -Path release -Filter '*.exe' | Select-Object -First 1
+          Copy-Item $installer.FullName 'release/Homebrewt-Setup-x64.exe'
+          gh release delete desktop-latest --repo $env:GITHUB_REPOSITORY --cleanup-tag --yes 2>$null
+          $notes = "Unsigned Windows build of Homebrewt from commit $env:GITHUB_SHA. Windows will warn before running it. Homebrewt is an unofficial fork based on the T3 Code source code."
+          gh release create desktop-latest 'release/Homebrewt-Setup-x64.exe' `
+            --repo $env:GITHUB_REPOSITORY `
+            --target $env:GITHUB_SHA `
+            --prerelease `
+            --title 'Homebrewt desktop (latest build)' `
+            --notes $notes
