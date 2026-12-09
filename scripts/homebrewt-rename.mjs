@@ -146,6 +146,8 @@ function carryTranslations(upstreamRef) {
       const path = `${directory}/${name}`;
       const current = JSON.parse(NodeFS.readFileSync(path, "utf8"));
       const upstream = JSON.parse(git(["show", `${upstreamRef}:${path}`]));
+      // Mid-merge the working catalogs are upstream's; Homebrewt's own translations are on HEAD.
+      const previous = JSON.parse(git(["show", `HEAD:${path}`]));
       const next = {};
       for (const [key, value] of Object.entries(english)) {
         const upstreamKey = upstreamKeyByText.get(JSON.stringify(renameValue(value, TO, FROM)));
@@ -154,6 +156,8 @@ function carryTranslations(upstreamRef) {
         } else if (key in current && JSON.stringify(current[key]) !== JSON.stringify(value)) {
           // Already translated here, and upstream has no string with this text.
           next[key] = current[key];
+        } else if (key in previous && JSON.stringify(previous[key]) !== JSON.stringify(value)) {
+          next[key] = previous[key];
         } else {
           next[key] = value;
           missing += 1;
