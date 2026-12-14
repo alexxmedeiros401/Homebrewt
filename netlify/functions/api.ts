@@ -1,0 +1,26 @@
+import serverless from 'serverless-http';
+import { connectLambda } from '@netlify/blobs';
+import { loadNetlifyDb, saveNetlifyDbIfDirty } from '../../server/lib/db.ts';
+import { seedIfEmpty } from '../../server/lib/seed.ts';
+import { createApp } from '../../server/app.ts';
+
+const app = createApp();
+const expressHandler = serverless(app, {
+  binary: ['image/*', 'video/*', 'application/octet-stream'],
+});
+
+export const handler = async (event: any, context: any) => {
+  // Bind Netlify Blobs environment for Functions v1 Lambda context
+  connectLambda(event);
+
+  // Hydrate persistent SQLite database from Netlify Blobs (or seed on first boot)
+  await loadNetlifyDb(seedIfEmpty);
+
+  // Execute Express route
+  const response = await expressHandler(event, context);
+
+  // Persist SQLite changes back to Netlify Blobs before completing response
+  await saveNetlifyDbIfDirty();
+
+  return response;
+};

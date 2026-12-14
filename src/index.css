@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  --hb-bg: #0f1014;
+  --hb-surface: #17171a;
+  --hb-surface-2: #1e1f26;
+  --hb-surface-3: #262832;
+  --hb-border: #2e313d;
+  --hb-border-strong: #3d4152;
+  --hb-lime: #c2f538;
+  --hb-lime-bright: #ccff4a;
+  --hb-lime-dim: rgba(194, 245, 56, 0.14);
+  --hb-text: #eef0f6;
+  --hb-text-muted: #989eb3;
+}
+
+html {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--hb-bg);
+  color: var(--hb-text);
+  scroll-behavior: smooth;
+}
+
+code, pre, .font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Crisp custom scrollbars */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #121318;
+}
+::-webkit-scrollbar-thumb {
+  background: #2f3340;
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #464c60;
+}
+
+/* Subtle accent glow utilities */
+.hb-lime-glow {
+  box-shadow: 0 0 0 1px rgba(194, 245, 56, 0.35), 0 0 22px -6px rgba(194, 245, 56, 0.35);
+}
+
+.hb-card {
+  background-color: var(--hb-surface);
+  border: 1px solid var(--hb-border);
+  border-radius: 0.625rem;
+}
+
+.hb-card-elevated {
+  background-color: var(--hb-surface-2);
+  border: 1px solid var(--hb-border);
+  border-radius: 0.625rem;
+}

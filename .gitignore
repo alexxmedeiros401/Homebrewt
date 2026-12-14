@@ -1,0 +1,14 @@
+# Dependencies & build output
+node_modules/
+dist/
+.netlify/
+
+# Local SQLite database & user-uploaded test files (seeded media lives in public/uploads/seed/)
+data/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.local

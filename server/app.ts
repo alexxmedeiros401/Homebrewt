@@ -1,0 +1,105 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import { getStore } from '@netlify/blobs';
+import { IS_NETLIFY, UPLOADS_DIR } from './lib/db.ts';
+import { attachAuth } from './lib/auth.ts';
+import authRoutes from './routes/auth.ts';
+import forumRoutes from './routes/forums.ts';
+import threadRoutes from './routes/threads.ts';
+import communityRoutes from './routes/community.ts';
+import marketplaceRoutes from './routes/marketplace.ts';
+import adminRoutes from './routes/admin.ts';
+
+export function createApp() {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.use(cors({ origin: true, credentials: true }));
+  app.use(cookieParser());
+  app.use(express.json({ limit: '10mb' }));
+
+  // Normalize Netlify Function invocation path prefixes cleanly
+  app.use((req, _res, next) => {
+    if (req.url.startsWith('/.netlify/functions/api')) {
+      req.url = req.url.replace(/^\/\.netlify\/functions\/api/, '') || '/';
+    }
+    if (!req.url.startsWith('/api') && !req.url.startsWith('/uploads') && IS_NETLIFY) {
+      req.url = `/api${req.url.startsWith('/') ? '' : '/'}${req.url}`;
+    }
+    next();
+  });
+
+  app.use(attachAuth);
+
+  // Serve dynamic user uploads from Netlify Blobs when running on Netlify
+  if (IS_NETLIFY) {
+    app.get('/uploads/:filename', async (req, res) => {
+      try {
+        const key = path.basename(String(req.params.filename));
+        const store = getStore({ name: 'homebrewt-uploads', consistency: 'strong' });
+        const entry = await store.getWithMetadata(key, { type: 'arrayBuffer' });
+        if (!entry || !entry.data) {
+          res.status(404).json({ error: 'Upload not found.' });
+          return;
+        }
+        const ct = String((entry.metadata as any)?.contentType || 'application/octet-stream');
+        res.setHeader('Content-Type', ct);
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.send(Buffer.from(entry.data as ArrayBuffer));
+      } catch (err) {
+        console.error('[Uploads Blob Error]', err);
+        res.status(500).json({ error: 'Failed to serve upload' });
+      }
+    });
+  } else {
+    // Local static uploads with HTTP Range streaming (user uploads + seeded showcase assets)
+    app.use(
+      '/uploads',
+      express.static(UPLOADS_DIR, {
+        acceptRanges: true,
+        maxAge: '7d',
+      }),
+    );
+    app.use(
+      '/uploads',
+      express.static(path.resolve(process.cwd(), 'public', 'uploads'), {
+        acceptRanges: true,
+        maxAge: '7d',
+      }),
+    );
+  }
+
+  app.get('/api/health', (_req, res) =>
+    res.json({ ok: true, name: 'Homebrewt.com API', runtime: IS_NETLIFY ? 'netlify' : 'local' }),
+  );
+  app.use('/api/auth', authRoutes);
+  app.use('/api', forumRoutes);
+  app.use('/api', threadRoutes);
+  app.use('/api', communityRoutes);
+  app.use('/api/marketplace', marketplaceRoutes);
+  app.use('/api/admin', adminRoutes);
+
+  // Local production SPA serving
+  if (!IS_NETLIFY) {
+    const DIST_DIR = path.resolve(process.cwd(), 'dist');
+    if (fs.existsSync(DIST_DIR)) {
+      app.use(express.static(DIST_DIR));
+      app.get('/{*splat}', (req, res, next) => {
+        if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
+          next();
+          return;
+        }
+        res.sendFile(path.join(DIST_DIR, 'index.html'));
+      });
+    }
+  }
+
+  app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error('[API Error]', err);
+    res.status(err?.status || 500).json({ error: err?.message || 'Internal server error' });
+  });
+
+  return app;
+}

@@ -1,0 +1,271 @@
+import { Router } from 'express';
+import { db, getSetting, isMarketplaceLive, queryOne } from '../lib/db.ts';
+import {
+  type AuthedRequest,
+  SESSION_COOKIE,
+  awardEligibleTrophies,
+  createSession,
+  hashPassword,
+  requireAuth,
+  serializeUser,
+  verifyPassword,
+} from '../lib/auth.ts';
+import { ACTIVITY_RANKS, ROLE_META_MAP } from '../lib/ranks.ts';
+
+const router = Router();
+
+const COOKIE_OPTS = {
+  httpOnly: true,
+  sameSite: 'lax' as const,
+  path: '/',
+  maxAge: 1000 * 60 * 60 * 24 * 30,
+};
+
+router.get('/me', (req: AuthedRequest, res) => {
+  let unreadNotifications = 0;
+  let unreadMessages = 0;
+
+  if (req.user) {
+    const nRow = queryOne<{ c: number }>(
+      'SELECT COUNT(*) as c FROM notifications WHERE user_id = ? AND is_read = 0',
+      req.user.id,
+    );
+    unreadNotifications = Number(nRow?.c || 0);
+
+    const mRow = queryOne<{ c: number }>(
+      `SELECT COUNT(*) as c
+       FROM conversation_participants cp
+       JOIN conversations c ON c.id = cp.conversation_id
+       WHERE cp.user_id = ?
+         AND (cp.last_read_at IS NULL OR c.last_message_at > cp.last_read_at)`,
+      req.user.id,
+    );
+    unreadMessages = Number(mRow?.c || 0);
+  }
+
+  res.json({
+    user: req.user ?? null,
+    unread_notifications: unreadNotifications,
+    unread_messages: unreadMessages,
+    site: {
+      name: getSetting('site_name', 'Homebrewt.com'),
+      tagline: getSetting('site_tagline', 'The #1 AI-First Video Game Development Forum'),
+      global_notice: getSetting('global_notice', ''),
+      marketplace_live: isMarketplaceLive(),
+      registration_open: getSetting('registration_open', 'true') === 'true',
+    },
+    ranks: ACTIVITY_RANKS,
+    roles: ROLE_META_MAP,
+  });
+});
+
+router.post('/register', (req, res) => {
+  if (getSetting('registration_open', 'true') !== 'true') {
+    res.status(403).json({ error: 'Registrations are currently closed.' });
+    return;
+  }
+
+  const username = String(req.body?.username || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const engineTags = Array.isArray(req.body?.engine_tags) ? req.body.engine_tags.slice(0, 6) : [];
+  const aiStackTags = Array.isArray(req.body?.ai_stack_tags) ? req.body.ai_stack_tags.slice(0, 8) : [];
+
+  if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username)) {
+    res.status(400).json({ error: 'Username must be 3–24 letters, numbers, underscores, or hyphens.' });
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    res.status(400).json({ error: 'Please provide a valid email address.' });
+    return;
+  }
+  if (password.length < 6) {
+    res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    return;
+  }
+
+  const existing = queryOne('SELECT id FROM users WHERE username = ? OR email = ?', username, email);
+  if (existing) {
+    res.status(409).json({ error: 'Username or email is already taken.' });
+    return;
+  }
+
+  const result = db
+    .prepare(
+      `INSERT INTO users (username, email, password_hash, engine_tags, ai_stack_tags, custom_title)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    .run(username, email, hashPassword(password), JSON.stringify(engineTags), JSON.stringify(aiStackTags), 'New Brewer');
+
+  const userId = Number(result.lastInsertRowid);
+  const token = createSession(userId);
+  const userRow = queryOne<Record<string, any>>('SELECT * FROM users WHERE id = ?', userId)!;
+
+  res.cookie(SESSION_COOKIE, token, COOKIE_OPTS);
+  res.status(201).json({
+    user: {
+      ...serializeUser(userRow, true),
+      email: userRow.email,
+      show_signatures: Boolean(userRow.show_signatures),
+      density_mode: userRow.density_mode,
+    },
+  });
+});
+
+router.post('/login', (req, res) => {
+  const identifier = String(req.body?.identifier || req.body?.username || '').trim();
+  const password = String(req.body?.password || '');
+
+  const userRow = queryOne<Record<string, any>>(
+    'SELECT * FROM users WHERE username = ? OR email = ?',
+    identifier,
+    identifier.toLowerCase(),
+  );
+
+  if (!userRow || !verifyPassword(password, String(userRow.password_hash))) {
+    res.status(401).json({ error: 'Invalid username/email or password.' });
+    return;
+  }
+  if (userRow.is_banned) {
+    res.status(403).json({ error: `Account suspended: ${userRow.ban_reason || 'Violation of forum rules.'}` });
+    return;
+  }
+
+  db.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").run(userRow.id);
+  const token = createSession(Number(userRow.id));
+  res.cookie(SESSION_COOKIE, token, COOKIE_OPTS);
+  res.json({
+    user: {
+      ...serializeUser(userRow, true),
+      email: userRow.email,
+      show_signatures: Boolean(userRow.show_signatures),
+      density_mode: userRow.density_mode,
+    },
+  });
+});
+
+router.post('/demo-login', (req, res) => {
+  const preset = String(req.body?.username || 'FounderAlex');
+  const allowed = ['FounderAlex', 'ShaderWarden', 'NeuralForge', 'VoxelAlchemist', 'FreshBrewer'];
+  if (!allowed.includes(preset)) {
+    res.status(400).json({ error: 'Invalid demo preset.' });
+    return;
+  }
+  const userRow = queryOne<Record<string, any>>('SELECT * FROM users WHERE username = ?', preset);
+  if (!userRow) {
+    res.status(404).json({ error: 'Demo user not found.' });
+    return;
+  }
+  db.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").run(userRow.id);
+  const token = createSession(Number(userRow.id));
+  res.cookie(SESSION_COOKIE, token, COOKIE_OPTS);
+  res.json({
+    user: {
+      ...serializeUser(userRow, true),
+      email: userRow.email,
+      show_signatures: Boolean(userRow.show_signatures),
+      density_mode: userRow.density_mode,
+    },
+  });
+});
+
+router.post('/logout', (req, res) => {
+  const token = req.cookies?.[SESSION_COOKIE];
+  if (token) {
+    db.prepare('DELETE FROM sessions WHERE token = ?').run(token);
+  }
+  res.clearCookie(SESSION_COOKIE, { path: '/' });
+  res.json({ ok: true });
+});
+
+router.patch('/preferences', requireAuth, (req: AuthedRequest, res) => {
+  const u = req.user!;
+  const bio = typeof req.body?.bio === 'string' ? req.body.bio.slice(0, 500) : u.bio;
+  const location = typeof req.body?.location === 'string' ? req.body.location.slice(0, 80) : u.location;
+  const website = typeof req.body?.website === 'string' ? req.body.website.slice(0, 160) : u.website;
+  const githubUrl = typeof req.body?.github_url === 'string' ? req.body.github_url.slice(0, 160) : u.github_url;
+  const itchUrl = typeof req.body?.itch_url === 'string' ? req.body.itch_url.slice(0, 160) : u.itch_url;
+  const steamUrl = typeof req.body?.steam_url === 'string' ? req.body.steam_url.slice(0, 160) : u.steam_url;
+  const engineTags = Array.isArray(req.body?.engine_tags)
+    ? req.body.engine_tags.map(String).slice(0, 8)
+    : u.engine_tags;
+  const aiStackTags = Array.isArray(req.body?.ai_stack_tags)
+    ? req.body.ai_stack_tags.map(String).slice(0, 12)
+    : u.ai_stack_tags;
+
+  const customTitle =
+    u.role_meta.canUseSignature && typeof req.body?.custom_title === 'string'
+      ? req.body.custom_title.slice(0, 64)
+      : u.custom_title;
+
+  const signature =
+    u.role_meta.canUseSignature && typeof req.body?.signature === 'string'
+      ? req.body.signature.slice(0, 280)
+      : u.signature;
+
+  const showSignatures =
+    typeof req.body?.show_signatures === 'boolean' ? (req.body.show_signatures ? 1 : 0) : u.show_signatures ? 1 : 0;
+  const densityMode = req.body?.density_mode === 'compact' ? 'compact' : 'comfortable';
+
+  db.prepare(
+    `UPDATE users
+     SET bio = ?, location = ?, website = ?, github_url = ?, itch_url = ?, steam_url = ?,
+         engine_tags = ?, ai_stack_tags = ?, custom_title = ?, signature = ?,
+         show_signatures = ?, density_mode = ?
+     WHERE id = ?`,
+  ).run(
+    bio,
+    location,
+    website,
+    githubUrl,
+    itchUrl,
+    steamUrl,
+    JSON.stringify(engineTags),
+    JSON.stringify(aiStackTags),
+    customTitle,
+    signature,
+    showSignatures,
+    densityMode,
+    u.id,
+  );
+
+  const updated = queryOne<Record<string, any>>('SELECT * FROM users WHERE id = ?', u.id)!;
+  res.json({
+    user: {
+      ...serializeUser(updated, true),
+      email: updated.email,
+      show_signatures: Boolean(updated.show_signatures),
+      density_mode: updated.density_mode,
+    },
+  });
+});
+
+router.post('/upgrade-jrvip', requireAuth, (req: AuthedRequest, res) => {
+  const u = req.user!;
+  if (['jr_vip', 'exec_vip', 'moderator', 'admin'].includes(u.role)) {
+    res.status(400).json({ error: 'You already hold Jr. VIP or higher membership.' });
+    return;
+  }
+  const elig = u.jr_vip_eligibility;
+  if (!elig || !elig.eligible) {
+    res.status(403).json({
+      error: `Not yet eligible for Jr. VIP. Requires ${elig?.postsRequired ?? 100} posts, ${elig?.reactionsRequired ?? 25} reactions, ${elig?.daysRequired ?? 60} account days, and 0 warnings.`,
+      eligibility: elig,
+    });
+    return;
+  }
+  db.prepare("UPDATE users SET role = 'jr_vip' WHERE id = ?").run(u.id);
+  awardEligibleTrophies(u.id);
+  const updated = queryOne<Record<string, any>>('SELECT * FROM users WHERE id = ?', u.id)!;
+  res.json({
+    message: 'Welcome to Jr. VIP! Signature links, 100MB uploads, Thread Bump, and Jr. VIP Lounge are now unlocked.',
+    user: {
+      ...serializeUser(updated, true),
+      email: updated.email,
+      show_signatures: Boolean(updated.show_signatures),
+      density_mode: updated.density_mode,
+    },
+  });
+});
+
+export default router;
