@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* Shared type scale for the forum and the Tailwind-based thread and account pages. */
+@theme static {
+  --text-caption: 0.8125rem;
+  --text-xs: 0.875rem;
+  --text-label: 0.9375rem;
+  --text-sm: 1rem;
+  --text-reading: 1.0625rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2rem;
+}
+
 :root {
   --hb-bg: #0f1014;
   --hb-surface: #17171a;

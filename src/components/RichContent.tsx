@@ -20,7 +20,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <pre className="p-3.5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed text-slate-200 font-mono">
+      <pre className="p-3.5 overflow-x-auto text-xs sm:text-label leading-relaxed text-slate-200 font-mono">
         <code>{code}</code>
       </pre>
     </div>
@@ -71,7 +71,7 @@ function renderInline(text: string): React.ReactNode[] {
       parts.push(
         <code
           key={k++}
-          className="rounded bg-[#252834] border border-[#363a4c] px-1.5 py-0.5 text-[12px] font-mono text-[#d8ff72]"
+          className="rounded bg-[#252834] border border-[#363a4c] px-1.5 py-0.5 text-xs font-mono text-[#d8ff72]"
         >
           {token.slice(1, -1)}
         </code>,
@@ -124,7 +124,7 @@ function renderMarkdownBlocks(raw: string): React.ReactNode[] {
       nodes.push(
         <Tag
           key={key++}
-          className={`${isOrdered ? 'list-decimal' : 'list-disc'} pl-5 my-2.5 space-y-1 text-slate-200 text-sm leading-relaxed`}
+          className={`${isOrdered ? 'list-decimal' : 'list-disc'} pl-5 my-2.5 space-y-1 text-slate-200 text-sm sm:text-reading leading-relaxed`}
         >
           {listItems.map((li, i) => (
             <li key={i}>{renderInline(li)}</li>
@@ -165,7 +165,7 @@ function renderMarkdownBlocks(raw: string): React.ReactNode[] {
       } else {
         flushList();
         nodes.push(
-          <p key={key++} className="my-2 text-sm sm:text-[15px] leading-relaxed text-slate-200">
+          <p key={key++} className="my-2 text-sm sm:text-reading leading-relaxed text-slate-200">
             {renderInline(trimmed)}
           </p>,
         );

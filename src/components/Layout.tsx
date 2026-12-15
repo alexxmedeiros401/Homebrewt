@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import {
-  ArrowRight,
   Bell,
   Bookmark,
   BookOpen,
@@ -203,11 +202,10 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex flex-col">
       <header className="brew forum-head">
         <Link to={guidePath} className="btnlink startstripe">
-          <Compass size={16} />
+          <Compass size="1.1em" aria-hidden="true" />
           <span>
-            Brand new? <strong>Where do I start?</strong>
+            Brand New? <strong>Start Here</strong> <span aria-hidden="true">➡️</span>
           </span>
-          <ArrowRight size={15} />
         </Link>
         <div className="newhead">
           <div className="inset">
