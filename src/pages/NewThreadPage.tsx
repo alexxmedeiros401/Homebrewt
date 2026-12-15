@@ -214,9 +214,12 @@ export function NewThreadPage() {
               minLength={4}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. [Day 12 Devlog] Local Qwen 3B NPCs running at 120 FPS in Godot 4 [Video + Blueprint]"
+              placeholder="e.g. Godot 4.4 + Claude Code MCP: Stopping GDScript signal hallucinations"
               className="w-full rounded-lg border border-[#323646] bg-[#111218] px-3.5 py-2 text-sm text-white focus:border-[#c2f538] focus:outline-none"
             />
+            <p className="text-[11px] text-slate-400 mt-1">
+              Tip: Include your <strong>engine + AI tool + specific outcome</strong> so other builders and search engines find your thread fast.
+            </p>
           </div>
         </div>
 

@@ -1,0 +1,113 @@
+# Homebrewt.com — SEO & AEO (GEO) robots.txt
+# Explicitly welcomes Search + AI Retrieval + AI Training crawlers on public community
+# knowledge while blocking private, administrative, gated, and filter-parameter routes.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /search
+Disallow: /messages
+Disallow: /bookmarks
+Disallow: /settings
+Disallow: /new-thread
+Disallow: /upgrades
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+Disallow: /*?*sort=
+Disallow: /*?*filter=
+Disallow: /*?*tag=
+Disallow: /*?*q=
+Disallow: /*?*lane=
+Disallow: /*?*order=
+
+# AI Search & Live Retrieval Crawlers
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /search
+Disallow: /messages
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /search
+Disallow: /messages
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /search
+Disallow: /messages
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+# AI Foundation Model Crawlers
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /search
+Disallow: /messages
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /search
+Disallow: /messages
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /f/jr-vip-lounge
+Disallow: /f/pipeline-vault
+
+Sitemap: https://homebrewt.com/sitemap-index.xml

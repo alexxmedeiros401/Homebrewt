@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cpu, Plus, Search } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { usePageMeta } from '../lib/usePageMeta';
 import { BlueprintCard } from '../components/BlueprintCard';
+import { SITE_NAME } from '../../shared/seo-content';
 import type { PromptBlueprint } from '../../shared/types';
 
 export function BlueprintsPage() {
@@ -10,6 +12,13 @@ export function BlueprintsPage() {
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState('');
   const [q, setQ] = useState('');
+
+  usePageMeta({
+    title: `AI Game Dev Prompt & Workflow Blueprints — ${SITE_NAME}`,
+    description:
+      'Copyable ComfyUI PBR workflows, zero-mixel pixel sprite prompts, GBNF local-LLM NPC grammars, and adaptive Suno combat stem recipes tested by shipping indie devs.',
+    canonicalPath: '/blueprints',
+  });
 
   const load = () => {
     setLoading(true);

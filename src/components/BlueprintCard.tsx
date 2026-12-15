@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Copy, Cpu, GitFork, Sparkles } from 'lucide-react';
 import type { PromptBlueprint } from '../../shared/types';
+import { makeBlueprintSlug } from '../../shared/seo-content';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -58,7 +59,14 @@ export function BlueprintCard({
           <span className="inline-flex items-center gap-1 rounded bg-[#c2f538] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#141519]">
             <Sparkles className="w-3 h-3" /> Prompt Blueprint
           </span>
-          <h4 className="text-sm font-bold text-white truncate">{blueprint.title}</h4>
+          <h4 className="text-sm font-bold text-white truncate">
+            <Link
+              to={`/blueprints/${makeBlueprintSlug(blueprint.id, blueprint.title)}`}
+              className="hover:text-[#c2f538] transition-colors"
+            >
+              {blueprint.title}
+            </Link>
+          </h4>
         </div>
         <div className="flex items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1 rounded-md border border-[#363b4d] bg-[#12141b] px-2 py-0.5 text-slate-300 font-medium">

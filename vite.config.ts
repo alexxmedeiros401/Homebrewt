@@ -29,6 +29,26 @@ export default defineConfig({
         target: 'http://localhost:3001',
         changeOrigin: true,
       },
+      '/sitemap.xml': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
+      '/sitemap-index.xml': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
+      '/sitemaps': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
+      '/llms.txt': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
+      '/llms-full.txt': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
     },
   },
   build: {
