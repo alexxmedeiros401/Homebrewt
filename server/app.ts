@@ -13,6 +13,8 @@ import threadRoutes from './routes/threads.ts';
 import communityRoutes from './routes/community.ts';
 import marketplaceRoutes from './routes/marketplace.ts';
 import adminRoutes from './routes/admin.ts';
+import seoRoutes from './routes/seo.ts';
+import { renderSsrPage } from './lib/ssr.ts';
 import { MARKETPLACE_RELEASED } from '../shared/marketplace.ts';
 
 export function createApp() {
@@ -26,9 +28,6 @@ export function createApp() {
   app.use((req, _res, next) => {
     if (req.url.startsWith('/.netlify/functions/api')) {
       req.url = req.url.replace(/^\/\.netlify\/functions\/api/, '') || '/';
-    }
-    if (!req.url.startsWith('/api') && !req.url.startsWith('/uploads') && IS_NETLIFY) {
-      req.url = `/api${req.url.startsWith('/') ? '' : '/'}${req.url}`;
     }
     next();
   });
@@ -88,21 +87,28 @@ export function createApp() {
     });
   }
   app.use('/api/admin', adminRoutes);
+  app.use('/', seoRoutes);
 
-  // Local production SPA serving
+  // Serve static files locally (Netlify CDN serves dist/* directly before fallback)
   if (!IS_NETLIFY) {
     const DIST_DIR = path.resolve(process.cwd(), 'dist');
+    const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
     if (fs.existsSync(DIST_DIR)) {
-      app.use(express.static(DIST_DIR));
-      app.get('/{*splat}', (req, res, next) => {
-        if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
-          next();
-          return;
-        }
-        res.sendFile('index.html', { root: DIST_DIR });
-      });
+      app.use(express.static(DIST_DIR, { index: false }));
+    }
+    if (fs.existsSync(PUBLIC_DIR)) {
+      app.use(express.static(PUBLIC_DIR, { index: false }));
     }
   }
+
+  // Universal SSR HTML + JSON-LD + true 404/403 status handler for both local & Netlify
+  app.get('/{*splat}', (req, res, next) => {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
+      next();
+      return;
+    }
+    renderSsrPage(req, res);
+  });
 
   app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error('[API Error]', err);

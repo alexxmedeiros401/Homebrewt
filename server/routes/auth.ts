@@ -51,7 +51,7 @@ router.get('/me', (req: AuthedRequest, res) => {
     unread_messages: unreadMessages,
     site: {
       name: getSetting('site_name', 'Homebrewt.com'),
-      tagline: getSetting('site_tagline', 'The #1 AI-First Video Game Development Forum'),
+      tagline: getSetting('site_tagline', 'AI Game Dev & Vibe Coding Games Community'),
       global_notice: publicNotice(getSetting('global_notice', '')),
       marketplace_live: isMarketplaceLive(),
       registration_open: getSetting('registration_open', 'true') === 'true',

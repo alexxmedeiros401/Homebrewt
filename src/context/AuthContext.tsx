@@ -54,7 +54,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const DEFAULT_SITE: SiteInfo = {
   name: 'Homebrewt.com',
-  tagline: 'The #1 AI-First Video Game Development Forum',
+  tagline: 'AI Game Dev & Vibe Coding Games Community',
   global_notice: '',
   marketplace_live: false,
   registration_open: true,

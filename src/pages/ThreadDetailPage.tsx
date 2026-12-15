@@ -39,6 +39,8 @@ import {
   Unlock,
 } from 'lucide-react';
 import { apiFetch, formatJoinDate, formatNumber, getEmbedUrl, timeAgo } from '../lib/api';
+import { usePageMeta } from '../lib/usePageMeta';
+import { SITE_NAME } from '../../shared/seo-content';
 import { useAuth } from '../context/AuthContext';
 import { RolePill, UserAvatar, UsernameLink } from '../components/UserBadge';
 import { RichContent } from '../components/RichContent';
@@ -70,6 +72,18 @@ export function ThreadDetailPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+
+  usePageMeta({
+    title: data?.thread?.title ? `${data.thread.title} — ${SITE_NAME}` : `Discussion — ${SITE_NAME}`,
+    description: data?.posts?.[0]?.content
+      ? String(data.posts[0].content).replace(/[#*`[\]]/g, '').slice(0, 160)
+      : undefined,
+    canonicalPath: data?.thread?.slug
+      ? page > 1
+        ? `/t/${data.thread.slug}?page=${page}`
+        : `/t/${data.thread.slug}`
+      : undefined,
+  });
 
   // Lightbox state across ALL thread media
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);

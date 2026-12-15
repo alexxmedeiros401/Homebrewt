@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import {
   ArrowRight,
+  BarChart3,
   Bell,
   Bookmark,
   BookOpen,
@@ -9,6 +10,7 @@ import {
   Compass,
   Crown,
   Film,
+  Info,
   LayoutGrid,
   LogOut,
   Mail,
@@ -20,6 +22,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Terminal,
   User,
   Users,
   Wrench,
@@ -122,10 +125,14 @@ const navItems = [
   { to: '/boards', title: 'All boards', Icon: LayoutGrid },
   { to: '/whats-new', title: "What's new", Icon: Sparkles },
   { to: '/media', title: 'Showcase', Icon: Film },
+  { to: '/guides', title: 'Vibe coding & MCP guides', Icon: Compass },
+  { to: '/rules', title: 'CLAUDE.md & .cursorrules', Icon: Terminal },
   { to: '/blueprints', title: 'Prompt blueprints', Icon: BookOpen },
-  { to: '/tools', title: 'AI tools', Icon: Wrench },
+  { to: '/tools', title: 'AI tools & comparisons', Icon: Wrench },
+  { to: '/benchmarks', title: 'LLM & 3D benchmarks', Icon: BarChart3 },
   { to: '/members', title: 'Members', Icon: Users },
   { to: '/upgrades', title: 'Membership & ranks', Icon: Crown },
+  { to: '/about', title: 'About Homebrewt', Icon: Info },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -418,10 +425,14 @@ export function Layout({ children }: { children: ReactNode }) {
       )}
 
       <footer className="site-footer">
-        <Link to="/members">Members</Link>
-        <Link to="/blueprints">Prompts</Link>
+        <Link to="/guides">Guides</Link>
+        <Link to="/rules">Agent rules</Link>
         <Link to="/tools">AI tools</Link>
-        <Link to="/upgrades">Membership</Link>
+        <Link to="/blueprints">Blueprints</Link>
+        <Link to="/benchmarks">Benchmarks</Link>
+        <Link to="/members">Members</Link>
+        <Link to="/about">About</Link>
+        <a href="/llms.txt">llms.txt</a>
       </footer>
       <AuthModal />
     </div>

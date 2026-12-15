@@ -9,6 +9,7 @@ import {
   serializeUser,
 } from '../lib/auth.ts';
 import { hasRoleAccess } from '../lib/ranks.ts';
+import { notifyIndexNow } from '../lib/indexnow.ts';
 import type { PollData, PostItem, ReactionType, UserRole } from '../../shared/types.ts';
 
 const router = Router();
@@ -494,6 +495,9 @@ router.post('/threads', requireAuth, (req: AuthedRequest, res) => {
   ).run(mediaList.length, u.id);
 
   awardEligibleTrophies(u.id);
+  if (forum.min_role_read === 'guest' && !forum.is_marketplace) {
+    notifyIndexNow([`/t/${slug}`, `/f/${forum.slug}`]);
+  }
 
   res.status(201).json({ id: threadId, slug, post_id: postId });
 });
@@ -633,6 +637,7 @@ router.post('/threads/:id/posts', requireAuth, (req: AuthedRequest, res) => {
   }
 
   awardEligibleTrophies(u.id);
+  notifyIndexNow([`/t/${thread.slug}`]);
   res.status(201).json({ id: postId, post_number: nextNum });
 });
 

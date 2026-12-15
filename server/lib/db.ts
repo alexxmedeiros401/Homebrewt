@@ -675,13 +675,19 @@ export function isMarketplaceLive(): boolean {
   return MARKETPLACE_RELEASED && getSetting('marketplace_live', 'false') === 'true';
 }
 
-export function slugify(input: string): string {
-  const base = input
+export function slugify(input: string, maxLen = 72): string {
+  const cleaned = input
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 72);
-  return base || 'thread';
+    .replace(/^-+|-+$/g, '');
+  if (!cleaned) return 'thread';
+  if (cleaned.length <= maxLen) return cleaned;
+  // Preserve exact word boundaries so slugs never slice mid-word (e.g., "zero-mix-")
+  const nextChar = cleaned[maxLen];
+  const cut = cleaned.slice(0, maxLen);
+  if (nextChar === '-') return cut.replace(/-+$/g, '') || 'thread';
+  const lastHyphen = cut.lastIndexOf('-');
+  return (lastHyphen >= 24 ? cut.slice(0, lastHyphen) : cut).replace(/-+$/g, '') || 'thread';
 }
 
 export function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T {

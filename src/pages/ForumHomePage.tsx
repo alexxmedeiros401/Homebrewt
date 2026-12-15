@@ -34,6 +34,8 @@ import { useAuth } from '../context/AuthContext';
 import { byTopic, channels, platforms, sections, topics, type Entry } from '../lib/directory';
 import { markSeen, readActivity, useDiscussions } from '../lib/useDiscussions';
 import { apiFetch, timeAgo } from '../lib/api';
+import { usePageMeta } from '../lib/usePageMeta';
+import { BRAND_DESCRIPTION, BRAND_TITLE, SITE_NAME } from '../../shared/seo-content';
 import { MediaLightbox } from '../components/MediaLightbox';
 import { ForumDialog } from '../components/ForumDialog';
 import { Portrait } from '../components/PixelArt';
@@ -309,6 +311,14 @@ function Feed({ locationKey }: { locationKey: string }) {
     board?.name ||
     key?.label ||
     (channel === 'all' ? platform + ' games' : created ? 'New threads' : 'Latest posts');
+  usePageMeta({
+    title: topic || channel ? `${title} — AI Game Dev Discussions | ${SITE_NAME}` : BRAND_TITLE,
+    description:
+      topic || channel
+        ? `Browse ${title} discussions, vibe coding workflows, devlogs, and solved threads on Homebrewt.com.`
+        : BRAND_DESCRIPTION,
+    canonicalPath: topic ? `/boards/${topic}` : channel ? `/explore/${channel}` : '/',
+  });
   const activeFilters = filters.filter((k) => params.get(k) && (!channel || k !== 'platform'));
   const group = board ? sections[board.group] : null;
   const hasChannel = !!channel && channel !== 'all';

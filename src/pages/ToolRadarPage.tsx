@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, MessageSquare, Search, Star, Zap } from 'lucide-react';
+import { ExternalLink, MessageSquare, Scale, Search, ShieldCheck, Star, Zap } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { usePageMeta } from '../lib/usePageMeta';
+import { steamBadgeClasses } from './ToolDetailPage';
+import {
+  SITE_NAME,
+  STEAM_DISCLOSURE_META,
+  TOOL_COMPARISONS,
+  TOOL_ENRICHMENTS,
+} from '../../shared/seo-content';
 import type { ToolRadarItem } from '../../shared/types';
 
 export function ToolRadarPage() {
@@ -11,6 +19,13 @@ export function ToolRadarPage() {
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState('');
   const [q, setQ] = useState('');
+
+  usePageMeta({
+    title: `Best AI Game Dev Tools & Stacks (2026 Radar) — ${SITE_NAME}`,
+    description:
+      'Community-rated directory of AI coding agents, Godot/Unity/UE5 MCPs, 3D mesh generators, sprite pipelines, local NPC runtimes, and Valve 2026 Steam AI disclosure tags.',
+    canonicalPath: '/tools',
+  });
 
   const load = () => {
     setLoading(true);
@@ -113,7 +128,19 @@ export function ToolRadarPage() {
                     <span className="text-[10px] font-black uppercase tracking-wider text-[#c2f538]">
                       {t.category}
                     </span>
-                    <h3 className="text-base font-black text-white">{t.name}</h3>
+                    <h3 className="text-base font-black text-white">
+                      <Link to={`/tools/${t.slug}`} className="hover:text-[#c2f538] transition-colors">
+                        {t.name}
+                      </Link>
+                    </h3>
+                    {TOOL_ENRICHMENTS[t.slug] && (
+                      <span
+                        className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${steamBadgeClasses(TOOL_ENRICHMENTS[t.slug].steamDisclosure)}`}
+                      >
+                        <ShieldCheck className="w-3 h-3" />
+                        {STEAM_DISCLOSURE_META[TOOL_ENRICHMENTS[t.slug].steamDisclosure].shortLabel}
+                      </span>
+                    )}
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-sm font-black text-amber-300 flex items-center justify-end gap-1">
@@ -153,12 +180,18 @@ export function ToolRadarPage() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-[11px] text-slate-500">{t.pricing_model}</span>
                   <div className="flex items-center gap-2.5">
+                    <Link
+                      to={`/tools/${t.slug}`}
+                      className="inline-flex items-center gap-1 font-bold text-[#c2f538] hover:underline"
+                    >
+                      Details →
+                    </Link>
                     {t.featured_thread_slug && (
                       <Link
                         to={`/t/${t.featured_thread_slug}`}
-                        className="inline-flex items-center gap-1 font-bold text-[#c2f538] hover:underline"
+                        className="inline-flex items-center gap-1 font-semibold text-slate-300 hover:text-white"
                       >
-                        <MessageSquare className="w-3.5 h-3.5" /> Guide Thread
+                        <MessageSquare className="w-3.5 h-3.5" /> Thread
                       </Link>
                     )}
                     <a
@@ -176,6 +209,24 @@ export function ToolRadarPage() {
           ))}
         </div>
       )}
+
+      <div className="hb-card p-5 space-y-3">
+        <h2 className="text-sm font-black text-white flex items-center gap-1.5">
+          <Scale className="w-4 h-4 text-[#c2f538]" /> Head-to-Head Stack Comparisons
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {TOOL_COMPARISONS.map((cmp) => (
+            <Link
+              key={cmp.slug}
+              to={`/tools/compare/${cmp.slug}`}
+              className="rounded-lg border border-[#2c3142] bg-[#13151d] p-3.5 hover:border-[#c2f538]/50 transition-colors"
+            >
+              <div className="text-xs font-black text-white">{cmp.title}</div>
+              <p className="text-[11px] text-slate-400 mt-1 line-clamp-2">{cmp.quickAnswer}</p>
+            </Link>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

@@ -5,8 +5,21 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
-  included_files = ["node_modules/sql.js/dist/sql-wasm.wasm"]
+  included_files = ["node_modules/sql.js/dist/sql-wasm.wasm", "dist/index.html"]
   external_node_modules = ["sql.js"]
+
+# Canonical apex domain enforcement
+[[redirects]]
+  from = "http://homebrewt.com/*"
+  to = "https://homebrewt.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.homebrewt.com/*"
+  to = "https://homebrewt.com/:splat"
+  status = 301
+  force = true
 
 # API routes -> Express Netlify Function
 [[redirects]]
@@ -15,15 +28,79 @@
   status = 200
   force = true
 
-# Dynamic user uploads fallback (static seed media in dist/uploads/seed/* is served directly by CDN!)
+# Dynamic XML Sitemaps, llms.txt & raw Markdown rules -> Express Netlify Function
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/api/sitemap.xml"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/sitemap-index.xml"
+  to = "/.netlify/functions/api/sitemap-index.xml"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/sitemaps/*"
+  to = "/.netlify/functions/api/sitemaps/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/llms.txt"
+  to = "/.netlify/functions/api/llms.txt"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/llms-full.txt"
+  to = "/.netlify/functions/api/llms-full.txt"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/rules/*.md"
+  to = "/.netlify/functions/api/rules/:splat.md"
+  status = 200
+  force = true
+
+# Homepage SSR (force = true bypasses static dist/index.html so AI crawlers & humans get live SSR HTML)
+[[redirects]]
+  from = "/"
+  to = "/.netlify/functions/api/"
+  status = 200
+  force = true
+
+# Dynamic user uploads fallback (static seed media in dist/uploads/seed/* is served directly by CDN)
 [[redirects]]
   from = "/uploads/*"
   to = "/.netlify/functions/api/uploads/:splat"
   status = 200
   force = false
 
-# SPA client-side routing fallback
+# All other non-static routes -> SSR Express Function (preserves static /robots.txt, /assets/*, /brand/*, /fonts/* on CDN & returns true 404s for bad URLs!)
 [[redirects]]
   from = "/*"
-  to = "/index.html"
+  to = "/.netlify/functions/api/:splat"
   status = 200
+  force = false
+
+# Explicit Headers for Crawlers, Agents & Caching
+[[headers]]
+  for = "/robots.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
