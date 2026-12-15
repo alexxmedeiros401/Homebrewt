@@ -3,6 +3,13 @@ import type { MediaItem, ThreadType } from './types';
 export const guideSlug = 'welcome-to-homebrewt-com-the-1-forum-for-ai-first-video-game-development-manifesto';
 export const guideTitle = 'Start here · Make your first game with AI';
 
+export const trendWindows = { '24h': 'Last 24 hours', '7d': 'Last 7 days', '30d': 'Last 30 days' } as const;
+export type TrendWindow = keyof typeof trendWindows;
+
+export function trendWindow(value: unknown): TrendWindow {
+  return value === '7d' || value === '30d' ? value : '24h';
+}
+
 export interface Discussion {
   id: number;
   title: string;
@@ -18,6 +25,8 @@ export interface Discussion {
   created_at: string;
   last_post_at: string;
   reply_count: number;
+  recent_repliers?: number;
+  recent_reactors?: number;
   view_count: number;
   author: string;
   avatar: string | null;

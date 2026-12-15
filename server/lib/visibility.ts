@@ -1,4 +1,7 @@
 import { MARKETPLACE_RELEASED } from '../../shared/marketplace.ts';
+import type { UserRole } from '../../shared/types.ts';
+import { queryAll } from './db.ts';
+import { hasRoleAccess } from './ranks.ts';
 
 // SQL fragments only contain source-controlled constants. All public forum queries,
 // including thread destinations, must exclude children of hidden categories.
@@ -8,6 +11,19 @@ export const visibleCategories = MARKETPLACE_RELEASED
 export const visibleForums = MARKETPLACE_RELEASED
   ? 'forums'
   : `(SELECT * FROM forums WHERE is_marketplace = 0 AND category_id IN (SELECT id FROM ${visibleCategories}))`;
+
+export function readableForumIds(role: UserRole | 'guest') {
+  return queryAll<{
+    id: number;
+    min_role_read: UserRole | 'guest';
+    category_role: UserRole | 'guest';
+  }>(
+    `SELECT f.id, f.min_role_read, c.min_role_read AS category_role
+     FROM ${visibleForums} f JOIN categories c ON c.id=f.category_id`,
+  )
+    .filter((f) => hasRoleAccess(role, f.min_role_read) && hasRoleAccess(role, f.category_role))
+    .map((f) => f.id);
+}
 
 // Existing installations have this exact welcome copy in SQLite. Project it at
 // read time so the deployment never needs to rewrite a member's post or profile.

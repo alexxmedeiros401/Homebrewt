@@ -64,9 +64,9 @@ export function PlatformBar({
 
 export function NewThread({ params }: { params?: URLSearchParams }) {
   return (
-    <Link className="primary leadstart" to={'/new-thread' + (params?.size ? '?' + params : '')}>
+    <Link className="primary leadstart" aria-label="New thread" title="New thread" to={'/new-thread' + (params?.size ? '?' + params : '')}>
       <Plus size={18} />
-      New thread
+      <span>New thread</span>
     </Link>
   );
 }

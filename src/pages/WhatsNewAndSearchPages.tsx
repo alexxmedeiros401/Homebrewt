@@ -21,7 +21,7 @@ export function WhatsNewPage() {
 
   const tabs = [
     ['latest', 'Latest Posts'],
-    ['trending', 'Trending Hot'],
+    ['trending', 'Trending · 24h'],
     ['devlogs', 'AI Game Journeys'],
     ['media_threads', 'Pics & Videos'],
     ['playtests', 'Playtest Lab'],

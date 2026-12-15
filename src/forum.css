@@ -89,7 +89,7 @@ body {
   container: site / inline-size;
   color: var(--txt);
   font:
-    400 var(--text-reading)/1.45 Inter,
+    400 var(--text-reading) / 1.45 Inter,
     system-ui,
     sans-serif;
   letter-spacing: -0.012em;
@@ -497,7 +497,7 @@ body {
 }
 .brew .feedlead,
 .brew .feedbar,
-.brew .feedtabs,
+.brew .feed-switch,
 .brew .feedtools,
 .brew .bottomline {
   display: flex;
@@ -511,28 +511,6 @@ body {
 .brew .feedlead h1 {
   line-height: 1;
 }
-.brew .leadchoice {
-  font:
-    690 clamp(2.125rem, 4.6cqw, 2.75rem) / 1.14 'Space Grotesk',
-    Inter,
-    sans-serif;
-  gap: 10px;
-  letter-spacing: -0.055em;
-}
-.brew .leadchoice .lucide {
-  color: #9da1ad;
-  margin-top: 4px;
-}
-.brew .leadchoice em {
-  color: var(--lime);
-  font-style: normal;
-}
-.brew .leadchoice:hover {
-  color: var(--txt);
-}
-.brew .leadchoice:hover .lucide {
-  color: var(--lime);
-}
 .brew .leadstart {
   min-height: 39px;
   font-size: var(--text-sm);
@@ -541,46 +519,102 @@ body {
   letter-spacing: -0.02em;
 }
 .brew .feedbar {
-  justify-content: space-between;
-  gap: 9px;
   position: sticky;
   top: var(--nav-size);
   z-index: 4;
+  min-height: 84px;
+  gap: 16px;
   background: var(--bg);
-  min-height: 51px;
   border-bottom: 1px solid #33363f;
 }
-.brew .feedtabs {
-  gap: clamp(18px, 2.4cqw, 31px);
+.brew .feed-switch {
+  align-self: stretch;
+  flex: none;
+  gap: clamp(18px, 2.4cqw, 30px);
 }
-.brew .feedtabs button {
-  font-size: var(--text-sm);
+.brew .feed-switch a {
   position: relative;
-  min-height: 51px;
-  font-weight: 515;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 7px;
+  white-space: nowrap;
   color: #a7adba;
+  font:
+    600 clamp(1.3125rem, 2.1cqw, 1.625rem) / 1.15 'Space Grotesk',
+    Inter,
+    sans-serif;
+  letter-spacing: -0.04em;
 }
-.brew .feedtabs .on {
+.brew .feed-switch a:hover {
   color: var(--lime);
-  font-weight: 635;
 }
-.brew .feedtabs button:hover {
+.brew .feed-switch [aria-current] {
+  font-size: clamp(1.875rem, 3.3cqw, 2.625rem);
+  font-weight: 690;
+  letter-spacing: -0.055em;
   color: var(--txt);
 }
-.brew .feedtabs .on:after {
+.brew .feed-switch [aria-current]::after {
   content: '';
   position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
+  inset: auto 0 -1px;
   height: 3px;
   background: var(--lime);
   border-radius: 4px;
 }
-.brew .feedtools {
-  gap: 6px;
+.brew .feed-switch em,
+.brew .feed-switch [aria-current] svg {
+  color: var(--lime);
+  font-style: normal;
+}
+.brew .trend-window {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   flex: none;
-  margin-right: -6px;
+  gap: 4px;
+  color: #dde0e7;
+  font-size: var(--text-label);
+  font-weight: 550;
+  padding: 0 10px;
+  min-height: 36px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid #373a43;
+}
+.brew .trend-window:hover,
+.brew .trend-window:focus-within {
+  border-color: var(--lime);
+}
+.brew .trend-window select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.brew .feedtools {
+  flex: none;
+  margin-left: auto;
+  gap: 6px;
+}
+.brew .filter-form .mobile-density {
+  display: none;
+}
+.brew .trend-stats {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  color: #acb3c3;
+}
+.brew .trend-stats:hover {
+  color: var(--lime);
+}
+.brew .trend-stats svg + span + svg {
+  margin-left: 7px;
 }
 .brew .feedtools .area {
   font-size: var(--text-label);
@@ -1036,6 +1070,16 @@ body {
   }
 }
 @container site (max-width:900px) {
+  .brew .feedbar {
+    min-height: 72px;
+    gap: 12px;
+  }
+  .brew .feedtools .area {
+    display: none;
+  }
+  .brew .trend-stats span {
+    display: none;
+  }
   .brew .newhead .mainlinks {
     gap: 17px;
   }
@@ -1045,9 +1089,6 @@ body {
   .brew .feedlead {
     padding-top: 21px;
     padding-bottom: 7px;
-  }
-  .brew .feedtabs {
-    gap: 19px;
   }
   .brew .entryinfo {
     gap: 2px 7px;
@@ -1080,8 +1121,34 @@ body {
   .brew .newhead .mainlinks > a:nth-child(3) {
     display: none;
   }
-  .brew .feedtools .area {
+  .brew .feedbar {
+    gap: 8px;
+    min-height: 65px;
+  }
+  .brew .feed-switch {
+    gap: 16px;
+  }
+  .brew .feed-switch a {
+    font-size: var(--text-lg);
+  }
+  .brew .feed-switch [aria-current] {
+    font-size: 1.6875rem;
+  }
+  .brew .feedbar .densitybutton {
     display: none;
+  }
+  .brew .filter-form .mobile-density {
+    display: inline-flex;
+    grid-column: 1/-1;
+    min-height: 36px;
+  }
+  .brew .feedbar .leadstart {
+    padding-inline: 11px;
+    font-size: var(--text-xs);
+  }
+  .brew .trend-window {
+    padding-inline: 7px;
+    font-size: var(--text-xs);
   }
   .brew .newhead .mainlinks {
     gap: 12px;
@@ -1107,6 +1174,29 @@ body {
   }
 }
 @container site (max-width:566px) {
+  .brew .feed-switch {
+    gap: 13px;
+  }
+  .brew .feed-switch a {
+    font-size: var(--text-base);
+    gap: 4px;
+  }
+  .brew .feed-switch [aria-current] {
+    font-size: clamp(1.375rem, 6cqw, 1.625rem);
+  }
+  .brew .feed-switch svg {
+    display: none;
+  }
+  .brew .feedbar {
+    gap: 6px;
+  }
+  .brew .feedbar .leadstart {
+    padding-inline: 9px;
+    min-height: 38px;
+  }
+  .brew .feedbar:has(.trend-window) .posts-label {
+    display: none;
+  }
   .brew .inset {
     --feedPad: 16px;
   }
@@ -1117,29 +1207,11 @@ body {
   .brew .feedlead {
     padding: 16px 0 5px;
   }
-  .brew .leadchoice {
-    font-size: 1.9375rem;
-    gap: 5px;
-  }
-  .brew .leadchoice .lucide {
-    width: 17px;
-  }
   .brew .leadstart {
     min-height: 36px;
     font-size: var(--text-label);
     gap: 5px;
     padding: 0 12px;
-  }
-  .brew .feedtabs {
-    gap: clamp(10px, 3.5cqw, 17px);
-  }
-  .brew .feedtabs button {
-    font-size: var(--text-label);
-    min-height: 45px;
-  }
-  .brew .feedbar {
-    min-height: 45px;
-    gap: 4px;
   }
   .brew .feedtools .toolicon {
     width: 33px;
@@ -1276,18 +1348,29 @@ body {
     width: 16px;
   }
 }
+@container site (max-width:465px) {
+  .brew .feedbar:has(.trend-window) .leadstart span {
+    display: none;
+  }
+  .brew .feedbar:has(.trend-window) .leadstart {
+    width: 39px;
+  }
+  .brew .feedbar:has(.trend-window) .leadstart svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+@container site (max-width:410px) {
+  .brew .feedbar:not(:has(.trend-window)) .leadstart svg {
+    display: none;
+  }
+}
 @container site (max-width:385px) {
   .brew .inset {
     --feedPad: 12px;
   }
   .brew .newhead .wordmark {
     width: 136px;
-  }
-  .brew .feedtabs {
-    gap: 12px;
-  }
-  .brew .feedtabs button {
-    font-size: var(--text-xs);
   }
   .brew .feedtools {
     gap: 0;
@@ -1375,9 +1458,6 @@ body {
 }
 .brew .entrysnippet {
   min-height: 20px;
-}
-.brew .leadchoice {
-  white-space: nowrap;
 }
 .brew .postrow,
 .brew .peekbody {
@@ -1492,12 +1572,6 @@ body {
   }
 }
 @container site (max-width:385px) {
-  .brew .feedtabs {
-    gap: clamp(9px, 3cqw, 12px);
-  }
-  .brew .leadchoice {
-    font-size: clamp(1.5rem, 7.35cqw, 1.75rem);
-  }
   .brew .leadstart {
     padding-inline: 10px;
   }
@@ -1506,6 +1580,21 @@ body {
   }
   .brew .feedlead {
     gap: 6px;
+  }
+}
+@container site (max-width:365px) {
+  .brew .feed-switch {
+    gap: 10px;
+  }
+  .brew .feed-switch a {
+    font-size: var(--text-reading);
+  }
+  .brew .feed-switch .posts-label {
+    display: none;
+  }
+  .brew .trend-window {
+    padding-inline: 5px;
+    gap: 1px;
   }
 }
 @container site (max-width:340px) {
@@ -1521,20 +1610,10 @@ body {
   .brew .mobile-boards {
     font-size: var(--text-xs);
   }
-  .brew .leadchoice {
-    font-size: 1.5rem;
-    gap: 3px;
-  }
   .brew .leadstart {
     font-size: var(--text-xs);
     gap: 3px;
     padding-inline: 8px;
-  }
-  .brew .feedtabs {
-    gap: 8px;
-  }
-  .brew .feedtabs button {
-    font-size: var(--text-caption);
   }
   .brew:not(.condensed) .postline {
     column-gap: 7px;
@@ -1741,7 +1820,7 @@ body {
 }
 .brew .chgroup h2 {
   font:
-    670 var(--text-2xl)/1.3 'Space Grotesk',
+    670 var(--text-2xl) / 1.3 'Space Grotesk',
     Inter,
     sans-serif;
   letter-spacing: -0.046em;
@@ -1843,7 +1922,7 @@ body {
 }
 .brew .guidepart h3 {
   font:
-    680 var(--text-lg)/1.45 'Space Grotesk',
+    680 var(--text-lg) / 1.45 'Space Grotesk',
     sans-serif;
   letter-spacing: -0.035em;
   margin-bottom: 6px;

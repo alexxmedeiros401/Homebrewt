@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from './api';
 import { classify, type Entry } from './directory';
-import type { Discussion } from '../../shared/discussions';
+import type { Discussion, TrendWindow } from '../../shared/discussions';
 import { useAuth } from '../context/AuthContext';
 
-export function useDiscussions() {
+export function useDiscussions(period?: TrendWindow) {
   const { user, loading } = useAuth();
-  const key = user ? user.id + '-' + user.role : 'guest';
+  const key = (user ? user.id + '-' + user.role : 'guest') + ':' + (period ?? 'latest');
   const [data, setData] = useState<{ key: string; entries: Entry[]; error?: string }>();
   const [retry, refresh] = useState(0);
   useEffect(() => {
@@ -14,12 +14,17 @@ export function useDiscussions() {
     const controller = new AbortController();
     const load = async () => {
       const map = new Map<number, Entry>();
+      const query = new URLSearchParams();
+      if (period) {
+        query.set('order', 'trending');
+        query.set('window', period);
+      }
       let offset = 0;
       while (!controller.signal.aborted) {
-        const res = await apiFetch<{ threads: Discussion[]; more: boolean }>(
-          '/api/discussions?offset=' + offset,
-          { signal: controller.signal },
-        );
+        query.set('offset', String(offset));
+        const res = await apiFetch<{ threads: Discussion[]; more: boolean }>('/api/discussions?' + query, {
+          signal: controller.signal,
+        });
         for (const row of res.threads) map.set(row.id, classify(row));
         if (!res.more || !res.threads.length) break;
         offset += res.threads.length;
@@ -30,7 +35,7 @@ export function useDiscussions() {
       if (!controller.signal.aborted) setData({ key, entries: [], error: 'Could not load discussions.' });
     });
     return () => controller.abort();
-  }, [key, loading, retry]);
+  }, [key, period, loading, retry]);
   const result = data?.key === key ? data : undefined;
   return {
     entries: result?.entries ?? [],

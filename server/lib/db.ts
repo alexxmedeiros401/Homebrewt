@@ -655,6 +655,8 @@ export function initSchema(): void {
     CREATE INDEX IF NOT EXISTS idx_media_post ON media_items(post_id);
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_reactions_post ON reactions(post_id);
+    CREATE INDEX IF NOT EXISTS idx_recent_replies ON posts(created_at, thread_id, user_id) WHERE post_number > 1;
+    CREATE INDEX IF NOT EXISTS idx_recent_reactions ON reactions(created_at, post_id, user_id);
   `);
 }
 

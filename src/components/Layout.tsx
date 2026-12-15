@@ -156,6 +156,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const [dismissed, setDismissed] = useState(false);
   const close = () => setPanel('');
   const path = location.pathname;
+  const latest = path === '/' && new URLSearchParams(location.search).get('order') !== 'trending';
   const directory = path.startsWith('/boards') || path.startsWith('/explore');
   const logged = !!user;
   useLayoutEffect(() => {
@@ -220,7 +221,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <img src="/brand/homebrewt-wordmark-cutout.png" className="wordmark" alt="Homebrewt.com" />
             </Link>
             <nav className="mainlinks" aria-label="Main navigation">
-              <Link className={'btnlink ' + (path === '/' ? 'on' : '')} to="/">
+              <Link className={'btnlink ' + (latest ? 'on' : '')} to="/">
                 Latest
               </Link>
               <Link className={'btnlink ' + (directory ? 'on' : '')} to="/boards">

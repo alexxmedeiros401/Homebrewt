@@ -1,32 +1,26 @@
 import { Router } from 'express';
 import { queryAll, safeJsonParse } from '../lib/db.ts';
 import type { AuthedRequest } from '../lib/auth.ts';
-import { hasRoleAccess } from '../lib/ranks.ts';
-import { publicPost, visibleForums } from '../lib/visibility.ts';
-import { guideSlug, guideTitle, type Discussion } from '../../shared/discussions.ts';
-import type { MediaItem, UserRole } from '../../shared/types.ts';
+import { publicPost, readableForumIds } from '../lib/visibility.ts';
+import { guideSlug, guideTitle, trendWindow, type Discussion } from '../../shared/discussions.ts';
+import { trendingJoin, trendingOrder } from '../lib/trending.ts';
+import type { MediaItem } from '../../shared/types.ts';
 
 const router = Router();
 
 // One row per thread. Reading previews doesn't increment views or change the read position.
 router.get('/discussions', (req: AuthedRequest, res) => {
-  const role = req.user?.role ?? 'guest';
-  const forums = queryAll<{
-    id: number;
-    min_role_read: UserRole | 'guest';
-    category_role: UserRole | 'guest';
-  }>(
-    `SELECT f.id, f.min_role_read, c.min_role_read AS category_role
-     FROM ${visibleForums} f JOIN categories c ON c.id=f.category_id`,
-  ).filter((f) => hasRoleAccess(role, f.min_role_read) && hasRoleAccess(role, f.category_role));
+  const forums = readableForumIds(req.user?.role ?? 'guest');
   res.set('Cache-Control', 'private, no-store');
   if (!forums.length) return res.json({ threads: [], more: false });
 
   const offset = Math.max(0, Math.trunc(Number(req.query.offset)) || 0);
   const limit = 80;
+  const trending = req.query.order === 'trending';
   const rows = queryAll<Record<string, any>>(
     `SELECT t.id, t.slug, t.title, t.thread_type, t.tags, t.ai_stack, t.engine, t.is_pinned, t.is_solved,
             t.created_at, t.last_post_at, t.view_count, t.reply_count,
+            ${trending ? 'trend.repliers AS recent_repliers, trend.reactors AS recent_reactors,' : ''}
             f.slug AS forum_slug, f.name AS forum_name, u.username AS author, u.avatar_url AS avatar,
             lu.username AS latest_author, lu.avatar_url AS latest_avatar, op.id AS first_id,
             lp.post_number AS last_number, substr(op.content,1,2400) AS first, substr(lp.content,1,2400) AS latest,
@@ -37,10 +31,11 @@ router.get('/discussions', (req: AuthedRequest, res) => {
        JOIN posts op ON op.thread_id=t.id AND op.post_number=1
        JOIN posts lp ON lp.id=coalesce(t.last_post_id, op.id)
        JOIN users lu ON lu.id=lp.user_id
+       ${trending ? trendingJoin(trendWindow(req.query.window)) : ''}
       WHERE f.id IN (${forums.map(() => '?').join(',')})
-      ORDER BY t.last_post_at DESC, t.id DESC LIMIT ? OFFSET ?`,
+      ORDER BY ${trending ? trendingOrder : 't.last_post_at DESC, t.id DESC'} LIMIT ? OFFSET ?`,
     req.user?.id ?? null,
-    ...forums.map((f) => f.id),
+    ...forums,
     limit + 1,
     offset,
   );

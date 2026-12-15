@@ -1,4 +1,6 @@
-import { publicDescription, visibleForums, visibleCategories, visibleProfilePosts, searchBody } from '../lib/visibility.ts';
+import { publicDescription, readableForumIds, visibleForums, visibleCategories, visibleProfilePosts, searchBody } from '../lib/visibility.ts';
+import { trendingJoin, trendingOrder } from '../lib/trending.ts';
+import { trendWindow } from '../../shared/discussions.ts';
 import { Router } from 'express';
 import { isMarketplaceLive, queryAll, queryOne, safeJsonParse } from '../lib/db.ts';
 import { type AuthedRequest, serializeUser } from '../lib/auth.ts';
@@ -435,14 +437,16 @@ router.get('/forums/:slug', (req: AuthedRequest, res) => {
 // GET /api/whats-new
 router.get('/whats-new', (req: AuthedRequest, res) => {
   const tab = String(req.query.tab || 'latest');
-  const canVip = req.user?.role_meta.canAccessJrVip ? 1 : 0;
-  const vipWhere = canVip ? '1=1' : "f.min_role_read = 'guest'";
+  const forums = readableForumIds(req.user?.role ?? 'guest');
+  res.set('Cache-Control', 'private, no-store');
 
   let orderBy = 't.last_post_at DESC';
   let extraWhere = '';
+  let extraJoin = '';
 
   if (tab === 'trending') {
-    orderBy = '(t.reaction_count * 5 + t.reply_count * 3 + t.view_count / 200) DESC, t.last_post_at DESC';
+    extraJoin = trendingJoin(trendWindow(req.query.window));
+    orderBy = trendingOrder;
   } else if (tab === 'devlogs') {
     extraWhere = "AND (t.thread_type = 'devlog' OR f.slug = 'my-ai-game-journey')";
   } else if (tab === 'playtests') {
@@ -458,10 +462,11 @@ router.get('/whats-new', (req: AuthedRequest, res) => {
   }
 
   const rows = queryAll<Record<string, any>>(
-    `${THREAD_SELECT_SQL}
-     WHERE ${vipWhere} ${extraWhere}
+    `${THREAD_SELECT_SQL} ${extraJoin}
+     WHERE f.id IN (${forums.map(() => '?').join(',') || 'NULL'}) ${extraWhere}
      ORDER BY ${orderBy}
      LIMIT 30`,
+    ...forums,
   );
 
   const profilePosts = queryAll<Record<string, any>>(

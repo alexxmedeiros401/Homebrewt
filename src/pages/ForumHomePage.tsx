@@ -13,12 +13,12 @@ import {
   ArrowUp,
   ArrowDown,
   Bookmark,
-  Check,
   ChevronDown,
   ChevronUp,
   CircleCheck,
   Film,
   Images,
+  Heart,
   LayoutGrid,
   MessageSquare,
   Pin,
@@ -28,6 +28,7 @@ import {
   Rows3,
   SearchX,
   SlidersHorizontal,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -36,13 +37,13 @@ import { markSeen, readActivity, useDiscussions } from '../lib/useDiscussions';
 import { apiFetch, timeAgo } from '../lib/api';
 import { usePageMeta } from '../lib/usePageMeta';
 import { BRAND_DESCRIPTION, BRAND_TITLE, SITE_NAME } from '../../shared/seo-content';
+import { trendWindow, trendWindows } from '../../shared/discussions';
 import { MediaLightbox } from '../components/MediaLightbox';
 import { ForumDialog } from '../components/ForumDialog';
 import { Portrait } from '../components/PixelArt';
 import { PlatformBar, NewThread } from './BoardsPage';
 
-const lanes = ['All', 'Unread', 'Unanswered', 'Media'];
-const filters = ['section', 'board', 'engine', 'store', 'platform', 'kind', 'tool', 'tag', 'solved'];
+const filters = ['section', 'board', 'engine', 'store', 'platform', 'kind', 'tool', 'tag', 'solved', 'lane'];
 const options = (values: string[]) =>
   [...new Set(values.filter(Boolean))].sort().map((v) => <option key={v}>{v}</option>);
 const day = (date: string) => {
@@ -69,6 +70,11 @@ function plain(value: string) {
 const stamp = (s: string) => timeAgo(s).replace(/ ago$/, '');
 const threadPath = (t: Entry) => '/t/' + t.slug;
 const memory = new Map<string, { scroll: number; open: number[]; take: number }>();
+
+function feedTop() {
+  const sticky = document.querySelector('.feedbar') ?? document.querySelector('.forum-head');
+  return sticky?.getBoundingClientRect().bottom ?? 0;
+}
 
 function DiscussionRow({
   t,
@@ -101,6 +107,7 @@ function DiscussionRow({
     (shot?.media_type === 'image' || shot?.media_type === 'before_after' ? shot.url : null);
   const title = threadPath(t);
   const board = t.topic ? byTopic(t.topic.id) : '/f/' + t.forum_slug;
+  const ranked = t.recent_repliers !== undefined;
   const dest = title + '?page=' + Math.ceil(t.last_number / 15) + '#post-' + t.last_number;
   async function save() {
     if (!user) return openAuthModal('login');
@@ -164,26 +171,42 @@ function DiscussionRow({
               {t.topic?.name ?? t.forum_name}
             </Link>
             <i className="dot" />
-            <span className="recentby">
-              {who}
-              {!created && t.reply_count > 0 ? (
-                <span className="pastverb">{who === t.author ? ' updated' : ' replied'}</span>
-              ) : (
-                ''
-              )}
-            </span>
-            <i className="dot" />
-            <time>{stamp(created ? t.created_at : t.last_post_at)}</time>
-            <Link
-              className="btnlink toend"
-              to={dest}
-              state={{ from }}
-              onClick={onRead}
-              aria-label={t.reply_count + ' replies. Go to latest post'}
-            >
-              <MessageSquare size={14} />
-              {t.reply_count}
-            </Link>
+            {ranked ? (
+              <Link
+                className="trend-stats"
+                to={dest}
+                state={{ from }}
+                onClick={onRead}
+                title="Members who replied or reacted during this period. Go to latest post."
+                aria-label={`${t.recent_repliers} replied and ${t.recent_reactors} reacted in this period. Go to latest post`}
+              >
+                <MessageSquare size={15} /> {t.recent_repliers} <span>replied</span>
+                <Heart size={15} /> {t.recent_reactors} <span>reacted</span>
+              </Link>
+            ) : (
+              <>
+                <span className="recentby">
+                  {who}
+                  {!created && t.reply_count > 0 ? (
+                    <span className="pastverb">{who === t.author ? ' updated' : ' replied'}</span>
+                  ) : (
+                    ''
+                  )}
+                </span>
+                <i className="dot" />
+                <time>{stamp(created ? t.created_at : t.last_post_at)}</time>
+                <Link
+                  className="btnlink toend"
+                  to={dest}
+                  state={{ from }}
+                  onClick={onRead}
+                  aria-label={t.reply_count + ' replies. Go to latest post'}
+                >
+                  <MessageSquare size={14} />
+                  {t.reply_count}
+                </Link>
+              </>
+            )}
           </div>
         </div>
         {shot && (
@@ -277,10 +300,13 @@ export function ForumHomePage() {
 }
 
 function Feed({ locationKey }: { locationKey: string }) {
-  const { entries, loading, error, reload } = useDiscussions();
   const { user } = useAuth();
   const { topic, channel } = useParams();
   const [params, setParams] = useSearchParams();
+  const home = !topic && !channel;
+  const trending = home && params.get('order') === 'trending';
+  const period = trendWindow(params.get('window'));
+  const { entries, loading, error, reload } = useDiscussions(trending ? period : undefined);
   const entryMode = useNavigationType();
   const nav = useNavigate();
   const previous = entryMode === 'POP' ? memory.get(locationKey) : null;
@@ -305,14 +331,16 @@ function Feed({ locationKey }: { locationKey: string }) {
   const board = topics.find((t) => t.id === topic);
   const p = params.get('platform') || '';
   const platform = platforms.includes(p) ? p : '';
-  const lane = params.get('lane') || 'All';
+  const lane = params.get('lane') || '';
   const created = params.get('order') === 'newest';
-  const title =
-    board?.name ||
-    key?.label ||
-    (channel === 'all' ? platform + ' games' : created ? 'New threads' : 'Latest posts');
+  const feedTitle = trending ? 'Trending' : created ? 'New threads' : 'Latest posts';
+  const title = board?.name || key?.label || (channel === 'all' ? platform + ' games' : feedTitle);
   usePageMeta({
-    title: topic || channel ? `${title} — AI Game Dev Discussions | ${SITE_NAME}` : BRAND_TITLE,
+    title: trending
+      ? `Trending · ${trendWindows[period]} | ${SITE_NAME}`
+      : topic || channel
+        ? `${title} — AI Game Dev Discussions | ${SITE_NAME}`
+        : BRAND_TITLE,
     description:
       topic || channel
         ? `Browse ${title} discussions, vibe coding workflows, devlogs, and solved threads on Homebrewt.com.`
@@ -320,6 +348,7 @@ function Feed({ locationKey }: { locationKey: string }) {
     canonicalPath: topic ? `/boards/${topic}` : channel ? `/explore/${channel}` : '/',
   });
   const activeFilters = filters.filter((k) => params.get(k) && (!channel || k !== 'platform'));
+  if (created) activeFilters.push('order');
   const group = board ? sections[board.group] : null;
   const hasChannel = !!channel && channel !== 'all';
   const visible = entries
@@ -358,9 +387,16 @@ function Feed({ locationKey }: { locationKey: string }) {
     else next.delete(k);
     setParams(next, { replace: true });
   }
+  function feedLink(order: 'latest' | 'trending') {
+    const next = new URLSearchParams(params);
+    next.delete('order');
+    if (order === 'latest') next.delete('window');
+    if (order === 'trending') next.set('order', 'trending');
+    return { pathname: '/', search: next.toString() };
+  }
   function clear() {
-    const next = new URLSearchParams();
-    if (channel && platform) next.set('platform', platform);
+    const next = new URLSearchParams(params);
+    for (const k of activeFilters) next.delete(k);
     setParams(next, { replace: true });
   }
   function mark(t: Entry) {
@@ -393,8 +429,9 @@ function Feed({ locationKey }: { locationKey: string }) {
     const track = () => {
       pos.current = window.scrollY;
       const visibleRows = document.querySelectorAll<HTMLElement>('[data-entry]');
+      const top = feedTop();
       let i = 0;
-      while (i < visibleRows.length - 1 && visibleRows[i].getBoundingClientRect().bottom < 155) i++;
+      while (i < visibleRows.length - 1 && visibleRows[i].getBoundingClientRect().bottom <= top) i++;
       setProgress(window.scrollY > 320 ? i + 1 : 0);
     };
     track();
@@ -436,15 +473,16 @@ function Feed({ locationKey }: { locationKey: string }) {
       const k = e.key.toLowerCase();
       if (!['j', 'k', 's', 'm', 't', ' ', 'escape', 'enter'].includes(k)) return;
       const nodes = [...document.querySelectorAll<HTMLElement>('[data-entry]')];
+      const top = feedTop();
       let i = list.findIndex((t) => t.id === active);
       if (
         i < 0 ||
-        nodes[i]?.getBoundingClientRect().bottom < 150 ||
+        nodes[i]?.getBoundingClientRect().bottom <= top ||
         nodes[i]?.getBoundingClientRect().top > innerHeight
       )
         i = Math.max(
           0,
-          nodes.findIndex((node) => node.getBoundingClientRect().bottom > 155),
+          nodes.findIndex((node) => node.getBoundingClientRect().bottom > top),
         );
       if (k === 'j' || k === 'k') {
         e.preventDefault();
@@ -465,46 +503,44 @@ function Feed({ locationKey }: { locationKey: string }) {
     window.addEventListener('keydown', keyboard);
     return () => window.removeEventListener('keydown', keyboard);
   });
-  const lead = (
-    <div className="feedlead">
-      <h1>
-        {topic || channel ? (
-          <>
-            {key && (
-              <span className="chicon" style={{ color: key.tint }}>
-                <key.icon />
-              </span>
-            )}
-            {title}
-          </>
-        ) : (
-          <button className="leadchoice" onClick={() => show('Show first')}>
-            <span>
-              {title}
-              <em>.</em>
-            </span>
-            <ChevronDown size={21} />
-          </button>
-        )}
-      </h1>
-      {board?.id !== 'notice' && <NewThread params={postArgs} />}
-    </div>
-  );
   const densityButton = (
     <button
       className="toolicon densitybutton"
       aria-label={compact ? 'Show full previews' : 'Compact view'}
+      title={compact ? 'Show full previews' : 'Compact view'}
       aria-pressed={compact}
       onClick={density}
     >
       {compact ? <Rows3 size={18} /> : <Rows2 size={18} />}
     </button>
   );
+  const tools = (
+    <div className="feedtools">
+      {home && (
+        <button className="area" onClick={() => show('Filter by section')}>
+          <LayoutGrid size={16} />
+          {params.has('section') ? 'Board filter' : 'All boards'}
+          <ChevronDown size={14} />
+        </button>
+      )}
+      <button
+        className={'toolicon filters ' + (activeFilters.length ? 'actv' : '')}
+        aria-label="Filter threads"
+        title="Filter threads"
+        onClick={() => show('Filter threads')}
+      >
+        <SlidersHorizontal size={19} />
+        {!!activeFilters.length && <span className="chosenCount">{activeFilters.length}</span>}
+      </button>
+      {densityButton}
+    </div>
+  );
   function filterLabel(k: string) {
     const val = params.get(k)!;
     if (k === 'section') return sections[+val]?.title;
     if (k === 'board') return topics.find((b) => b.id === val)?.name;
     if (k === 'solved') return 'Solved';
+    if (k === 'order') return 'New threads first';
     return channels.find((c) => c.id === val)?.name ?? val;
   }
   if (noMatch)
@@ -533,11 +569,66 @@ function Feed({ locationKey }: { locationKey: string }) {
         </div>
       )}
       <div className={'inset ' + (topic || channel ? 'universe hubpage' : 'feedinner')}>
-        {lead}
+        {home ? (
+          <div className="feedbar">
+            <h1 className="sr-only">{title}</h1>
+            <nav className="feed-switch" aria-label="Discussion feed">
+              <Link
+                to={feedLink('latest')}
+                aria-label="Latest posts"
+                aria-current={!trending ? 'page' : undefined}
+              >
+                <span>
+                  Latest<span className="posts-label"> posts</span>
+                  {!trending && <em>.</em>}
+                </span>
+              </Link>
+              <Link
+                to={feedLink('trending')}
+                aria-label="Trending"
+                aria-current={trending ? 'page' : undefined}
+              >
+                <TrendingUp size={21} aria-hidden="true" />
+                <span>Trending{trending && <em>.</em>}</span>
+              </Link>
+            </nav>
+            {trending && (
+              <label className="trend-window">
+                <span aria-hidden="true">{period}</span>
+                <ChevronDown size={15} />
+                <select
+                  aria-label="Trending time period"
+                  value={period}
+                  onChange={(e) => change('window', e.target.value)}
+                >
+                  {Object.entries(trendWindows).map(([id, name]) => (
+                    <option value={id} key={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {tools}
+            <NewThread params={postArgs} />
+          </div>
+        ) : (
+          <div className="feedlead">
+            <h1>
+              {key && (
+                <span className="chicon" style={{ color: key.tint }}>
+                  <key.icon />
+                </span>
+              )}
+              {title}
+            </h1>
+            {board?.id !== 'notice' && <NewThread params={postArgs} />}
+          </div>
+        )}
         {key && key.platforms.length > 1 && (
           <PlatformBar value={platform} options={key.platforms} select={(v) => change('platform', v)} />
         )}
-        {channel ? (
+        {!home && (
           <div className="chgroup">
             <span className="fine" aria-live="polite">
               {loading
@@ -545,43 +636,10 @@ function Feed({ locationKey }: { locationKey: string }) {
                 : visible.length +
                   ' ' +
                   (visible.length === 1 ? 'thread' : 'threads') +
-                  ' · Latest posts first'}
+                  (created ? ' · New threads first' : ' · Latest posts first')}
             </span>
-            {densityButton}
+            {channel ? densityButton : tools}
           </div>
-        ) : (
-          <nav className="feedbar" aria-label="Latest post filters">
-            <div className="feedtabs">
-              {lanes.map((l) => (
-                <button
-                  className={l === lane ? 'on' : ''}
-                  aria-pressed={l === lane}
-                  key={l}
-                  onClick={() => change('lane', l === 'All' ? '' : l)}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-            <div className="feedtools">
-              {!topic && (
-                <button className="area" onClick={() => show('Filter by section')}>
-                  <LayoutGrid size={16} />
-                  {params.has('section') ? 'Board filter' : 'All boards'}
-                  <ChevronDown size={14} />
-                </button>
-              )}
-              <button
-                className={'toolicon filters ' + (activeFilters.length ? 'actv' : '')}
-                aria-label="Filter threads"
-                onClick={() => show('Filter threads')}
-              >
-                <SlidersHorizontal size={17} />
-                {!!activeFilters.length && <span className="chosenCount">{activeFilters.length}</span>}
-              </button>
-              {densityButton}
-            </div>
-          </nav>
         )}
         {activeFilters.length > 0 && (
           <div className="feedtags">
@@ -607,17 +665,32 @@ function Feed({ locationKey }: { locationKey: string }) {
               Retry
             </button>
           </div>
+        ) : !list.length && trending && !activeFilters.length ? (
+          <div className="empty" role="status">
+            <TrendingUp size={30} className="lime" />
+            <h2>No threads trending in the {trendWindows[period].toLowerCase()}</h2>
+            <p>Threads appear here when other members reply or react.</p>
+            {period === '30d' ? (
+              <Link to={feedLink('latest')} className="secondary">
+                See latest posts
+              </Link>
+            ) : (
+              <button className="secondary" onClick={() => change('window', period === '24h' ? '7d' : '30d')}>
+                See the last {period === '24h' ? '7' : '30'} days
+              </button>
+            )}
+          </div>
         ) : list.length === 0 ? (
           <div className="empty">
             <SearchX size={28} />
             <h2>
               {lane === 'Unread'
                 ? 'You’re caught up'
-                : activeFilters.length || lane !== 'All'
+                : activeFilters.length > 0
                   ? 'No matching threads'
                   : 'Be the first to post here'}
             </h2>
-            {activeFilters.length || lane !== 'All' ? (
+            {activeFilters.length > 0 ? (
               <button className="secondary" onClick={clear}>
                 Clear filters
               </button>
@@ -631,12 +704,10 @@ function Feed({ locationKey }: { locationKey: string }) {
         ) : (
           <div className="entries">
             {list.map((t, i) => {
-              const d = day(created ? t.created_at : t.last_post_at);
+              const d = home && !trending ? day(created ? t.created_at : t.last_post_at) : '';
               return (
                 <Fragment key={t.id}>
-                  {!topic &&
-                    !channel &&
-                    d &&
+                  {d &&
                     (i === 0 || d !== day(created ? list[i - 1].created_at : list[i - 1].last_post_at)) && (
                       <div className="whenbreak">{d}</div>
                     )}
@@ -687,21 +758,7 @@ function Feed({ locationKey }: { locationKey: string }) {
       )}
       {panel && (
         <ForumDialog title={panel} close={() => show('')}>
-          {panel === 'Show first' ? (
-            <div className="dialog-links">
-              {['Latest posts', 'New threads'].map((name, i) => (
-                <button key={name} onClick={() => change('order', i ? 'newest' : '')}>
-                  <span>
-                    {name}
-                    <small className="fine block">
-                      {i ? 'Sort by when the discussion started.' : 'Sort by the latest reply or new thread.'}
-                    </small>
-                  </span>
-                  {!!i === created && <Check className="ml-auto" size={18} />}
-                </button>
-              ))}
-            </div>
-          ) : panel === 'Filter by section' ? (
+          {panel === 'Filter by section' ? (
             <div className="dialog-links">
               <button
                 onClick={() => {
@@ -740,11 +797,39 @@ function Feed({ locationKey }: { locationKey: string }) {
                 e.preventDefault();
                 const next = new URLSearchParams(params);
                 for (const key of filters) next.delete(key);
+                if (!trending) next.delete('order');
                 const data = new FormData(e.currentTarget);
                 for (const [k, v] of data) if (String(v)) next.set(k, String(v));
                 setParams(next, { replace: true });
               }}
             >
+              <label>
+                Show
+                <select name="lane" defaultValue={lane}>
+                  <option value="">All discussions</option>
+                  {options(['Unread', 'Unanswered', 'Media'])}
+                </select>
+              </label>
+              {trending ? (
+                <label>
+                  Trending period
+                  <select name="window" defaultValue={period}>
+                    {Object.entries(trendWindows).map(([id, name]) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <label>
+                  Order by
+                  <select name="order" defaultValue={created ? 'newest' : ''}>
+                    <option value="">Latest posts</option>
+                    <option value="newest">New threads</option>
+                  </select>
+                </label>
+              )}
               {!topic && (
                 <label>
                   Board
@@ -812,6 +897,17 @@ function Feed({ locationKey }: { locationKey: string }) {
                   <option value="1">Solved</option>
                 </select>
               </label>
+              {home && (
+                <button
+                  type="button"
+                  className="mobile-density textbtn"
+                  onClick={density}
+                  aria-pressed={compact}
+                >
+                  {compact ? <Rows3 size={18} /> : <Rows2 size={18} />}
+                  {compact ? 'Show full previews' : 'Compact view'}
+                </button>
+              )}
               <div className="spread">
                 <button className="textbtn" onClick={clear} type="button">
                   Clear filters
