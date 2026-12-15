@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { StarterGuide } from '../components/StarterGuide';
+import { guideSlug, guideTitle } from '../../shared/discussions';
+import { topicFor, sections, byTopic, channels, platforms, hubURL } from '../lib/directory';
+import { markSeen } from '../lib/useDiscussions';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowUpCircle,
   Award,
   Bell,
   BellOff,
   Bookmark,
+  Reply,
   CheckCircle2,
   ChevronRight,
   Code2,
@@ -54,6 +59,8 @@ const REACTION_META: { type: ReactionType; emoji: string; label: string }[] = [
 
 export function ThreadDetailPage() {
   const { slug } = useParams();
+  const location=useLocation();
+  const navigate=useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, openAuthModal, quotes, toggleQuote, clearQuotes, toast } = useAuth();
 
@@ -125,6 +132,22 @@ export function ThreadDetailPage() {
     loadThread();
   }, [loadThread, user?.id]);
 
+  useEffect(()=>{
+    if(!data?.thread||loading)return;
+    markSeen(data.thread,user?.id);
+    if(!location.hash)return;
+    const frame=requestAnimationFrame(()=>{
+      if(location.hash==='#reply'){
+        const reply=replyBoxRef.current??document.getElementById('thread-reply');
+        reply?.scrollIntoView({block:'center'});
+        replyBoxRef.current?.focus({preventScroll:true});
+      }else if(/^#post-\d+$/.test(location.hash)){
+        document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'});
+      }
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[loading,location.hash,data?.thread?.slug,user?.id]);
+
   // Power-user keyboard shortcuts: M = Open Media Lightbox, J/K = next/prev post, R = jump to Quick Reply
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -185,6 +208,8 @@ export function ThreadDetailPage() {
     forums_list: any[];
   };
 
+  const topic=topicFor(thread);
+  const starter=thread.slug===guideSlug;
   const isOp = user && Number(user.id) === Number(thread.user_id);
   const isStaff = Boolean(user?.role_meta.isStaff);
 
@@ -374,22 +399,23 @@ export function ThreadDetailPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 live-thread">
+      {location.state?.from&&<button className="backlink" onClick={()=>navigate(-1)}>← Back to {location.state.from}</button>}
       {/* Breadcrumbs */}
       <div className="flex items-center gap-1.5 text-xs text-slate-400 flex-wrap">
         <Link to="/" className="hover:text-[#c2f538]">Forums</Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <span>{thread.category_name}</span>
+        <Link to="/boards">{topic?sections[topic.group].title:thread.category_name}</Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <Link to={`/f/${thread.forum_slug}`} className="hover:text-[#c2f538]">{thread.forum_name}</Link>
+        <Link to={topic?byTopic(topic.id):`/f/${thread.forum_slug}`} className="hover:text-[#c2f538]">{topic?.name??thread.forum_name}</Link>
       </div>
 
       {/* Thread Header Card */}
-      <div className="hb-card p-5 space-y-3">
+      <div className="thread-top hb-card p-5 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          {thread.is_pinned && (
+          {(thread.is_pinned||starter) && (
             <span className="inline-flex items-center gap-1 rounded bg-[#c2f538]/15 border border-[#c2f538]/40 px-2 py-0.5 text-[10px] font-black uppercase text-[#c2f538]">
-              <Pin className="w-3 h-3" /> Pinned
+              <Pin className="w-3 h-3" /> Sticky thread
             </span>
           )}
           {thread.is_locked && (
@@ -402,7 +428,7 @@ export function ThreadDetailPage() {
               <CheckCircle2 className="w-3 h-3" /> Solved
             </span>
           )}
-          {thread.prefix && (
+          {thread.prefix && !starter && (
             <span
               className="rounded px-2 py-0.5 text-[11px] font-black uppercase tracking-wider"
               style={{ color: thread.prefix.color, backgroundColor: thread.prefix.bg_color }}
@@ -417,15 +443,22 @@ export function ThreadDetailPage() {
           )}
         </div>
 
-        <h1 className="text-xl sm:text-2xl font-black text-white leading-snug">{thread.title}</h1>
+        <h1 className="text-xl sm:text-2xl font-black text-white leading-snug">{starter?guideTitle:thread.title}</h1>
 
-        {/* Engine / AI Stack / Links / Devlog Progress */}
+        <div className="thread-info">
+          {posts[0]?.post_number===1&&<Link to={'/u/'+posts[0].author.username}>{posts[0].author.username}</Link>}
+          <span>{thread.reply_count} {thread.reply_count===1?'reply':'replies'}</span>
+          <span>{formatNumber(thread.view_count)} {thread.view_count===1?'view':'views'}</span>
+        </div>
+        {!starter&&<>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {thread.engine && (
             <span className="rounded-md border border-[#34394b] bg-[#1e212b] px-2.5 py-1 font-bold text-white">
               Engine: {thread.engine}
             </span>
           )}
+          {platforms.filter(p=>thread.tags?.includes(p)).map(p=><Link className="chip-link" to={hubURL('all',p)} key={p}>{p}</Link>)}
+          {channels.filter(c=>c.type==='outlets'&&thread.tags?.includes(c.name)).map(c=><Link className="chip-link" key={c.id} to={hubURL(c.id)}>{c.label}</Link>)}
           {thread.ai_stack?.map((s: string) => (
             <span
               key={s}
@@ -473,8 +506,9 @@ export function ThreadDetailPage() {
           </div>
         )}
 
+        </>}
         {/* Thread Power Actions Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#282c38]">
+        <div className="reader-actions flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#282c38]">
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleWatch}
@@ -485,7 +519,7 @@ export function ThreadDetailPage() {
               }`}
             >
               {thread.is_watched ? <BellOff className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
-              {thread.is_watched ? 'Watching' : 'Watch Thread'}
+              {thread.is_watched ? 'Watching' : 'Watch'}
             </button>
 
             <button
@@ -504,15 +538,18 @@ export function ThreadDetailPage() {
               title="Read only OP's devlog milestones without scrolling through chatter"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              {opOnly ? 'OP Reader Mode: ON' : 'OP Updates Only'}
+              {opOnly ? 'Show all' : thread.thread_type==='devlog'?'Devlog only':'Author only'}
             </button>
 
+            {posts[0]?.post_number===1&&<button type="button" aria-label={posts[0].is_bookmarked?'Remove bookmark':'Bookmark thread'} onClick={()=>handleBookmark(posts[0])} className="rounded-md border border-[#333848] bg-[#1d2029]">
+             <Bookmark size={16} className={posts[0].is_bookmarked?'text-lime-300 fill-current':''}/>
+            </button>}
             {all_media.length > 0 && (
               <button
                 onClick={() => setLightboxIdx(0)}
                 className="inline-flex items-center gap-1.5 rounded-md bg-[#c2f538] px-3 py-1.5 text-xs font-black text-[#141518] hover:bg-[#d2ff57] cursor-pointer"
               >
-                <Film className="w-3.5 h-3.5" /> Thread Media Gallery ({all_media.length}) [M]
+                <Film className="w-3.5 h-3.5" /> Media ({all_media.length})
               </button>
             )}
 
@@ -526,11 +563,11 @@ export function ThreadDetailPage() {
             )}
           </div>
 
-          <div className="text-[11px] text-slate-400 flex items-center gap-3">
-            <span>{formatNumber(thread.view_count)} views</span>
-            <span>{thread.reply_count} replies</span>
-            <span className="hidden md:inline text-slate-500">Keys: J/K posts • M media • R reply</span>
-          </div>
+          {!thread.is_locked&&<button className="reply-link" onClick={()=>{
+            if(!user)return openAuthModal('login');
+            replyBoxRef.current?.scrollIntoView({block:'center'});
+            replyBoxRef.current?.focus({preventScroll:true});
+          }}><Reply size={17}/>Reply</button>}
         </div>
 
         {/* Staff Moderation Strip */}
@@ -945,7 +982,11 @@ export function ThreadDetailPage() {
 
                 {/* Post Content + Media + Blueprints */}
                 <div className="p-4 sm:p-5 space-y-4">
-                  <RichContent content={post.content} />
+                  {starter && post.post_number===1 ? <>
+                   <StarterGuide/>
+                   <details className="mt-5"><summary className="cursor-pointer text-sm font-semibold text-lime-300">Original welcome post & community rules</summary>
+                    <RichContent content={post.content}/>
+                   </details></>:<RichContent content={post.content} />}
 
                   {/* Rich Inline Media (Images, Videos, Interactive Before/After Sliders, Embeds!) */}
                   {post.media.length > 0 && (
@@ -1254,7 +1295,7 @@ export function ThreadDetailPage() {
           </div>
 
           <textarea
-            ref={replyBoxRef}
+            id="thread-reply" ref={replyBoxRef}
             rows={5}
             value={replyContent}
             onChange={(e) => setReplyContent(e.target.value)}

@@ -76,7 +76,7 @@ export function ForumBoardPage() {
         <h1 className="text-xl font-black text-white">{restricted.forum?.name || 'Restricted VIP Section'}</h1>
         <p className="text-sm text-slate-300">
           This private board is reserved for <strong className="text-sky-300">Jr. VIP, Executive VIP, and Staff</strong> members.
-          Earn 100+ posts & 60+ days or switch to the demo Jr. VIP account to inspect it right now!
+          See membership details to check your progress toward Jr. VIP.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
           <Link

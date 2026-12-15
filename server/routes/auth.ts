@@ -1,5 +1,7 @@
+import { publicNotice } from '../lib/visibility.ts';
+import { MARKETPLACE_RELEASED } from '../../shared/marketplace.ts';
 import { Router } from 'express';
-import { db, getSetting, isMarketplaceLive, queryOne } from '../lib/db.ts';
+import { db, IS_NETLIFY, getSetting, isMarketplaceLive, queryOne } from '../lib/db.ts';
 import {
   type AuthedRequest,
   SESSION_COOKIE,
@@ -27,7 +29,7 @@ router.get('/me', (req: AuthedRequest, res) => {
 
   if (req.user) {
     const nRow = queryOne<{ c: number }>(
-      'SELECT COUNT(*) as c FROM notifications WHERE user_id = ? AND is_read = 0',
+      `SELECT COUNT(*) as c FROM notifications WHERE user_id = ? AND is_read = 0 ${MARKETPLACE_RELEASED ? '' : "AND type <> 'marketplace'"}`,
       req.user.id,
     );
     unreadNotifications = Number(nRow?.c || 0);
@@ -50,7 +52,7 @@ router.get('/me', (req: AuthedRequest, res) => {
     site: {
       name: getSetting('site_name', 'Homebrewt.com'),
       tagline: getSetting('site_tagline', 'The #1 AI-First Video Game Development Forum'),
-      global_notice: getSetting('global_notice', ''),
+      global_notice: publicNotice(getSetting('global_notice', '')),
       marketplace_live: isMarketplaceLive(),
       registration_open: getSetting('registration_open', 'true') === 'true',
     },
@@ -145,6 +147,10 @@ router.post('/login', (req, res) => {
 });
 
 router.post('/demo-login', (req, res) => {
+  if (IS_NETLIFY || process.env.NODE_ENV === 'production') {
+    res.status(404).json({ error: 'Not found.' });
+    return;
+  }
   const preset = String(req.body?.username || 'FounderAlex');
   const allowed = ['FounderAlex', 'ShaderWarden', 'NeuralForge', 'VoxelAlchemist', 'FreshBrewer'];
   if (!allowed.includes(preset)) {

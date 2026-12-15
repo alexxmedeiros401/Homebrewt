@@ -1,3 +1,4 @@
+import { publicPost, visibleForums } from '../lib/visibility.ts';
 import { Router } from 'express';
 import { db, isMarketplaceLive, queryAll, queryOne, safeJsonParse, slugify } from '../lib/db.ts';
 import {
@@ -21,7 +22,7 @@ function findThreadByParam(slugOrId: string): Record<string, any> | null {
               c.name as category_name, c.slug as category_slug,
               p.name as prefix_name, p.slug as prefix_slug, p.color as prefix_color, p.bg_color as prefix_bg_color
        FROM threads t
-       JOIN forums f ON f.id = t.forum_id
+       JOIN ${visibleForums} f ON f.id = t.forum_id
        JOIN categories c ON c.id = f.category_id
        LEFT JOIN prefixes p ON p.id = t.prefix_id
        WHERE t.id = ?`,
@@ -33,7 +34,7 @@ function findThreadByParam(slugOrId: string): Record<string, any> | null {
             c.name as category_name, c.slug as category_slug,
             p.name as prefix_name, p.slug as prefix_slug, p.color as prefix_color, p.bg_color as prefix_bg_color
      FROM threads t
-     JOIN forums f ON f.id = t.forum_id
+     JOIN ${visibleForums} f ON f.id = t.forum_id
      JOIN categories c ON c.id = f.category_id
      LEFT JOIN prefixes p ON p.id = t.prefix_id
      WHERE t.slug = ?`,
@@ -246,7 +247,7 @@ router.get('/threads/:slugOrId', (req: AuthedRequest, res) => {
       thread_id: Number(p.thread_id),
       user_id: Number(p.user_id),
       post_number: Number(p.post_number),
-      content: String(p.content),
+      content: publicPost(String(p.content)),
       is_op_update: Boolean(p.is_op_update),
       is_solution: Boolean(p.is_solution),
       edit_count: Number(p.edit_count || 0),
@@ -284,7 +285,7 @@ router.get('/threads/:slugOrId', (req: AuthedRequest, res) => {
   }
 
   const prefixes = queryAll('SELECT * FROM prefixes ORDER BY name ASC');
-  const forumsList = queryAll('SELECT id, name, slug FROM forums ORDER BY category_id ASC, sort_order ASC');
+  const forumsList = queryAll(`SELECT id, name, slug FROM ${visibleForums} ORDER BY category_id ASC, sort_order ASC`);
 
   res.json({
     thread: {
@@ -369,14 +370,14 @@ router.post('/threads', requireAuth, (req: AuthedRequest, res) => {
     return;
   }
 
-  const forum = queryOne<Record<string, any>>('SELECT * FROM forums WHERE id = ?', forumId);
+  const forum = queryOne<Record<string, any>>(`SELECT * FROM ${visibleForums} WHERE id = ?`, forumId);
   if (!forum) {
     res.status(404).json({ error: 'Target forum not found.' });
     return;
   }
   if (forum.is_marketplace && !isMarketplaceLive()) {
     res.status(403).json({
-      error: 'The Marketplace is currently in Pre-Launch mode (not live yet). Apply for Founding Seller Waitlist on the Marketplace page!',
+      error: 'Posting is closed for this board.',
     });
     return;
   }
@@ -952,6 +953,10 @@ router.patch('/threads/:id/moderate', requireAuth, (req: AuthedRequest, res) => 
       db.prepare('UPDATE threads SET is_featured = ? WHERE id = ?').run(req.body.is_featured ? 1 : 0, tid);
     }
     if (req.body?.forum_id && Number(req.body.forum_id) !== Number(thread.forum_id)) {
+      if (!queryOne(`SELECT id FROM ${visibleForums} WHERE id = ?`, Number(req.body.forum_id))) {
+        res.status(404).json({ error: 'Target forum not found.' });
+        return;
+      }
       db.prepare('UPDATE threads SET forum_id = ? WHERE id = ?').run(Number(req.body.forum_id), tid);
     }
     if (req.body?.prefix_id !== undefined) {

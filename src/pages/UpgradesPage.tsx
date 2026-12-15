@@ -9,7 +9,7 @@ const RANK_LADDER = [
   { level: 2, title: 'Newbie Brewer', posts: 5, reactions: 0, color: '#d4d4d8', perk: 'Vote in polls, submit Playtest Scorecards, rate AI Radar tools' },
   { level: 3, title: 'Apprentice Dev', posts: 15, reactions: 5, color: '#34d399', perk: 'Unlock Profile Status updates & 25MB video/image uploads' },
   { level: 4, title: 'Indie Builder', posts: 40, reactions: 15, color: '#2dd4bf', perk: 'Give ±1 Reputation & host official Playtest Lab threads' },
-  { level: 5, title: 'Pipeline Architect', posts: 100, reactions: 40, color: '#60a5fa', perk: 'Eligible for Jr. VIP upgrade & Founding Marketplace Seller track' },
+  { level: 5, title: 'Pipeline Architect', posts: 100, reactions: 40, color: '#60a5fa', perk: 'Eligible for Jr. VIP upgrade' },
   { level: 6, title: 'Master Brewer', posts: 250, reactions: 120, color: '#a78bfa', perk: 'Priority showcase features & Community Review Copy priority' },
   { level: 7, title: 'AI Game Legend', posts: 500, reactions: 300, color: '#c2f538', perk: 'Hall of Fame title & Executive VIP nomination eligibility' },
 ];
@@ -75,7 +75,7 @@ export function UpgradesPage() {
               <Crown className="w-5 h-5 text-sky-400" /> Jr. VIP Qualification Checklist
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Unlocks the private Jr. VIP Lounge, Pipeline Vault, Signature Banners, 100MB Video Uploads, Thread Bump, ±2 Rep Power, and Marketplace Seller Eligibility.
+              Unlocks the private Jr. VIP Lounge, Pipeline Vault, Signature Banners, 100MB Video Uploads, Thread Bump and ±2 Rep Power.
             </p>
           </div>
 
@@ -191,7 +191,6 @@ export function UpgradesPage() {
               'Signature links to your Steam/Itch page',
               '75MB video uploads & Thread Bump',
               '±2 Reputation voting power',
-              'Eligible to list official Studio tools on Marketplace launch',
             ],
           },
           {
@@ -205,7 +204,7 @@ export function UpgradesPage() {
               'Access to private Jr. VIP Lounge & Pipeline Vault',
               'Full Signature links & Custom User Title',
               '100MB 4K clip uploads & 24h Thread Bump',
-              '±2 Rep Power + Marketplace BST Seller Rights',
+              '±2 Rep Power',
             ],
           },
           {

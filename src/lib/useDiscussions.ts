@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react';
+import { apiFetch } from './api';
+import { classify, type Entry } from './directory';
+import type { Discussion } from '../../shared/discussions';
+import { useAuth } from '../context/AuthContext';
+
+export function useDiscussions() {
+  const { user, loading } = useAuth();
+  const key = user ? user.id + '-' + user.role : 'guest';
+  const [data, setData] = useState<{ key: string; entries: Entry[]; error?: string }>();
+  const [retry, refresh] = useState(0);
+  useEffect(() => {
+    if (loading) return;
+    const controller = new AbortController();
+    const load = async () => {
+      const map = new Map<number, Entry>();
+      let offset = 0;
+      while (!controller.signal.aborted) {
+        const res = await apiFetch<{ threads: Discussion[]; more: boolean }>(
+          '/api/discussions?offset=' + offset,
+          { signal: controller.signal },
+        );
+        for (const row of res.threads) map.set(row.id, classify(row));
+        if (!res.more || !res.threads.length) break;
+        offset += res.threads.length;
+      }
+      if (!controller.signal.aborted) setData({ key, entries: [...map.values()] });
+    };
+    load().catch(() => {
+      if (!controller.signal.aborted) setData({ key, entries: [], error: 'Could not load discussions.' });
+    });
+    return () => controller.abort();
+  }, [key, loading, retry]);
+  const result = data?.key === key ? data : undefined;
+  return {
+    entries: result?.entries ?? [],
+    loading: !result,
+    error: result?.error,
+    reload: () => {
+      setData(undefined);
+      refresh((x) => x + 1);
+    },
+  };
+}
+
+function readKey(userId?: number) {
+  return 'homebrewt:read:' + (userId ?? 'guest');
+}
+export function readActivity(userId?: number): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(readKey(userId)) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+export function markSeen(t: { id: number; last_post_at: string }, userId?: number) {
+  try {
+    const recent = Object.entries(readActivity(userId))
+      .sort((a, b) => b[1].localeCompare(a[1]))
+      .slice(0, 1000);
+    localStorage.setItem(
+      readKey(userId),
+      JSON.stringify({ ...Object.fromEntries(recent), [t.id]: t.last_post_at }),
+    );
+  } catch {
+    /* Private browsing may disable storage. */
+  }
+}

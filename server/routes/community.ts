@@ -1,3 +1,5 @@
+import { publicPost, visibleForums, visibleProfilePosts } from '../lib/visibility.ts';
+import { MARKETPLACE_RELEASED } from '../../shared/marketplace.ts';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { Router } from 'express';
@@ -109,7 +111,7 @@ router.get('/media', (req: AuthedRequest, res) => {
      FROM media_items m
      JOIN posts p ON p.id = m.post_id
      JOIN threads t ON t.id = m.thread_id
-     JOIN forums f ON f.id = t.forum_id
+     JOIN ${visibleForums} f ON f.id = t.forum_id
      JOIN users u ON u.id = m.user_id
      WHERE ${whereParts.join(' AND ')}
      ORDER BY m.created_at DESC LIMIT 80`,
@@ -141,7 +143,7 @@ router.get('/blueprints', (req, res) => {
      FROM prompt_blueprints pb
      JOIN users u ON u.id = pb.user_id
      LEFT JOIN threads t ON t.id = pb.thread_id
-     WHERE ${whereParts.join(' AND ')}
+     WHERE (t.forum_id IS NULL OR t.forum_id IN (SELECT id FROM ${visibleForums})) AND ${whereParts.join(' AND ')}
      ORDER BY pb.copies_count DESC, pb.created_at DESC LIMIT 60`,
     ...params,
   ).map((b) => ({
@@ -184,7 +186,7 @@ router.get('/tools', (req: AuthedRequest, res) => {
   const tools = queryAll<Record<string, any>>(
     `SELECT tr.*, t.slug as featured_thread_slug, t.title as featured_thread_title
      FROM tool_radar tr
-     LEFT JOIN threads t ON t.id = tr.featured_thread_id
+     LEFT JOIN threads t ON t.id = tr.featured_thread_id AND t.forum_id IN (SELECT id FROM ${visibleForums})
      WHERE ${whereParts.join(' AND ')}
      ORDER BY tr.rating_avg DESC, tr.votes_count DESC`,
     ...params,
@@ -311,7 +313,7 @@ router.get('/users/:username', (req: AuthedRequest, res) => {
               u.engine_tags as author_engine_tags, u.ai_stack_tags as author_ai_stack_tags,
               u.created_at as author_created_at, u.last_active_at as author_last_active_at
        FROM threads t
-       JOIN forums f ON f.id = t.forum_id
+       JOIN ${visibleForums} f ON f.id = t.forum_id
        JOIN users u ON u.id = t.user_id
        LEFT JOIN prefixes p ON p.id = t.prefix_id
        WHERE t.user_id = ? AND f.min_role_read = 'guest'
@@ -325,7 +327,7 @@ router.get('/users/:username', (req: AuthedRequest, res) => {
             t.title as thread_title, t.slug as thread_slug, f.name as forum_name
      FROM posts p
      JOIN threads t ON t.id = p.thread_id
-     JOIN forums f ON f.id = t.forum_id
+     JOIN ${visibleForums} f ON f.id = t.forum_id
      WHERE p.user_id = ? AND f.min_role_read = 'guest'
      ORDER BY p.created_at DESC LIMIT 12`,
     user.id,
@@ -336,7 +338,7 @@ router.get('/users/:username', (req: AuthedRequest, res) => {
      FROM media_items m
      JOIN threads t ON t.id = m.thread_id
      JOIN posts p ON p.id = m.post_id
-     WHERE m.user_id = ?
+     WHERE m.user_id = ? AND t.forum_id IN (SELECT id FROM ${visibleForums})
      ORDER BY m.created_at DESC LIMIT 16`,
     user.id,
   );
@@ -352,7 +354,7 @@ router.get('/users/:username', (req: AuthedRequest, res) => {
 
   const profilePosts = queryAll(
     `SELECT pp.*, a.username as author_username, a.role as author_role
-     FROM profile_posts pp
+     FROM ${visibleProfilePosts} pp
      JOIN users a ON a.id = pp.author_id
      WHERE pp.profile_user_id = ?
      ORDER BY pp.created_at DESC LIMIT 20`,
@@ -373,7 +375,7 @@ router.get('/users/:username', (req: AuthedRequest, res) => {
     user,
     trophies,
     started_threads: startedThreads,
-    recent_posts: recentPosts,
+    recent_posts: recentPosts.map(p => ({ ...p, content: publicPost(String(p.content)) })),
     media,
     reputation_log: repLog,
     profile_posts: profilePosts,
@@ -448,11 +450,11 @@ router.get('/bookmarks', requireAuth, (req: AuthedRequest, res) => {
      JOIN posts p ON p.id = b.post_id
      JOIN threads t ON t.id = b.thread_id
      JOIN users u ON u.id = p.user_id
-     WHERE b.user_id = ?
+     WHERE b.user_id = ? AND t.forum_id IN (SELECT id FROM ${visibleForums})
      ORDER BY b.created_at DESC`,
     req.user!.id,
   );
-  res.json({ bookmarks: items });
+  res.json({ bookmarks: items.map(b => ({ ...b, post_excerpt: publicPost(String(b.post_excerpt)) })) });
 });
 
 router.get('/watched', requireAuth, (req: AuthedRequest, res) => {
@@ -462,7 +464,7 @@ router.get('/watched', requireAuth, (req: AuthedRequest, res) => {
             p.name as prefix_name, p.color as prefix_color, p.bg_color as prefix_bg_color
      FROM watched_items w
      JOIN threads t ON t.id = w.target_id
-     JOIN forums f ON f.id = t.forum_id
+     JOIN ${visibleForums} f ON f.id = t.forum_id
      LEFT JOIN prefixes p ON p.id = t.prefix_id
      WHERE w.user_id = ? AND w.target_type = 'thread'
      ORDER BY t.last_post_at DESC`,
@@ -477,7 +479,7 @@ router.get('/notifications', requireAuth, (req: AuthedRequest, res) => {
     `SELECT n.*, u.username as actor_username, u.avatar_url as actor_avatar
      FROM notifications n
      LEFT JOIN users u ON u.id = n.actor_id
-     WHERE n.user_id = ?
+     WHERE n.user_id = ? ${MARKETPLACE_RELEASED ? '' : "AND n.type <> 'marketplace'"}
      ORDER BY n.created_at DESC LIMIT 40`,
     req.user!.id,
   );

@@ -8,10 +8,12 @@ import { IS_NETLIFY, UPLOADS_DIR } from './lib/db.ts';
 import { attachAuth } from './lib/auth.ts';
 import authRoutes from './routes/auth.ts';
 import forumRoutes from './routes/forums.ts';
+import discussionRoutes from './routes/discussions.ts';
 import threadRoutes from './routes/threads.ts';
 import communityRoutes from './routes/community.ts';
 import marketplaceRoutes from './routes/marketplace.ts';
 import adminRoutes from './routes/admin.ts';
+import { MARKETPLACE_RELEASED } from '../shared/marketplace.ts';
 
 export function createApp() {
   const app = express();
@@ -76,9 +78,15 @@ export function createApp() {
   );
   app.use('/api/auth', authRoutes);
   app.use('/api', forumRoutes);
+  app.use('/api', discussionRoutes);
   app.use('/api', threadRoutes);
   app.use('/api', communityRoutes);
-  app.use('/api/marketplace', marketplaceRoutes);
+  if (MARKETPLACE_RELEASED) app.use('/api/marketplace', marketplaceRoutes);
+  else {
+    app.use(['/api/marketplace', '/api/admin/marketplace'], (_req, res) => {
+      res.status(404).json({ error: 'Not found.' });
+    });
+  }
   app.use('/api/admin', adminRoutes);
 
   // Local production SPA serving
@@ -91,7 +99,7 @@ export function createApp() {
           next();
           return;
         }
-        res.sendFile(path.join(DIST_DIR, 'index.html'));
+        res.sendFile('index.html', { root: DIST_DIR });
       });
     }
   }

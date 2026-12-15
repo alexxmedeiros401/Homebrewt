@@ -1,3 +1,4 @@
+import { MARKETPLACE_RELEASED } from '../../shared/marketplace';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -18,7 +19,7 @@ export function AdminPage() {
   const { user, refreshMe, toast } = useAuth();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'marketplace' | 'reports' | 'users' | 'forums'>('marketplace');
+  const [tab, setTab] = useState<'marketplace' | 'reports' | 'users' | 'forums'>(MARKETPLACE_RELEASED ? 'marketplace' : 'reports');
   const [noticeText, setNoticeText] = useState('');
 
   // Create Forum Board form
@@ -49,7 +50,7 @@ export function AdminPage() {
         <ShieldCheck className="w-10 h-10 text-rose-400 mx-auto" />
         <h1 className="text-lg font-black text-white">Staff Access Required</h1>
         <p className="text-xs text-slate-400">
-          Log in as <strong>FounderAlex (Admin)</strong> or <strong>ShaderWarden (Moderator)</strong> via the Demo Switcher to inspect the Admin Control Panel & Marketplace Launch Gate.
+          Sign in with a staff account to open the admin panel.
         </p>
       </div>
     );
@@ -117,15 +118,15 @@ export function AdminPage() {
               <ShieldCheck className="w-6 h-6 text-rose-400" /> Homebrewt Admin Control Panel (ACP)
             </h1>
             <p className="text-xs text-slate-400 mt-0.5">
-              Control Marketplace Launch Gate, review staged BST listings, moderate reports, promote members, and manage forum boards.
+              Moderate reports, promote members, and manage forum boards.
             </p>
           </div>
-          <Link to="/marketplace" className="rounded-lg border border-amber-400/50 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-300">
+          {MARKETPLACE_RELEASED && <Link to="/marketplace" className="rounded-lg border border-amber-400/50 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-300">
             Inspect Marketplace Page →
-          </Link>
+          </Link>}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-center text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 text-center text-xs">
           {[
             ['Members', data.stats.users],
             ['Threads', data.stats.threads],
@@ -133,8 +134,7 @@ export function AdminPage() {
             ['Media', data.stats.media],
             ['Blueprints', data.stats.blueprints],
             ['Open Reports', data.stats.open_reports],
-            ['Staged BSTs', data.stats.staged_listings],
-            ['Waitlist', data.stats.waitlist_count],
+            ...(MARKETPLACE_RELEASED ? [['Staged BSTs', data.stats.staged_listings], ['Waitlist', data.stats.waitlist_count]] : []),
           ].map(([k, v]) => (
             <div key={String(k)} className="rounded-lg border border-[#2a2e3c] bg-[#12141a] p-2.5">
               <div className="text-base font-black text-white">{v}</div>
@@ -147,7 +147,7 @@ export function AdminPage() {
       {/* MARKETPLACE LAUNCH GATE & GLOBAL NOTICE (Admin Only) */}
       {data.is_admin && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div
+          {MARKETPLACE_RELEASED && <div
             className={`lg:col-span-6 hb-card p-5 space-y-3 ${
               data.settings.marketplace_live ? 'border-[#c2f538]/50' : 'border-amber-500/50'
             }`}
@@ -194,9 +194,9 @@ export function AdminPage() {
                 </>
               )}
             </button>
-          </div>
+          </div>}
 
-          <form onSubmit={saveGlobalNotice} className="lg:col-span-6 hb-card p-5 space-y-3">
+          <form onSubmit={saveGlobalNotice} className="lg:col-span-12 hb-card p-5 space-y-3">
             <h2 className="text-sm font-black text-white">Global Site Announcement Banner</h2>
             <textarea
               rows={3}
@@ -214,7 +214,7 @@ export function AdminPage() {
       {/* ACP Navigation Tabs */}
       <div className="flex flex-wrap gap-1.5">
         {[
-          ['marketplace', `Marketplace Vault (${data.listings.length} BSTs • ${data.waitlist.length} Waitlist)`],
+          ...(MARKETPLACE_RELEASED ? [['marketplace', `Marketplace Vault (${data.listings.length} BSTs • ${data.waitlist.length} Waitlist)`]] : []),
           ['reports', `Mod Reports (${data.stats.open_reports} open)`],
           ['users', `Members & Ranks (${data.users.length})`],
           ['forums', `Boards & Categories (${data.forums.length})`],
@@ -232,7 +232,7 @@ export function AdminPage() {
       </div>
 
       {/* Tab: Marketplace Review Queue & Waitlist */}
-      {tab === 'marketplace' && (
+      {MARKETPLACE_RELEASED && tab === 'marketplace' && (
         <div className="space-y-4">
           <div className="hb-card overflow-hidden">
             <div className="px-4 py-3 border-b border-[#282c38] bg-[#1b1d26] text-xs font-black uppercase text-white">

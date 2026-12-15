@@ -1,0 +1,2601 @@
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url('/fonts/inter.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  src: url('/fonts/space-grotesk.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --nav-size: 103px;
+  --hb-bg: #101115;
+  --hb-surface: #17181d;
+  --hb-border: #2c2f38;
+  scroll-padding-top: calc(var(--nav-size) + 65px);
+  scroll-behavior: auto;
+}
+@media (max-width: 900px) {
+  :root {
+    --nav-size: 96px;
+  }
+}
+@media (max-width: 566px) {
+  :root {
+    --nav-size: 90px;
+  }
+}
+@media (pointer: coarse) {
+  :root {
+    --nav-size: 112px;
+  }
+}
+@media (pointer: coarse) and (max-width: 900px) {
+  :root {
+    --nav-size: 105px;
+  }
+}
+@media (pointer: coarse) and (max-width: 566px) {
+  :root {
+    --nav-size: 99px;
+  }
+}
+body {
+  background: #101115;
+}
+.brew :is(button, a) {
+  cursor: pointer;
+}
+.brew :is(button, a, input, select):focus-visible {
+  outline: 2px solid #c2f538;
+  outline-offset: 2px;
+}
+.brew svg {
+  flex: none;
+}
+.forum-avatar .ava,
+.brew .ava {
+  display: inline-grid;
+  place-items: end center;
+  overflow: hidden;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #fff1;
+}
+.forum-avatar .ava svg,
+.brew .ava svg {
+  width: 93%;
+  height: 93%;
+}
+.forum-avatar .ava img,
+.brew .ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.brew .btnlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  line-height: 1.32;
+  font-weight: 550;
+}
+.brew {
+  --lime: #c2f538;
+  --bg: #0f1014;
+  --surface: #17181d;
+  --second: #202127;
+  --txt: #f3f5fa;
+  --ink: #a3a8b4;
+  --sub: #9096a3;
+  --line: #292b33;
+  --glow: rgba(194, 245, 56, 0.1);
+  --mutedlime: #c1e578;
+  --pad: clamp(20px, 4cqw, 64px);
+  container: site / inline-size;
+  color: var(--txt);
+  font:
+    400 15px/1.45 Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.012em;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  position: relative;
+  text-align: left;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+.brew * {
+  min-width: 0;
+}
+.brew :is(h1, h2, h3, p, article, aside, figure, section, form, ul, li, blockquote, pre) {
+  margin: 0;
+  padding: 0;
+}
+.brew img {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+}
+.brew :is(h1, h2, h3) {
+  color: var(--txt);
+  font-weight: 680;
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.brew h1 {
+  font-size: 35px;
+}
+.brew h2 {
+  font-size: 23px;
+}
+.brew h3 {
+  font-size: 17px;
+}
+.brew button {
+  color: inherit;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.32;
+  flex-shrink: 0;
+  transition:
+    background 0.15s,
+    color 0.15s;
+  vertical-align: middle;
+}
+.brew button:hover {
+  color: var(--lime);
+}
+.brew .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brew .spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.brew .grow {
+  flex: 1;
+}
+.brew .phone {
+  display: none;
+}
+.brew .quiet {
+  color: var(--ink);
+}
+.brew .fine {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.brew .micro {
+  color: var(--sub);
+  font-size: 12px;
+}
+.brew .dot {
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 50%;
+  opacity: 0.8;
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 7px;
+}
+.brew .eyebrow {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 670;
+  text-transform: uppercase;
+  letter-spacing: 0.105em;
+  line-height: 1.4;
+}
+.brew .lime {
+  color: var(--lime);
+}
+.brew .cut {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  display: block;
+}
+.brew .wrap {
+  flex-wrap: wrap;
+}
+.brew .full {
+  width: 100%;
+}
+.brew .primary,
+.brew .secondary,
+.brew .roundBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 17px;
+  white-space: nowrap;
+  border-radius: 9px;
+  font-size: 14px;
+  letter-spacing: -0.015em;
+  font-weight: 640;
+  line-height: 1.2;
+}
+.brew .primary {
+  background: var(--lime);
+  color: #14180b;
+}
+.brew .primary:hover {
+  background: #d3ff68;
+  color: #0f1109;
+}
+.brew .secondary {
+  background: #1c1e24;
+  border: 1px solid #383a43;
+  color: #e3e5ea;
+}
+.brew .secondary:hover,
+.brew .roundBtn:hover {
+  background: #2b2d36;
+  color: white;
+}
+.brew .secondary.active,
+.brew .active {
+  color: var(--lime);
+}
+.brew .roundBtn {
+  border: 0;
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  border-radius: 50%;
+  color: #dfe1e9;
+}
+.brew .sm {
+  min-height: 34px;
+  padding: 0 13px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.brew .textbtn {
+  font-weight: 580;
+  font-size: 14px;
+  min-height: 34px;
+}
+.brew .inset {
+  max-width: 1270px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 var(--pad);
+}
+.brew .catalog {
+  background: var(--surface);
+  border: 1px solid #2c2e36;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.brew .cat {
+  border-top: 1px solid var(--line);
+}
+.brew .cat:first-child {
+  border: 0;
+}
+.brew .catline {
+  min-height: 90px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.94fr) 26px;
+  gap: 32px;
+  padding: 0 23px;
+  align-items: center;
+}
+.brew .catline:hover,
+.brew .opened .catline {
+  background: #1c1e24;
+}
+.brew .catmain {
+  gap: 18px;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  font-weight: 650;
+  min-height: 90px;
+}
+.brew .catmain .fine {
+  display: block;
+  letter-spacing: -0.008em;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 430;
+}
+.brew .pixel {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  width: 48px;
+  flex: none;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #2a3420, #202822);
+  color: var(--lime);
+}
+.brew .pixel svg {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 2px 2px #1116);
+}
+.brew .cat.private .pixel {
+  background: #25262d;
+  filter: grayscale(1);
+}
+.brew .cat.private .pixel svg {
+  opacity: 0.83;
+}
+.brew .cat.private .catmain {
+  color: #c4c8d1;
+}
+.brew .last {
+  gap: 12px;
+  font-weight: 510;
+  font-size: 14px;
+  min-height: 66px;
+  letter-spacing: -0.018em;
+}
+.brew .last .micro {
+  display: block;
+  font-weight: 450;
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+.brew .exp {
+  justify-content: center;
+  color: #9a9faa;
+  align-self: stretch;
+}
+.brew .subboards {
+  background: #111217;
+  border-top: 1px solid var(--line);
+  padding: 0 21px 0 42px;
+}
+.brew .subitem {
+  min-height: 62px;
+  width: 100%;
+  display: flex;
+  gap: 13px;
+  color: #edf0f7;
+  font-size: 15px;
+}
+.brew .subitem + .subitem {
+  border-top: 1px solid var(--line);
+}
+.brew .subitem .micro {
+  font-weight: 450;
+}
+.brew {
+  --bg: #101115;
+  --ink: #a5aab7;
+  --sub: #9197a5;
+  --line: #292b33;
+  --feedPad: clamp(22px, 4cqw, 48px);
+  --feedWidth: 1216px;
+  --lead: 86px;
+  background: var(--bg);
+}
+.brew .outer,
+.brew .stream {
+  background: var(--bg);
+}
+.brew .inset,
+.brew .stream .inset {
+  max-width: var(--feedWidth);
+  padding-inline: var(--feedPad);
+  margin-inline: auto;
+}
+.brew .vscroll {
+  scrollbar-color: #3c3f48 transparent;
+  overflow-anchor: none;
+  scroll-padding-top: 52px;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}
+.brew .newhead {
+  background: #17181d;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+}
+.brew .newhead .inset,
+.brew .returnbar .inset {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3.4cqw, 49px);
+  min-height: 67px;
+}
+.brew .newhead .brand {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+.brew .newhead .wordmark {
+  width: clamp(147px, 18cqw, 184px);
+}
+.brew .mainlinks,
+.brew .headtools {
+  display: flex;
+  align-items: center;
+  gap: clamp(17px, 2.2cqw, 34px);
+}
+.brew .headtools {
+  gap: 10px;
+  margin-left: auto;
+  flex: none;
+}
+.brew .mainlinks .largenav,
+.brew .mainlinks > a {
+  font-weight: 505;
+  font-size: 14px;
+  color: #b2b6c0;
+  min-height: 44px;
+}
+.brew .mainlinks .on {
+  color: var(--txt);
+  font-weight: 650;
+}
+.brew .mainlinks > a:hover {
+  color: var(--lime);
+}
+.brew :is(.chromeicon, .toolicon, .savequick, .peekbutton) {
+  color: var(--ink);
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  position: relative;
+  flex: none;
+}
+.brew .headtools .chromeicon {
+  color: #d8dae2;
+}
+.brew .chromeicon i {
+  background: var(--lime);
+  width: 7px;
+  height: 7px;
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #17181d;
+}
+.brew :is(.chromeicon, .toolicon, .savequick, .peekbutton, .area, .toend):hover {
+  background: #2c2e36;
+  color: #f4f5fb;
+}
+.brew .headerjoin {
+  padding: 0 15px;
+  min-height: 35px;
+  border-radius: 9px;
+  color: var(--txt);
+  font-size: 13px;
+  font-weight: 580;
+  border: 1px solid #42454e;
+}
+.brew .headerjoin:hover {
+  color: var(--lime);
+  border-color: var(--mutedlime);
+}
+.brew .moremenu {
+  margin-right: -8px;
+}
+.brew .newhead .finder {
+  margin: 0;
+  height: 39px;
+  width: min(390px, 44cqw);
+  font-size: 14px;
+  background: #111217;
+  box-shadow: none;
+  border-color: #383a42;
+}
+.brew .feedlead,
+.brew .feedbar,
+.brew .feedtabs,
+.brew .feedtools,
+.brew .bottomline {
+  display: flex;
+  align-items: center;
+}
+.brew .feedlead {
+  justify-content: space-between;
+  gap: 10px;
+  padding: 26px 0 11px;
+}
+.brew .feedlead h1 {
+  line-height: 1;
+}
+.brew .leadchoice {
+  font:
+    690 clamp(32px, 4.3cqw, 41px) / 1.14 'Space Grotesk',
+    Inter,
+    sans-serif;
+  gap: 10px;
+  letter-spacing: -0.055em;
+}
+.brew .leadchoice .lucide {
+  color: #9da1ad;
+  margin-top: 4px;
+}
+.brew .leadchoice em {
+  color: var(--lime);
+  font-style: normal;
+}
+.brew .leadchoice:hover {
+  color: var(--txt);
+}
+.brew .leadchoice:hover .lucide {
+  color: var(--lime);
+}
+.brew .leadstart {
+  min-height: 39px;
+  font-size: 14px;
+  padding: 0 16px;
+  border-radius: 9px;
+  letter-spacing: -0.02em;
+}
+.brew .feedbar {
+  justify-content: space-between;
+  gap: 9px;
+  position: sticky;
+  top: var(--nav-size);
+  z-index: 4;
+  background: var(--bg);
+  min-height: 51px;
+  border-bottom: 1px solid #33363f;
+}
+.brew .feedtabs {
+  gap: clamp(18px, 2.4cqw, 31px);
+}
+.brew .feedtabs button {
+  font-size: 14px;
+  position: relative;
+  min-height: 51px;
+  font-weight: 515;
+  color: #a7adba;
+}
+.brew .feedtabs .on {
+  color: var(--lime);
+  font-weight: 635;
+}
+.brew .feedtabs button:hover {
+  color: var(--txt);
+}
+.brew .feedtabs .on:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--lime);
+  border-radius: 4px;
+}
+.brew .feedtools {
+  gap: 6px;
+  flex: none;
+  margin-right: -6px;
+}
+.brew .feedtools .area {
+  font-size: 13px;
+  font-weight: 510;
+  color: #c4c8d1;
+  gap: 8px;
+  padding-inline: 9px;
+  min-height: 34px;
+  border-radius: 8px;
+}
+.brew .area .lucide {
+  color: var(--ink);
+}
+.brew .densitybutton {
+  gap: 7px;
+  font-size: 13px;
+  min-width: 35px;
+  width: auto;
+  padding: 0 7px;
+}
+.brew .densitybutton[aria-pressed='true'],
+.brew .actv {
+  color: var(--lime);
+  background: var(--glow);
+}
+.brew .chosenCount {
+  position: absolute;
+  right: -3px;
+  top: -2px;
+  line-height: 16px;
+  min-width: 16px;
+  border-radius: 12px;
+  font-size: 11px;
+  background: var(--lime);
+  color: #121611;
+}
+.brew .feedtags {
+  margin: 12px 0 4px;
+}
+.brew .postrow {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
+  scroll-margin-top: 58px;
+}
+.brew .postrow:before {
+  content: '';
+  position: absolute;
+  inset: 1px -13px;
+  z-index: -1;
+  border-radius: 10px;
+  background: #ffffff00;
+  pointer-events: none;
+}
+.brew .postrow:focus-within:before,
+.brew .postrow.expanded:before {
+  background: #181a20;
+}
+@media (hover: hover) {
+  .brew .postrow:hover:before {
+    background: #181a20;
+  }
+}
+.brew .postline {
+  display: flex;
+  align-items: center;
+  gap: clamp(13px, 1.5cqw, 19px);
+  padding: 19px 0;
+  cursor: pointer;
+}
+.brew .entryavatar {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  margin-top: 2px;
+  min-height: 40px;
+}
+.brew .entryavatar:hover .ava {
+  outline: 1px solid var(--lime);
+  outline-offset: 2px;
+}
+.brew .unread-flag {
+  display: block;
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  bottom: 0;
+  right: 1px;
+  border: 2px solid #111216;
+  border-radius: 100%;
+  background: var(--lime);
+}
+.brew .postcontent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.brew .entrytitle {
+  max-width: 100%;
+  display: block;
+  line-height: 1.32;
+  font-weight: 570;
+  font-size: clamp(16px, 1.7cqw, 19px);
+  letter-spacing: -0.029em;
+  color: #b5bbc8;
+}
+.brew .fresh .entrytitle,
+.brew .expanded .entrytitle {
+  color: #f4f5f7;
+  font-weight: 640;
+}
+.brew .entrytitle:hover {
+  color: var(--lime);
+}
+.brew .resolved {
+  display: inline-flex;
+  color: var(--lime);
+  margin-right: 7px;
+  vertical-align: -2px;
+}
+.brew .entrysnippet {
+  color: #adb2bf;
+  font-weight: 420;
+  font-size: clamp(13px, 1.36cqw, 15px);
+  letter-spacing: -0.011em;
+  line-height: 1.48;
+  align-self: stretch;
+  display: block;
+  max-width: 100%;
+}
+.brew .entrysnippet:hover {
+  color: #dfe2e7;
+}
+.brew .entrysnippet span {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.brew .entryinfo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  color: #939aa8;
+  font-size: clamp(12px, 1.15cqw, 13px);
+  letter-spacing: -0.006em;
+  margin-top: 1px;
+  line-height: 1.42;
+}
+.brew .entryinfo .dot {
+  margin: 0;
+  opacity: 0.6;
+}
+.brew .entryinfo time {
+  white-space: nowrap;
+}
+.brew .entryboard {
+  color: #c3c8d3;
+  font-weight: 485;
+  display: inline-flex;
+  gap: 7px;
+}
+.brew .entryboard i {
+  background: var(--tone);
+  width: 7px;
+  height: 7px;
+  display: block;
+  border-radius: 2px;
+  flex: none;
+}
+.brew .toend {
+  font-weight: 470;
+  font-size: inherit;
+  gap: 5px;
+  padding-inline: 5px;
+  min-height: 20px;
+  white-space: nowrap;
+  border-radius: 5px;
+}
+.brew .toend:hover,
+.brew .entryboard:hover {
+  color: var(--lime);
+}
+.brew .postshot {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(112px, 13.3cqw, 157px);
+  aspect-ratio: 1.77/1;
+  border-radius: 9px;
+  background: #202426;
+  flex: none;
+}
+.brew .shotimg {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  height: 100%;
+  width: 100%;
+}
+.brew .watchclip {
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+  width: 29px;
+  height: 29px;
+  position: relative;
+  background: #090b10b8;
+  color: white;
+  border: 1px solid #ffffff69;
+}
+.brew .watchclip .lucide {
+  fill: currentColor;
+  width: 12px;
+  height: 12px;
+  margin-left: 1px;
+}
+.brew .postshot:hover {
+  outline: 1px solid var(--lime);
+  outline-offset: 2px;
+}
+.brew .many {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  background: #0b0c11c9;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 500;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+}
+.brew .quicktools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -7px;
+  flex: none;
+}
+.brew .savequick.kept {
+  color: var(--lime);
+}
+.brew .savequick.kept .lucide {
+  fill: var(--glow);
+}
+.brew .peekbutton .lucide {
+  transition: transform 0.16s;
+}
+.brew .expanded .peekbutton .lucide {
+  transform: rotate(180deg);
+  color: var(--lime);
+}
+.brew .expanded .entrysnippet,
+.brew.condensed .entrysnippet {
+  display: none;
+}
+.brew.condensed .postline {
+  padding: 11px 0;
+  gap: 12px;
+}
+.brew.condensed .postcontent {
+  gap: 3px;
+}
+.brew.condensed .entryavatar {
+  align-self: center;
+  margin: 0;
+}
+.brew.condensed .entryavatar .ava {
+  width: 34px;
+  height: 34px;
+}
+.brew.condensed .entrytitle {
+  font-size: clamp(15px, 1.44cqw, 17px);
+}
+.brew.condensed .postshot {
+  width: 72px;
+  aspect-ratio: 1.7;
+}
+.brew.condensed .many {
+  display: none;
+}
+.brew .peekbody {
+  padding: 0 10px 19px clamp(54px, 5.45cqw, 60px);
+  font-size: 15px;
+}
+.brew .peekpost {
+  max-width: 85ch;
+}
+.brew .peekpost + .peekpost,
+.brew .peekmedia + .peekpost {
+  margin-top: 15px;
+}
+.brew .peekby {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.brew .peekby b {
+  font-size: 13px;
+  color: var(--txt);
+  font-weight: 600;
+}
+.brew .peekcopy {
+  margin-top: 7px;
+  font-size: 14.5px;
+  color: #d5d9e3;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.brew .peekcopy .postTitle {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+.brew .peekmedia,
+.brew .peekactions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.brew .peekshot {
+  display: flex;
+  position: relative;
+  width: min(44%, 205px);
+  aspect-ratio: 16/9;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.brew .peekshot img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+.brew .peekshot span {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  font-size: 12px;
+  background: #090a0fc4;
+  color: #fff;
+  padding: 5px 8px;
+  border-radius: 6px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.brew .closepeek {
+  margin-left: auto;
+  color: var(--ink);
+}
+.brew .bottomline {
+  min-height: 83px;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--ink);
+}
+.brew .bottomline button {
+  color: var(--lime);
+}
+.brew .whenbreak {
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 545;
+  margin-top: 10px;
+  min-height: 40px;
+  background: #181a20;
+  padding: 0 13px;
+  border-radius: 8px;
+}
+.brew .returnbar {
+  border-bottom: 1px solid var(--line);
+  background: #14151a;
+}
+.brew .returnbar .inset {
+  min-height: 47px;
+  gap: 9px;
+  justify-content: space-between;
+}
+.brew .returnlink {
+  color: #d2d6e0;
+  font-size: 13px;
+  gap: 8px;
+  min-height: 40px;
+  max-width: 75%;
+}
+.brew .returnlink span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.5;
+}
+.brew .lastread {
+  outline: 1px solid #5e7131;
+}
+.brew .lift {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  min-height: 37px;
+  border: 1px solid #464952;
+  background: #25272f;
+  box-shadow: 0 3px 12px #0005;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 580;
+  color: #e1e5ed;
+}
+.brew .lift .lucide {
+  color: var(--lime);
+}
+.brew .returnbar ~ .scrollstage .padpage {
+  padding-top: 22px;
+}
+.brew .postrow .entryinfo > .dot:first-of-type {
+  margin-left: 1px;
+}
+@container site (max-width:1060px) {
+  .brew .densitybutton span {
+    display: none;
+  }
+  .brew .headtools {
+    gap: 4px;
+  }
+  .brew .feedtools {
+    gap: 2px;
+  }
+  .brew .mainlinks .largenav {
+    display: none;
+  }
+  .brew .postline {
+    padding-block: 17px;
+  }
+  .brew .quicktools {
+    gap: 0;
+  }
+}
+@container site (max-width:900px) {
+  .brew .newhead .inset {
+    min-height: 60px;
+  }
+  .brew .newhead .mainlinks {
+    gap: 17px;
+  }
+  .brew .newhead .mainlinks > a {
+    font-size: 13px;
+  }
+  .brew .feedlead {
+    padding-top: 21px;
+    padding-bottom: 7px;
+  }
+  .brew .feedtabs {
+    gap: 19px;
+  }
+  .brew .entryinfo {
+    gap: 2px 7px;
+  }
+  .brew .postline {
+    gap: 12px;
+  }
+  .brew .quicktools {
+    flex-direction: column;
+    gap: 0;
+  }
+  .brew .entryavatar .ava {
+    width: 36px;
+    height: 36px;
+  }
+  .brew .peekbody {
+    padding-left: 48px;
+  }
+  .brew .entryavatar {
+    margin-top: 0;
+  }
+  .brew .many {
+    display: none;
+  }
+  .brew.condensed .quicktools {
+    flex-direction: row;
+  }
+}
+@container site (max-width:685px) {
+  .brew .newhead .mainlinks > a:nth-child(3) {
+    display: none;
+  }
+  .brew .feedtools .area {
+    display: none;
+  }
+  .brew .newhead .mainlinks {
+    gap: 12px;
+  }
+  .brew .headtools {
+    gap: 2px;
+  }
+  .brew .postline {
+    gap: 10px;
+  }
+  .brew .postshot {
+    width: 94px;
+  }
+  .brew .entryinfo {
+    font-size: 11.7px;
+    gap: 2px 5px;
+  }
+  .brew .entrytitle {
+    font-size: 15.5px;
+  }
+  .brew .peekbody {
+    padding-left: 0;
+  }
+}
+@container site (max-width:566px) {
+  .brew .inset {
+    --feedPad: 16px;
+  }
+  .brew .newhead .mainlinks,
+  .brew .newhead .headerjoin {
+    display: none;
+  }
+  .brew .newhead .inset {
+    min-height: 54px;
+  }
+  .brew .feedlead {
+    padding: 16px 0 5px;
+  }
+  .brew .leadchoice {
+    font-size: 29px;
+    gap: 5px;
+  }
+  .brew .leadchoice .lucide {
+    width: 17px;
+  }
+  .brew .leadstart {
+    min-height: 36px;
+    font-size: 13px;
+    gap: 5px;
+    padding: 0 12px;
+  }
+  .brew .feedtabs {
+    gap: 17px;
+  }
+  .brew .feedtabs button {
+    font-size: 13px;
+    min-height: 45px;
+  }
+  .brew .feedbar {
+    min-height: 45px;
+    gap: 4px;
+  }
+  .brew .feedtools .toolicon {
+    width: 33px;
+    min-width: 33px;
+    padding: 0;
+  }
+  .brew .entryavatar {
+    grid-area: avatar;
+    margin-top: 0;
+    align-self: start;
+    min-height: 32px;
+  }
+  .brew .entryavatar .ava {
+    width: 31px;
+    height: 31px;
+  }
+  .brew .postline {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto 30px;
+    grid-template-areas: 'avatar name shot tools' 'meta meta meta tools';
+    column-gap: 10px;
+    row-gap: 9px;
+    padding: 16px 0;
+    align-items: center;
+  }
+  .brew .postcontent {
+    display: contents;
+  }
+  .brew .entrytitle {
+    grid-area: name;
+    font-size: 15.5px;
+    line-height: 1.36;
+  }
+  .brew .entrysnippet {
+    display: none;
+  }
+  .brew .postshot {
+    grid-area: shot;
+    width: 79px;
+    aspect-ratio: 1.4;
+    border-radius: 7px;
+  }
+  .brew .postline:not(:has(.postshot)) .entrytitle {
+    grid-column: 2/4;
+  }
+  .brew .entryinfo {
+    grid-area: meta;
+    gap: 3px 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 11.7px;
+  }
+  .brew .entryboard {
+    gap: 5px;
+  }
+  .brew .entryboard i {
+    width: 6px;
+    height: 6px;
+  }
+  .brew .quicktools {
+    grid-area: tools;
+    align-self: center;
+    margin-right: -5px;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .brew .quicktools > * {
+    width: 36px;
+    height: 36px;
+  }
+  .brew .toend {
+    padding-inline: 1px;
+    gap: 4px;
+  }
+  .brew .postrow:before {
+    inset: 0 -10px;
+  }
+  .brew .whenbreak {
+    min-height: 34px;
+  }
+  .brew .watchclip {
+    height: 23px;
+    width: 23px;
+  }
+  .brew .toend .lucide {
+    width: 13px;
+  }
+  .brew .peekactions {
+    gap: 10px;
+  }
+  .brew .peekcopy {
+    font-size: 14px;
+  }
+  .brew .peekby {
+    gap: 7px;
+  }
+  .brew .peekactions .secondary {
+    padding-inline: 11px;
+  }
+  .brew.condensed .postline {
+    grid-template-columns: minmax(0, 1fr) 62px;
+    grid-template-areas: 'name tools' 'meta tools';
+    padding: 11px 0;
+    gap: 6px;
+  }
+  .brew.condensed .postline :is(.entryavatar, .postshot) {
+    display: none;
+  }
+  .brew.condensed .entrytitle,
+  .brew.condensed .postline:not(:has(.postshot)) .entrytitle {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 14px;
+  }
+  .brew.condensed .quicktools {
+    flex-direction: row;
+    gap: 0;
+  }
+  .brew.condensed .quicktools > * {
+    width: 32px;
+    height: 34px;
+  }
+  .brew.condensed .recentby,
+  .brew.condensed .entryinfo .dot:first-of-type {
+    display: none;
+  }
+  .brew.condensed .entryinfo {
+    font-size: 11.5px;
+  }
+  .brew .returnlink {
+    max-width: calc(100% - 113px);
+  }
+  .brew .leadstart .lucide {
+    width: 16px;
+  }
+}
+@container site (max-width:385px) {
+  .brew .inset {
+    --feedPad: 12px;
+  }
+  .brew .newhead .wordmark {
+    width: 136px;
+  }
+  .brew .feedtabs {
+    gap: 12px;
+  }
+  .brew .feedtabs button {
+    font-size: 12px;
+  }
+  .brew .feedtools {
+    gap: 0;
+  }
+  .brew .feedtools .toolicon {
+    min-width: 30px;
+    width: 30px;
+  }
+  .brew .leadchoice {
+    font-size: 25px;
+  }
+  .brew .leadstart {
+    font-size: 12.5px;
+    padding-inline: 10px;
+  }
+  .brew .postline {
+    grid-template-columns: 28px minmax(0, 1fr) auto 27px;
+    gap: 7px 8px;
+  }
+  .brew .entryavatar .ava {
+    width: 28px;
+    height: 28px;
+  }
+  .brew .postshot {
+    width: 65px;
+  }
+  .brew .entrytitle {
+    font-size: 14.5px;
+  }
+  .brew .entryinfo {
+    font-size: 11px;
+  }
+  .brew .recentby {
+    display: none;
+  }
+  .brew .entryinfo .dot:first-of-type {
+    display: none;
+  }
+  .brew .entryinfo .dot:last-of-type {
+    display: inline-block;
+  }
+  .brew .peektime {
+    display: none;
+  }
+  .brew .peekactions .textbtn {
+    font-size: 12px;
+  }
+  .brew .peekactions .secondary {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .brew .peekactions {
+    gap: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brew button,
+  .brew .peekbutton .lucide {
+    transition: none;
+  }
+}
+
+.brew .mobile-boards {
+  display: none;
+}
+.brew .peekmedia {
+  gap: 7px;
+  margin-top: 11px;
+}
+.brew .peekshot {
+  width: auto;
+  aspect-ratio: auto;
+  min-height: 32px;
+  border-radius: 8px;
+  background: #282b33;
+}
+.brew .peekshot span {
+  position: static;
+  background: transparent;
+  padding: 7px 11px;
+  color: #dee1e8;
+}
+.brew .peekshot span:hover {
+  color: var(--lime);
+}
+.brew .newhead .mainlinks > a {
+  white-space: nowrap;
+}
+.brew .entrysnippet {
+  min-height: 20px;
+}
+.brew .leadchoice {
+  white-space: nowrap;
+}
+.brew .postrow,
+.brew .peekbody {
+  overflow-anchor: none;
+}
+.brew .lift {
+  background: #282a31ee;
+  backdrop-filter: blur(7px);
+}
+.brew .postrow.expanded .entrytitle {
+  color: var(--txt);
+}
+@container site (max-width:566px) {
+  .brew .mobile-boards {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    color: #c9ced7;
+    min-height: 42px;
+  }
+  .brew .newhead .inset {
+    gap: 13px;
+  }
+  .brew .newhead .wordmark {
+    width: clamp(129px, 37cqw, 154px);
+  }
+  .brew .feedlead h1 {
+    flex-shrink: 1;
+  }
+  .brew:not(.condensed) .postline {
+    grid-template-areas: 'avatar name shot tools' 'brief brief brief tools' 'meta meta meta tools';
+    gap: 8px 9px;
+    padding-block: 16px;
+  }
+  .brew:not(.condensed) .postrow:not(.expanded) .entrysnippet {
+    grid-area: brief;
+    display: block;
+    line-height: 1.45;
+    color: #b3b8c4;
+    font-size: 13px;
+    text-align: left;
+    max-width: 100%;
+  }
+  .brew:not(.condensed) .postrow:not(.expanded) .entrysnippet span {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .brew:not(.condensed) .postrow.expanded .postline {
+    grid-template-areas: 'avatar name shot tools' 'meta meta meta tools';
+  }
+  .brew:not(.condensed) .entryavatar {
+    align-self: start;
+    min-height: 30px;
+  }
+  .brew:not(.condensed) .postshot {
+    width: clamp(65px, 18cqw, 86px);
+    aspect-ratio: 1.42;
+  }
+  .brew:not(.condensed) .quicktools {
+    align-self: stretch;
+    justify-content: space-between;
+    margin: -6px -5px -4px 0;
+  }
+  .brew:not(.condensed) .quicktools > * {
+    height: 42px;
+  }
+  .brew:not(.condensed) .entryinfo {
+    gap: 4px 6px;
+    font-size: 11.7px;
+  }
+  .brew:not(.condensed) .recentby {
+    display: inline;
+  }
+  .brew:not(.condensed) .entryinfo .dot:first-of-type {
+    display: inline-block;
+  }
+  .brew .pastverb {
+    display: none;
+  }
+  .brew .entrysnippet:hover {
+    color: #d8d9df;
+  }
+  .brew .entryboard {
+    overflow-wrap: anywhere;
+  }
+  .brew:not(.condensed) .entrytitle {
+    font-size: 15.5px;
+  }
+  .brew .tabdock {
+    min-height: 60px;
+  }
+}
+@container site (max-width:385px) {
+  .brew:not(.condensed) .entryinfo {
+    gap: 2px 5px;
+    font-size: 11.4px;
+  }
+  .brew .feedtabs {
+    gap: clamp(12px, 4cqw, 15px);
+  }
+  .brew .leadchoice {
+    font-size: clamp(22px, 6.95cqw, 26px);
+  }
+  .brew .leadstart {
+    padding-inline: 10px;
+  }
+  .brew:not(.condensed) .entrytitle {
+    font-size: 15px;
+  }
+  .brew .feedlead {
+    gap: 6px;
+  }
+}
+@container site (max-width:340px) {
+  .brew .newhead .inset {
+    gap: 6px;
+  }
+  .brew .newhead .wordmark {
+    width: 121px;
+  }
+  .brew .newhead .chromeicon {
+    width: 33px;
+  }
+  .brew .mobile-boards {
+    font-size: 12px;
+  }
+  .brew .leadchoice {
+    font-size: 22.5px;
+    gap: 3px;
+  }
+  .brew .leadstart {
+    font-size: 12px;
+    gap: 3px;
+    padding-inline: 8px;
+  }
+  .brew .feedtabs {
+    gap: 10px;
+  }
+  .brew .feedtabs button {
+    font-size: 11.8px;
+  }
+  .brew:not(.condensed) .postline {
+    grid-template-areas: 'avatar name name tools' 'brief brief shot tools' 'meta meta meta tools';
+    column-gap: 7px;
+  }
+  .brew:not(.condensed) .postline:not(:has(.postshot)) .entrysnippet {
+    grid-column: 1/4;
+  }
+  .brew:not(.condensed) .postrow.expanded .postline {
+    grid-template-areas: 'avatar name shot tools' 'meta meta meta tools';
+  }
+  .brew:not(.condensed) .entryinfo {
+    gap: 3px 4px;
+    font-size: 11px;
+  }
+  .brew .toend {
+    padding-inline: 0;
+  }
+  .brew:not(.condensed) .entryinfo .dot:first-of-type {
+    display: none;
+  }
+  .brew:not(.condensed) .recentby {
+    display: none;
+  }
+}
+.brew .startstripe {
+  width: 100%;
+  min-height: 35px;
+  justify-content: center;
+  gap: 9px;
+  background: #212b19;
+  color: #d7eeaf;
+  font-size: 13px;
+  font-weight: 460;
+  letter-spacing: -0.015em;
+  border-bottom: 1px solid #303c24;
+}
+.brew .startstripe strong,
+.brew .startstripe svg {
+  color: var(--lime);
+  font-weight: 650;
+}
+.brew .startstripe:hover {
+  background: #2c391e;
+}
+.brew .mainlinks .on {
+  color: var(--lime);
+}
+.brew .universe {
+  container: directory / inline-size;
+  padding-bottom: 36px;
+}
+.brew .universe .feedlead {
+  padding-block: 27px 19px;
+}
+.brew .universe .feedlead h1 {
+  font-size: clamp(26px, 3.4cqw, 36px);
+  font-family: 'Space Grotesk', Inter, sans-serif;
+  letter-spacing: -0.055em;
+  line-height: 1.15;
+}
+.brew .quickfind,
+.brew .chhead,
+.brew .platbar,
+.brew .chgroup,
+.brew .chbottom,
+.brew .guidelinks,
+.brew .hubpage .feedlead h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brew .findboard {
+  color: var(--ink);
+  font-size: 13px;
+  min-height: 38px;
+  gap: 8px;
+  font-weight: 465;
+  border: 1px solid #343740;
+  border-radius: 9px;
+  background: var(--surface);
+  padding: 0 16px;
+}
+.brew .findboard:hover {
+  background: #212229;
+}
+.brew .platbar {
+  gap: 4px;
+  border-bottom: 1px solid #32353d;
+  margin-bottom: 20px;
+}
+.brew .platform {
+  min-height: 47px;
+  flex: 0 1 auto;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 clamp(10px, 2cqw, 26px);
+  color: #a9adbb;
+  letter-spacing: -0.02em;
+  font-size: 14px;
+  position: relative;
+}
+.brew .platform.on {
+  color: var(--lime);
+}
+.brew .platform.on:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  bottom: -1px;
+  border-radius: 3px;
+  background: var(--lime);
+}
+.brew .platform:hover {
+  background: #c2f53808;
+  border-radius: 8px 8px 0 0;
+}
+.brew .chcards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: clamp(14px, 2cqw, 23px);
+}
+.brew .chcard {
+  background: var(--surface);
+  border: 1px solid #30323a;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.brew .chhead {
+  padding: 0 20px;
+  gap: 12px;
+  min-height: 65px;
+  background: #1c1e24;
+  border-bottom: 1px solid #2c3038;
+}
+.brew .chhead .pixel {
+  width: 34px;
+  height: 36px;
+  background: none;
+  border-radius: 0;
+}
+.brew .chhead .pixel svg {
+  width: 32px;
+  height: 32px;
+}
+.brew .chhead h2 {
+  font:
+    670 clamp(16px, 2cqw, 20px) / 1.2 'Space Grotesk',
+    Inter,
+    sans-serif;
+  letter-spacing: -0.045em;
+  text-wrap: initial;
+}
+.brew .chcaption {
+  font-size: 12px;
+  color: var(--sub);
+  margin-left: auto;
+  margin-right: 23px;
+}
+.brew .chrows {
+  padding: 2px 0;
+}
+.brew .chrow {
+  width: 100%;
+  min-height: 48px;
+  gap: 12px;
+  position: relative;
+  padding: 4px 20px;
+  font-size: 14px;
+  font-weight: 535;
+  letter-spacing: -0.015em;
+  text-align: left;
+}
+.brew .chrow + .chrow:before {
+  content: '';
+  height: 1px;
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  background: #282a31;
+}
+.brew .chrow:hover {
+  background: #21232a;
+}
+.brew .chicon {
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  align-items: center;
+  justify-content: center;
+}
+.brew .chrow .chcount {
+  font-size: 13px;
+  letter-spacing: 0;
+  font-weight: 475;
+  color: #adb2be;
+}
+.brew .chrow > .lucide {
+  color: #777c89;
+}
+.brew .chrow:hover > .lucide {
+  color: currentColor;
+}
+.brew .chgroup {
+  justify-content: space-between;
+  margin: 22px 0 14px;
+}
+.brew .chgroup h2 {
+  font:
+    670 23px/1.3 'Space Grotesk',
+    Inter,
+    sans-serif;
+  letter-spacing: -0.046em;
+}
+.brew .chbottom {
+  justify-content: center;
+  margin: 0 0 11px;
+  flex-wrap: wrap;
+}
+.brew .chmore {
+  padding: 0 15px;
+  color: var(--lime);
+  font-size: 13px;
+  min-height: 42px;
+  font-weight: 560;
+}
+.brew .chmore:hover {
+  text-decoration: underline;
+}
+.brew .chmore.switches {
+  color: #c2c7d4;
+}
+.brew .universe .catline,
+.brew .universe .catmain {
+  min-height: 76px;
+}
+.brew .universe .catmain {
+  font-size: 16px;
+  gap: 14px;
+}
+.brew .universe .catmain .fine {
+  margin-top: 2px;
+}
+.brew .universe .catline {
+  padding-inline: 20px;
+}
+.brew .universe .catline .pixel {
+  width: 39px;
+  height: 39px;
+}
+.brew .universe .catline .pixel svg {
+  width: 26px;
+  height: 26px;
+}
+.brew .universe .catline .pixel svg.lucide {
+  width: 21px;
+  height: 21px;
+}
+.brew .hubpage .chgroup {
+  margin: 5px 0 10px;
+}
+.brew .hubpage .chicon {
+  width: 32px;
+}
+.brew .hubpage .chicon svg {
+  width: 30px;
+  height: 30px;
+}
+.brew .hubpage .platbar {
+  margin-bottom: 12px;
+}
+.brew .pinlabel {
+  color: var(--lime);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 610;
+  letter-spacing: -0.01em;
+  vertical-align: middle;
+}
+.brew .readhead .pinlabel {
+  margin-bottom: 8px;
+}
+.brew .guidebody {
+  white-space: normal;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.brew .guidebody .guidepart {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 13px;
+  margin-top: 22px;
+  padding: 19px 0 0;
+  border-top: 1px solid var(--line);
+}
+.brew .guidepart > b {
+  color: var(--lime);
+  background: var(--glow);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font:
+    650 15px 'Space Grotesk',
+    sans-serif;
+}
+.brew .guidepart h3 {
+  font:
+    680 18px/1.45 'Space Grotesk',
+    sans-serif;
+  letter-spacing: -0.035em;
+  margin-bottom: 6px;
+}
+.brew .guidepart p {
+  color: #c8ccd7;
+}
+.brew .guidelinks {
+  gap: 0 17px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.brew .guidejump {
+  color: var(--lime);
+  font-size: 13px;
+  min-height: 35px;
+  gap: 4px;
+}
+.brew .guidejump:hover {
+  text-decoration: underline;
+}
+.brew .guidebody .guidetip {
+  border-left: 3px solid var(--lime);
+  padding: 12px 18px;
+  background: var(--glow);
+  margin-top: 23px;
+  color: #d7e5cc;
+  font-size: 14px;
+}
+@container directory (max-width:860px) {
+  .brew .chcaption {
+    display: none;
+  }
+  .brew .chhead {
+    padding: 0 14px;
+    gap: 9px;
+    min-height: 56px;
+  }
+  .brew .chrow {
+    padding: 4px 16px;
+    min-height: 45px;
+    gap: 9px;
+    font-size: 13.6px;
+  }
+  .brew .chhead .pixel {
+    width: 29px;
+    height: 31px;
+  }
+  .brew .chhead .pixel svg {
+    width: 28px;
+    height: 28px;
+  }
+  .brew .chrow + .chrow:before {
+    left: 16px;
+    right: 16px;
+  }
+  .brew .universe .feedlead {
+    padding-block: 19px 12px;
+  }
+  .brew .platbar {
+    gap: 3px;
+    margin-bottom: 15px;
+  }
+  .brew .platform {
+    font-size: 13.5px;
+    gap: 7px;
+    flex: 1 1 0;
+    padding: 0 6px;
+    min-height: 45px;
+  }
+  .brew .platform:first-child {
+    flex-grow: 1.17;
+  }
+  .brew .chgroup {
+    margin: 10px 0 12px;
+  }
+  .brew .chgroup h2 {
+    font-size: 21px;
+  }
+  .brew .universe .catline {
+    padding: 0 15px;
+    gap: 15px;
+  }
+  .brew .universe .catmain {
+    gap: 10px;
+    font-size: 15px;
+  }
+}
+@container directory (max-width:640px) {
+  .brew .plong,
+  .brew .chrow > .lucide {
+    display: none;
+  }
+  .brew .platform:first-child {
+    flex-grow: 1;
+  }
+  .brew .chhead {
+    padding-inline: 11px;
+    min-height: 55px;
+  }
+  .brew .chhead h2 {
+    font-size: 15.5px;
+  }
+  .brew .chrow {
+    gap: 6px;
+    padding: 4px 12px;
+  }
+}
+@container directory (max-width:552px) {
+  .brew .universe .feedlead {
+    padding-block: 15px 10px;
+  }
+  .brew .universe .feedlead h1 {
+    font-size: 26px;
+  }
+  .brew .findboard {
+    display: none;
+  }
+  .brew .platbar {
+    gap: 0;
+    margin-bottom: 14px;
+  }
+  .brew .platform {
+    flex-direction: column;
+    min-height: 58px;
+    padding: 4px 0 8px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .brew .platform .lucide {
+    width: 19px;
+    height: 19px;
+  }
+  .brew .chcards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .brew .chrows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .brew .chhead {
+    min-height: 47px;
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  .brew .chhead h2 {
+    font-size: 16px;
+  }
+  .brew .chhead .pixel,
+  .brew .chhead .pixel svg {
+    width: 25px;
+    height: 25px;
+  }
+  .brew .chrow {
+    font-size: 12.75px;
+    min-height: 46px;
+    padding: 5px 10px;
+    letter-spacing: -0.023em;
+    gap: 6px;
+  }
+  .brew .chrow:nth-child(2):before {
+    display: none;
+  }
+  .brew .chrow:nth-child(even) {
+    border-left: 1px solid #282a31;
+  }
+  .brew .chrow:only-child,
+  .brew .chrow:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .brew .chrow + .chrow:before {
+    left: 10px;
+    right: 10px;
+  }
+  .brew .chicon,
+  .brew .chicon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .brew .chrow .chcount {
+    font-size: 11px;
+  }
+  .brew .chbottom {
+    gap: 0;
+  }
+  .brew .chmore {
+    font-size: 12px;
+    min-height: 42px;
+    padding-inline: 7px;
+  }
+  .brew .chgroup h2 {
+    font-size: 19px;
+  }
+  .brew .chgroup .fine {
+    font-size: 12px;
+  }
+  .brew .universe .catline {
+    padding: 0 13px;
+    min-height: 69px;
+    gap: 8px;
+  }
+  .brew .universe .catmain {
+    min-height: 69px;
+    gap: 10px;
+  }
+  .brew .universe .catmain .fine {
+    font-size: 12px;
+  }
+  .brew .universe .catline .pixel {
+    width: 32px;
+    height: 32px;
+  }
+  .brew .hubpage .feedlead h1 {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .brew .hubpage .chicon,
+  .brew .hubpage .chicon svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+@container directory (max-width:348px) {
+  .brew .chrow .chcount {
+    display: none;
+  }
+  .brew .chrow {
+    font-size: 12.5px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .brew .platform {
+    font-size: 11px;
+  }
+  .brew .platform:nth-child(4) {
+    flex-grow: 1.2;
+  }
+  .brew .universe .catline .pixel {
+    display: none;
+  }
+}
+@container site (max-width:700px) {
+  .brew .guidebody {
+    font-size: 14px;
+  }
+  .brew .guidebody .guidepart {
+    gap: 10px;
+    grid-template-columns: 24px 1fr;
+    margin-top: 15px;
+    padding-top: 15px;
+  }
+  .brew .guidepart h3 {
+    font-size: 16.5px;
+  }
+  .brew .guidepart > b {
+    height: 24px;
+    width: 24px;
+  }
+  .brew .guidejump {
+    min-height: 39px;
+  }
+}
+@media (pointer: coarse) {
+  .brew .startstripe,
+  .brew .guidejump,
+  .brew .chmore {
+    min-height: 44px;
+  }
+}
+
+.brew .entry .postplatform > span {
+  display: block;
+  font-weight: 550;
+  color: var(--txt);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.brew .entry .postplatform > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.brew .pickdevice {
+  color: var(--ink);
+  font-size: 13px;
+  padding-inline: 14px;
+  min-height: 40px;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #393c46;
+  flex: 1 0 auto;
+}
+.brew .pickdevice[aria-pressed='true'] {
+  background: var(--glow);
+  color: var(--lime);
+  border-color: #87a939;
+}
+@container site (max-width:550px) {
+  .brew .entry .postplatform > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .brew .pickdevice {
+    min-height: 44px;
+  }
+}
+
+/* Sticky global navigation and accessible dialog surfaces. */
+.brew.forum-head {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.brew .mainlinks a.on,
+.brew .mainlinks a:hover {
+  color: var(--lime);
+}
+.brew .startstripe {
+  display: flex;
+}
+.brew .headerjoin {
+  display: inline-flex;
+  align-items: center;
+}
+.brew button {
+  text-align: left;
+}
+.brew .entrytitle {
+  overflow-wrap: anywhere;
+}
+.brew .entryboard {
+  align-items: center;
+  max-width: 100%;
+}
+.brew .pinlabel {
+  margin-right: 8px;
+}
+.brew .entryboard i {
+  background: var(--lime);
+}
+.brew .postline .watchclip {
+  z-index: 1;
+}
+.brew .entryavatar .ava {
+  max-width: 100%;
+}
+.brew .last {
+  align-items: center;
+}
+.brew .catline .last {
+  width: 100%;
+  min-width: 0;
+}
+.brew .last .grow {
+  overflow: hidden;
+}
+.brew .catline .exp {
+  width: 100%;
+}
+.brew .catline .catmain .fine {
+  line-height: 1.4;
+}
+.brew .catline .catmain {
+  text-align: left;
+}
+.brew .feedtags {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.brew .chip {
+  font-size: 13px;
+  background: #21252e;
+  color: #dfe4f3;
+  border: 1px solid #373a43;
+  border-radius: 20px;
+  min-height: 32px;
+  padding: 4px 10px;
+}
+.brew .empty,
+.brew .stream-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  color: var(--ink);
+  padding: 60px 0 100px;
+}
+.brew .lift {
+  position: fixed;
+  right: max(18px, calc((100vw - 1190px) / 2));
+  bottom: 25px;
+  z-index: 6;
+}
+.brew .peekbody {
+  overflow-wrap: anywhere;
+}
+.brew .postrow .entryavatar .ava {
+  max-width: 41px;
+}
+.brew.condensed .postrow .ava {
+  max-width: 34px;
+  max-height: 34px;
+}
+.brew .returnbar .inset {
+  min-height: 45px;
+}
+.brew .returnlink {
+  flex-shrink: 1;
+}
+.brew .forum-dialog {
+  background: #191a20;
+  border-radius: 17px;
+  border: 1px solid #363943;
+  color: #f1f3f8;
+  box-shadow: 0 20px 80px #0008;
+  margin: auto;
+  padding: 0;
+  width: min(500px, 94vw);
+  max-height: 82dvh;
+  overscroll-behavior: contain;
+}
+.brew .forum-dialog::backdrop {
+  background: rgba(6, 7, 10, 0.73);
+  backdrop-filter: blur(4px);
+}
+html:has(.forum-dialog[open]) {
+  overflow: hidden;
+}
+.brew .sheet-inner {
+  padding: 0 23px 22px;
+}
+.brew .sheet-head {
+  position: sticky;
+  top: 0;
+  background: #191a20;
+  padding: 16px 0 12px;
+  z-index: 1;
+}
+.brew .sheet-head h2 {
+  font:
+    650 22px 'Space Grotesk',
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.brew .dialog-links {
+  display: grid;
+}
+.brew .dialog-links > a,
+.brew .dialog-links > button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid #2a2c33;
+  padding: 12px 0;
+  min-height: 48px;
+  font-weight: 500;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.brew .dialog-links :is(a, button):hover {
+  color: var(--lime);
+}
+.brew .dialog-links .lucide {
+  color: var(--ink);
+}
+.brew .dialog-links .row {
+  margin: 6px 0 12px;
+}
+.brew .quicksearch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.brew .quicksearch input,
+.brew .filter-form select {
+  font-size: 15px;
+  flex: 1;
+  width: 100%;
+  color: var(--txt);
+  background: #111217;
+  border-radius: 9px;
+  padding: 11px 12px;
+  border: 1px solid #393c46;
+}
+.brew .filter-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.brew .filter-form label {
+  font-size: 13px;
+  color: #c3c7d3;
+  display: grid;
+  gap: 6px;
+}
+.brew .filter-form .spread {
+  grid-column: 1/-1;
+}
+.site-page {
+  max-width: 1216px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 25px clamp(18px, 4vw, 48px) 45px;
+}
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  border-top: 1px solid #282a31;
+  gap: 10px 24px;
+  padding: 26px 14px;
+  color: #a7adba;
+  font-size: 13px;
+}
+.site-footer a:hover {
+  color: var(--hb-lime);
+}
+@container site (max-width:870px) {
+  .brew .catline {
+    grid-template-columns: minmax(0, 1fr) 26px;
+    gap: 8px;
+  }
+  .brew .catline .last,
+  .brew .catline .access {
+    display: none;
+  }
+  .brew .subboards {
+    padding-inline: 15px;
+  }
+  .brew .subitem {
+    font-size: 14px;
+    min-height: 54px;
+  }
+  .brew .mail-link,
+  .brew .show-profile {
+    display: none;
+  }
+}
+@container site (max-width:700px) {
+  .brew .newhead .saved-link:has(~ .mail-link) {
+    display: none;
+  }
+}
+@container site (max-width:566px) {
+  .brew .postrow .entryavatar .ava {
+    max-width: 31px;
+    max-height: 31px;
+  }
+  .brew .chromeicon {
+    width: 34px;
+  }
+  .brew .newhead .headtools {
+    gap: 2px;
+  }
+  .brew .hubpage .feedlead {
+    flex-wrap: wrap;
+  }
+  .brew .hubpage h1 {
+    max-width: 100%;
+  }
+  .brew .entryboard {
+    overflow-wrap: anywhere;
+  }
+  .brew .subitem {
+    gap: 8px;
+  }
+  .brew .sheet-inner {
+    padding-inline: 16px;
+  }
+  .brew .filter-form {
+    gap: 14px 9px;
+  }
+  .brew .filter-form select,
+  .brew .quicksearch input {
+    font-size: 16px;
+    padding: 10px 6px;
+  }
+  .brew .guidebody .guidepart {
+    display: block;
+  }
+  .brew .guidepart > b {
+    float: left;
+    margin-right: 9px;
+  }
+}
+@media (max-width: 600px) {
+  .site-page {
+    padding: 17px 12px 30px;
+  }
+  .site-page :is(input, textarea, select) {
+    font-size: 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .brew :is(.savequick, .peekbutton, .chromeicon, .lift, .toolicon) {
+    min-height: 44px;
+  }
+}
+.live-thread .backlink {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  color: #c4c8d1;
+  cursor: pointer;
+  min-height: 32px;
+}
+.live-thread .backlink:hover {
+  color: var(--hb-lime);
+}
+.live-thread > .thread-top {
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+}
+.live-thread h1,
+.composer h1 {
+  font:
+    680 clamp(24px, 3vw, 35px) / 1.2 'Space Grotesk',
+    sans-serif;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.live-thread .starter-content,
+.composer .post-devices {
+  background: transparent;
+}
+.live-thread .guidebody {
+  color: #dee0e9;
+}
+.live-thread article,
+.live-thread .hb-card {
+  border-radius: 14px;
+  min-width: 0;
+}
+.live-thread .hb-card {
+  overflow-wrap: anywhere;
+}
+.composer > .hb-card {
+  background: #17191f;
+  border-radius: 14px;
+  padding: clamp(14px, 3vw, 28px);
+}
+.composer .field-label {
+  display: grid;
+  gap: 6px;
+}
+.composer label {
+  font-size: 13px;
+  font-weight: 570;
+  color: #dde0e7;
+}
+.composer :is(input, textarea, select):not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #393c45;
+  background: #111216;
+  color: #f1f2f6;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 430;
+}
+.composer .topic-suggestion {
+  border-radius: 10px;
+  color: #d8e5c0;
+  padding: 14px 16px;
+  background: #202a18;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+.composer .topic-suggestion strong {
+  color: var(--hb-lime);
+}
+@media (max-width: 600px) {
+  .composer :is(input, textarea, select):not([type='checkbox']) {
+    font-size: 16px;
+  }
+  .live-thread h1 {
+    font-size: 23px;
+  }
+}
+
+.thread-info {
+  display: flex;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  color: #aeb4c2;
+  font-size: 13px;
+}
+.thread-info a:hover {
+  color: var(--hb-lime);
+}
+.reader-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  padding-inline: 13px;
+  gap: 6px;
+  font-size: 13px;
+  border-radius: 8px;
+  font-weight: 580;
+  cursor: pointer;
+}
+.reader-actions .reply-link {
+  background: var(--hb-lime);
+  color: #14180b;
+}
+.reader-actions .reply-link:hover {
+  background: #d7ff6a;
+}
+@media (max-width: 460px) {
+  .reader-actions button {
+    font-size: 12px;
+    min-height: 37px;
+    padding-inline: 9px;
+    gap: 5px;
+  }
+}
+
+.live-thread .chip-link {
+  border: 1px solid #383b43;
+  color: #cad0dd;
+  background: #1d2027;
+  border-radius: 14px;
+  padding: 5px 10px;
+  font-weight: 500;
+}
+.live-thread .chip-link:hover {
+  color: var(--hb-lime);
+}

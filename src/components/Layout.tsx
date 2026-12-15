@@ -1,35 +1,134 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import {
+  ArrowRight,
   Bell,
   Bookmark,
-  ChevronDown,
-  Cpu,
+  BookOpen,
+  ChevronRight,
+  Compass,
   Crown,
   Film,
-  Flame,
-  Lock,
+  LayoutGrid,
   LogOut,
   Mail,
-  Megaphone,
   Menu,
+  MessagesSquare,
+  Plus,
   Quote,
   Search,
   Settings,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
   User,
   Users,
+  Wrench,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, timeAgo } from '../lib/api';
-import { RolePill, UserAvatar } from './UserBadge';
+import { guidePath, topics, byTopic, channels, hubURL, sections, platforms } from '../lib/directory';
 import { AuthModal } from './AuthModal';
+import { ForumDialog } from './ForumDialog';
+import { Portrait } from './PixelArt';
 import type { NotificationItem } from '../../shared/types';
 
-export function Layout({ children }: { children: React.ReactNode }) {
+function SearchFields({ close }: { close: () => void }) {
+  const [input, setInput] = useState('');
+  const navigate = useNavigate();
+  const q = input.toLowerCase().trim();
+  const match = (s: string) => q.split(/\s+/).every((word) => s.toLowerCase().includes(word));
+  return (
+    <>
+      <form
+        className="quicksearch"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (q) {
+            navigate('/search?q=' + encodeURIComponent(input.trim()));
+            close();
+          }
+        }}
+      >
+        <input
+          data-focus
+          aria-label="Search boards and threads"
+          type="search"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Search boards and threads"
+        />
+        <button aria-label="Search all threads" type="submit" className="primary">
+          <Search size={19} />
+        </button>
+      </form>
+      <div className="dialog-links">
+        {q ? (
+          <>
+            {platforms.filter(match).map((x) => (
+              <Link onClick={close} key={x} to={hubURL('all', x)}>
+                <LayoutGrid size={17} />
+                {x} games
+              </Link>
+            ))}
+            {channels
+              .filter((c) => match(c.name + ' ' + c.aliases))
+              .map((c) => (
+                <Link onClick={close} key={c.id} to={hubURL(c.id)}>
+                  <c.icon size={17} />
+                  {c.label}
+                </Link>
+              ))}
+            {topics
+              .filter((t) => match(t.name + ' ' + sections[t.group].title))
+              .map((t) => (
+                <Link onClick={close} key={t.id} to={byTopic(t.id)}>
+                  <MessagesSquare size={17} />
+                  {t.name}
+                </Link>
+              ))}
+            <Link onClick={close} to={'/search?q=' + encodeURIComponent(q)}>
+              <Search size={17} />
+              Search all posts for “{input}”
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link onClick={close} to="/boards">
+              <LayoutGrid size={17} />
+              All boards
+            </Link>
+            <Link onClick={close} to={guidePath}>
+              <Compass size={17} />
+              Beginner guide
+            </Link>
+            <Link onClick={close} to="/boards/hello">
+              <Users size={17} />
+              Introductions
+            </Link>
+            <Link onClick={close} to="/search">
+              <Search size={17} />
+              Advanced search
+            </Link>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+const navItems = [
+  { to: '/', title: 'Latest posts', Icon: MessagesSquare },
+  { to: '/boards', title: 'All boards', Icon: LayoutGrid },
+  { to: '/whats-new', title: "What's new", Icon: Sparkles },
+  { to: '/media', title: 'Showcase', Icon: Film },
+  { to: '/blueprints', title: 'Prompt blueprints', Icon: BookOpen },
+  { to: '/tools', title: 'AI tools', Icon: Wrench },
+  { to: '/members', title: 'Members', Icon: Users },
+  { to: '/upgrades', title: 'Membership & ranks', Icon: Crown },
+];
+
+export function Layout({ children }: { children: ReactNode }) {
   const {
     user,
     site,
@@ -37,466 +136,249 @@ export function Layout({ children }: { children: React.ReactNode }) {
     unreadMessages,
     openAuthModal,
     logout,
-    demoLogin,
     refreshMe,
     quotes,
     removeQuote,
     clearQuotes,
+    toast,
+    authModalOpen,
   } = useAuth();
-  const navigate = useNavigate();
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [notifOpen, setNotifOpen] = useState(false);
+  const location = useLocation();
+  const type = useNavigationType();
+  const [panel, setPanel] = useState('');
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [noticeDismissed, setNoticeDismissed] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  // Global "/" shortcut to focus search
+  const [dismissed, setDismissed] = useState(false);
+  const close = () => setPanel('');
+  const path = location.pathname;
+  const directory = path.startsWith('/boards') || path.startsWith('/explore');
+  const logged = !!user;
+  useLayoutEffect(() => {
+    close();
+    if (type !== 'POP') window.scrollTo(0, 0);
+  }, [path, location.key, type]);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    function onKey(e: KeyboardEvent) {
       if (
         e.key === '/' &&
-        document.activeElement?.tagName !== 'INPUT' &&
-        document.activeElement?.tagName !== 'TEXTAREA'
+        !e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !authModalOpen &&
+        !document.querySelector('dialog[open]') &&
+        !(e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')
       ) {
         e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  const openNotifications = async () => {
-    const next = !notifOpen;
-    setNotifOpen(next);
-    setUserMenuOpen(false);
-    if (next && user) {
-      try {
-        const res = await apiFetch('/api/notifications');
-        setNotifications(res.notifications || []);
-      } catch {
-        // ignore
+        setPanel('Search Homebrewt');
       }
     }
-  };
-
-  const markAllRead = async () => {
-    await apiFetch('/api/notifications/read-all', { method: 'POST' });
-    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-    await refreshMe();
-  };
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchQuery.trim()) return;
-    navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-  };
-
-  const navLinks = [
-    { to: '/', label: 'Forums', icon: Flame, exact: true },
-    { to: '/whats-new', label: "What's New", icon: Sparkles },
-    { to: '/media', label: 'Media Hub', icon: Film },
-    { to: '/blueprints', label: 'Blueprints', icon: Cpu },
-    { to: '/tools', label: 'AI Radar', icon: Megaphone },
-    { to: '/members', label: 'Members', icon: Users },
-    { to: '/upgrades', label: 'Jr. VIP', icon: Crown },
-  ];
-
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [authModalOpen]);
+  async function alerts() {
+    setPanel('Notifications');
+    try {
+      setNotifications((await apiFetch('/api/notifications')).notifications);
+    } catch {
+      toast('Could not load notifications', 'error');
+    }
+  }
+  async function markAllRead() {
+    try {
+      await apiFetch('/api/notifications/read-all', { method: 'POST' });
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+      await refreshMe();
+    } catch {
+      toast('Could not mark notifications read', 'error');
+    }
+  }
+  function auth(tab: 'register' | 'login') {
+    close();
+    openAuthModal(tab);
+  }
+  const extraNotice =
+    site.global_notice &&
+    !site.global_notice.startsWith('Welcome to Homebrewt.com — The home of AI-first game development.');
+  const resources = panel === 'Resources';
   return (
-    <div className="min-h-screen flex flex-col bg-[#0f1014] text-[#eef0f6]">
-      {/* Primary Top Bar (exact matte #17171a matching the user's logos!) */}
-      <header className="sticky top-0 z-50 bg-[#17171a]/95 backdrop-blur-md border-b border-[#2a2d38] shadow-lg">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-5">
-          {/* Top Brand + Search + Account Row */}
-          <div className="h-15 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                className="lg:hidden p-1.5 rounded-md text-slate-300 hover:bg-white/5 cursor-pointer"
-                aria-label="Toggle Menu"
-              >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
-              <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-                <img
-                  src="/brand/hb-icon-cutout.png"
-                  alt="Hb."
-                  className="h-7 w-auto sm:hidden transition-transform group-hover:scale-105"
-                />
-                <img
-                  src="/brand/homebrewt-wordmark-cutout.png"
-                  alt="Homebrewt.com"
-                  className="hidden sm:block h-6 md:h-7 w-auto transition-transform group-hover:brightness-110"
-                />
-                <span className="hidden xl:inline-flex items-center rounded border border-[#c2f538]/30 bg-[#c2f538]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#c2f538]">
-                  AI Game Dev Forum
-                </span>
+    <div className="min-h-screen flex flex-col">
+      <header className="brew forum-head">
+        <Link to={guidePath} className="btnlink startstripe">
+          <Compass size={16} />
+          <span>
+            Brand new? <strong>Where do I start?</strong>
+          </span>
+          <ArrowRight size={15} />
+        </Link>
+        <div className="newhead">
+          <div className="inset">
+            <Link to="/" className="brand" aria-label="Homebrewt home">
+              <img src="/brand/homebrewt-wordmark-cutout.png" className="wordmark" alt="Homebrewt.com" />
+            </Link>
+            <nav className="mainlinks" aria-label="Main navigation">
+              <Link className={'btnlink ' + (path === '/' ? 'on' : '')} to="/">
+                Latest
               </Link>
-            </div>
-
-            {/* Global Search */}
-            <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-2 relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                ref={searchInputRef}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search threads, prompts, UE5, Godot, members... (Press /)"
-                className="w-full rounded-lg border border-[#2f3342] bg-[#101116] pl-9 pr-3 py-1.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:border-[#c2f538] focus:outline-none"
-              />
-            </form>
-
-            {/* Right Actions */}
-            <div className="flex items-center gap-2">
+              <Link className={'btnlink ' + (directory ? 'on' : '')} to="/boards">
+                All boards
+              </Link>
+              <Link className={'btnlink ' + (path === '/media' ? 'on' : '')} to="/media">
+                Showcase
+              </Link>
+              <button className="largenav" onClick={() => setPanel('Resources')}>
+                Resources
+              </button>
+            </nav>
+            <Link className="mobile-boards" to={directory ? '/' : '/boards'}>
+              {directory ? 'Latest' : 'Boards'}
+            </Link>
+            <div className="headtools">
+              <button
+                className="chromeicon"
+                aria-label="Search forums"
+                onClick={() => setPanel('Search Homebrewt')}
+              >
+                <Search size={20} />
+              </button>
+              <Link to="/bookmarks" className="btnlink chromeicon saved-link" aria-label="Saved threads">
+                <Bookmark size={19} />
+              </Link>
               {user ? (
                 <>
-                  {/* Messages */}
-                  <Link
-                    to="/messages"
-                    className="relative p-2 rounded-lg border border-transparent hover:border-[#323646] hover:bg-[#1f212a] text-slate-300 hover:text-white"
-                    title="Private Conversations"
-                  >
-                    <Mail className="w-4 h-4" />
-                    {unreadMessages > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#c2f538] text-[#141518] text-[10px] font-black flex items-center justify-center">
-                        {unreadMessages}
-                      </span>
-                    )}
+                  <Link className="btnlink chromeicon mail-link" to="/messages" aria-label="Messages">
+                    <Mail size={19} />
+                    {unreadMessages > 0 && <i />}
                   </Link>
-
-                  {/* Notifications */}
-                  <div className="relative">
-                    <button
-                      onClick={openNotifications}
-                      className="relative p-2 rounded-lg border border-transparent hover:border-[#323646] hover:bg-[#1f212a] text-slate-300 hover:text-white cursor-pointer"
-                      title="Alerts & Notifications"
-                    >
-                      <Bell className="w-4 h-4" />
-                      {unreadNotifications > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center">
-                          {unreadNotifications}
-                        </span>
-                      )}
-                    </button>
-
-                    {notifOpen && (
-                      <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-[#343848] bg-[#17171a] shadow-2xl overflow-hidden z-50">
-                        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#292d3a] bg-[#121318]">
-                          <span className="text-xs font-bold uppercase tracking-wider text-white">Alerts</span>
-                          <button
-                            onClick={markAllRead}
-                            className="text-[11px] font-semibold text-[#c2f538] hover:underline cursor-pointer"
-                          >
-                            Mark all read
-                          </button>
-                        </div>
-                        <div className="max-h-80 overflow-y-auto divide-y divide-[#252834]">
-                          {notifications.length === 0 ? (
-                            <div className="p-6 text-center text-xs text-slate-400">No alerts yet.</div>
-                          ) : (
-                            notifications.map((n) => (
-                              <Link
-                                key={n.id}
-                                to={n.link}
-                                onClick={async () => {
-                                  setNotifOpen(false);
-                                  if (!n.is_read) {
-                                    await apiFetch(`/api/notifications/${n.id}/read`, { method: 'POST' });
-                                    refreshMe();
-                                  }
-                                }}
-                                className={`block px-3.5 py-2.5 hover:bg-[#1f222d] ${!n.is_read ? 'bg-[#c2f538]/[0.05]' : ''}`}
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="text-xs font-semibold text-white">{n.title}</div>
-                                  {!n.is_read && <span className="w-2 h-2 rounded-full bg-[#c2f538] shrink-0 mt-1" />}
-                                </div>
-                                <div className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{n.message}</div>
-                                <div className="text-[10px] text-slate-500 mt-1">{timeAgo(n.created_at)}</div>
-                              </Link>
-                            ))
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Account Dropdown */}
-                  <div className="relative">
-                    <button
-                      onClick={() => {
-                        setUserMenuOpen((v) => !v);
-                        setNotifOpen(false);
-                      }}
-                      className="flex items-center gap-2 rounded-lg border border-[#2f3342] bg-[#1d1f27] pl-1.5 pr-2.5 py-1 hover:border-[#c2f538]/50 cursor-pointer"
-                    >
-                      <UserAvatar username={user.username} role={user.role} size="xs" isOnline />
-                      <div className="hidden sm:block text-left leading-tight">
-                        <div className="text-xs font-bold text-white">{user.username}</div>
-                        <div className="text-[10px] text-slate-400">{user.post_count} posts • {user.rank.title}</div>
-                      </div>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                    </button>
-
-                    {userMenuOpen && (
-                      <div className="absolute right-0 mt-2 w-64 rounded-xl border border-[#343848] bg-[#17171a] shadow-2xl overflow-hidden z-50">
-                        <div className="p-3.5 border-b border-[#292d3a] bg-[#121318]">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-bold text-white">{user.username}</span>
-                            <RolePill role={user.role} />
-                          </div>
-                          <div className="grid grid-cols-3 gap-1 mt-2.5 text-center">
-                            <div className="rounded bg-[#1a1d26] py-1">
-                              <div className="text-xs font-bold text-white">{user.post_count}</div>
-                              <div className="text-[9px] text-slate-400 uppercase">Posts</div>
-                            </div>
-                            <div className="rounded bg-[#1a1d26] py-1">
-                              <div className="text-xs font-bold text-[#c2f538]">{user.reaction_score}</div>
-                              <div className="text-[9px] text-slate-400 uppercase">Reactions</div>
-                            </div>
-                            <div className="rounded bg-[#1a1d26] py-1">
-                              <div className="text-xs font-bold text-sky-300">+{user.reputation_score}</div>
-                              <div className="text-[9px] text-slate-400 uppercase">Rep</div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="py-1.5 text-xs">
-                          <Link
-                            to={`/u/${user.username}`}
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3.5 py-2 text-slate-200 hover:bg-[#222531]"
-                          >
-                            <User className="w-4 h-4 text-slate-400" /> My Profile & Stats
-                          </Link>
-                          <Link
-                            to="/bookmarks"
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3.5 py-2 text-slate-200 hover:bg-[#222531]"
-                          >
-                            <Bookmark className="w-4 h-4 text-slate-400" /> Bookmarks & Watched
-                          </Link>
-                          <Link
-                            to="/settings"
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3.5 py-2 text-slate-200 hover:bg-[#222531]"
-                          >
-                            <Settings className="w-4 h-4 text-slate-400" /> Account, Signature & AI Stack
-                          </Link>
-                          <Link
-                            to="/upgrades"
-                            onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-3.5 py-2 text-sky-300 hover:bg-[#222531]"
-                          >
-                            <Crown className="w-4 h-4" /> Membership & Jr. VIP Track
-                          </Link>
-                          {user.role_meta.isStaff && (
-                            <Link
-                              to="/admin"
-                              onClick={() => setUserMenuOpen(false)}
-                              className="flex items-center gap-2.5 px-3.5 py-2 text-rose-300 font-semibold hover:bg-[#222531]"
-                            >
-                              <ShieldCheck className="w-4 h-4" /> Admin Control Panel (ACP)
-                            </Link>
-                          )}
-                        </div>
-                        {/* Quick role switcher for testing */}
-                        <div className="border-t border-[#292d3a] px-3 py-2 bg-[#13151b]">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                            Quick Test Switch
-                          </div>
-                          <div className="flex gap-1">
-                            {(['FounderAlex', 'VoxelAlchemist', 'FreshBrewer'] as const).map((u) => (
-                              <button
-                                key={u}
-                                onClick={() => {
-                                  setUserMenuOpen(false);
-                                  demoLogin(u);
-                                }}
-                                className="flex-1 rounded border border-[#2f3342] bg-[#1a1d26] py-1 text-[10px] font-semibold text-slate-300 hover:border-[#c2f538] hover:text-[#c2f538] cursor-pointer"
-                              >
-                                {u === 'FounderAlex' ? 'Admin' : u === 'VoxelAlchemist' ? 'Jr.VIP' : 'Newbie'}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            setUserMenuOpen(false);
-                            logout();
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-semibold text-rose-300 hover:bg-rose-950/30 border-t border-[#292d3a] cursor-pointer"
-                        >
-                          <LogOut className="w-4 h-4" /> Log Out
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                  <button className="chromeicon" aria-label="Notifications" onClick={alerts}>
+                    <Bell size={19} />
+                    {unreadNotifications > 0 && <i />}
+                  </button>
+                  <button className="show-profile" aria-label="Account" onClick={() => setPanel('Account')}>
+                    <Portrait name={user.username} url={user.avatar_url} size={31} />
+                  </button>
                 </>
               ) : (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => demoLogin('FounderAlex')}
-                    className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-[#343848] bg-[#1d1f27] px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-[#c2f538] hover:text-[#c2f538] cursor-pointer"
-                    title="Instant 1-click Admin demo session"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" /> Demo Admin
-                  </button>
-                  <button
-                    onClick={() => openAuthModal('login')}
-                    className="rounded-lg border border-[#343848] bg-[#1e2028] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#272a36] cursor-pointer"
-                  >
-                    Log In
-                  </button>
-                  <button
-                    onClick={() => openAuthModal('register')}
-                    className="rounded-lg bg-[#c2f538] px-3.5 py-1.5 text-xs font-black text-[#141518] hover:bg-[#d2ff57] cursor-pointer"
-                  >
-                    Register
-                  </button>
-                </div>
+                <button
+                  className="headerjoin"
+                  onClick={() => auth(site.registration_open ? 'register' : 'login')}
+                >
+                  {site.registration_open ? 'Join free' : 'Log in'}
+                </button>
               )}
+              <button
+                className="chromeicon moremenu"
+                aria-label="Open navigation"
+                onClick={() => setPanel('Explore Homebrewt')}
+              >
+                <Menu size={21} />
+                {unreadMessages > 0 && <i />}
+              </button>
             </div>
           </div>
-
-          {/* Secondary Forum Navigation Strip (Classic XenForo / BHW Tab Bar) */}
-          <nav className="hidden lg:flex items-center justify-between border-t border-[#252834] py-1.5 gap-2">
-            <div className="flex items-center gap-1">
-              {navLinks.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.exact}
-                    className={({ isActive }) =>
-                      `inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
-                        isActive
-                          ? 'bg-[#c2f538] text-[#141518]'
-                          : 'text-slate-300 hover:bg-[#222530] hover:text-white'
-                      }`
-                    }
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    {item.label}
-                  </NavLink>
-                );
-              })}
-
-              {/* Marketplace Tab — Clearly badged PRE-LAUNCH when not live! */}
-              <NavLink
-                to="/marketplace"
-                className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
-                    isActive
-                      ? 'bg-[#c2f538] text-[#141518]'
-                      : 'text-amber-300 hover:bg-amber-400/10'
-                  }`
-                }
-              >
-                {site.marketplace_live ? <ShoppingBag className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-                Marketplace
-                {!site.marketplace_live && (
-                  <span className="rounded bg-amber-500/20 border border-amber-400/40 px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider text-amber-300">
-                    Soon
-                  </span>
-                )}
-              </NavLink>
-
-              {user?.role_meta.isStaff && (
-                <NavLink
-                  to="/admin"
-                  className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
-                      isActive
-                        ? 'bg-rose-500 text-white'
-                        : 'text-rose-300 hover:bg-rose-500/10'
-                    }`
-                  }
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Admin ACP
-                </NavLink>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Link
-                to="/new-thread"
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#c2f538]/50 bg-[#c2f538]/12 px-3 py-1 text-xs font-bold text-[#c2f538] hover:bg-[#c2f538] hover:text-[#141518] transition-colors"
-              >
-                + Post New Thread
-              </Link>
-            </div>
-          </nav>
         </div>
-
-        {/* Mobile Nav Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#292c38] bg-[#14151a] px-4 py-3 space-y-2">
-            <form onSubmit={handleSearch} className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Homebrewt.com..."
-                className="w-full rounded-lg border border-[#303444] bg-[#0f1014] pl-9 pr-3 py-2 text-xs text-white"
-              />
-            </form>
-            <div className="grid grid-cols-2 gap-1.5">
-              {navLinks.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg border border-[#292d3a] bg-[#1b1d25] px-3 py-2 text-xs font-bold text-slate-200"
-                >
-                  {item.label}
+        {panel && (
+          <ForumDialog title={panel} close={close}>
+            {panel === 'Search Homebrewt' ? (
+              <SearchFields close={close} />
+            ) : panel === 'Notifications' ? (
+              <div className="dialog-links">
+                <button onClick={markAllRead}>Mark all read</button>
+                {!notifications.length && <p className="fine">No notifications yet.</p>}
+                {notifications.map((n) => (
+                  <Link key={n.id} to={n.link || '/'}>
+                    <span>
+                      {!n.is_read ? '● ' : ''}
+                      {n.title}
+                      <small className="fine block">
+                        {n.message} · {timeAgo(n.created_at)}
+                      </small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="dialog-links">
+                {!resources &&
+                  (user ? (
+                    <Link to={'/u/' + encodeURIComponent(user.username)}>
+                      <Portrait name={user.username} url={user.avatar_url} size={29} />
+                      {user.username} · {user.rank.title}
+                    </Link>
+                  ) : (
+                    <div className="row">
+                      <button className="secondary" onClick={() => auth('login')}>
+                        Log in
+                      </button>
+                      {site.registration_open && (
+                        <button className="primary" onClick={() => auth('register')}>
+                          Join free
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                {!resources && (
+                  <Link to="/new-thread">
+                    <Plus size={17} />
+                    New thread
+                  </Link>
+                )}
+                {navItems
+                  .filter((item, i) => panel !== 'Account' && (!resources || i >= 3))
+                  .map(({ to, title, Icon }) => (
+                    <Link key={to} to={to}>
+                      <Icon size={17} />
+                      {title}
+                      <ChevronRight className="ml-auto" size={15} />
+                    </Link>
+                  ))}
+                <Link to="/bookmarks">
+                  <Bookmark size={17} />
+                  Bookmarks & watching
                 </Link>
-              ))}
-              <Link
-                to="/marketplace"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-300"
-              >
-                Marketplace {!site.marketplace_live ? '(Pre-Launch)' : ''}
-              </Link>
-              <Link
-                to="/new-thread"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg bg-[#c2f538] px-3 py-2 text-xs font-black text-[#141518] text-center"
-              >
-                + New Thread
-              </Link>
-            </div>
-          </div>
+                {logged && !resources && (
+                  <>
+                    <Link to="/messages">
+                      <Mail size={17} />
+                      Messages {unreadMessages || ''}
+                    </Link>
+                    <button onClick={alerts}>
+                      <Bell size={17} />
+                      Notifications {unreadNotifications || ''}
+                    </button>
+                    <Link to="/settings">
+                      <Settings size={17} />
+                      Settings
+                    </Link>
+                    {user?.role_meta.isStaff && (
+                      <Link to="/admin">
+                        <ShieldCheck size={17} />
+                        Administration
+                      </Link>
+                    )}
+                    <button
+                      onClick={() => {
+                        close();
+                        void logout();
+                      }}
+                    >
+                      <LogOut size={17} />
+                      Log out
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </ForumDialog>
         )}
       </header>
-
-      {/* Global Site Notice Banner */}
-      {site.global_notice && !noticeDismissed && (
-        <div className="bg-[#1b1f17] border-b border-[#c2f538]/25">
-          <div className="max-w-[1440px] mx-auto px-4 py-2 flex items-center justify-between gap-3 text-xs text-[#e3ff94]">
-            <div className="flex items-center gap-2 min-w-0">
-              <Megaphone className="w-4 h-4 text-[#c2f538] shrink-0" />
-              <span className="truncate sm:whitespace-normal">{site.global_notice}</span>
-            </div>
-            <button
-              onClick={() => setNoticeDismissed(true)}
-              className="text-slate-400 hover:text-white shrink-0 cursor-pointer"
-              title="Dismiss notice"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+      {extraNotice && !dismissed && (
+        <aside className="flex gap-2 justify-center p-2 text-sm bg-[#212b19]">
+          {site.global_notice}
+          <button aria-label="Dismiss notice" onClick={() => setDismissed(true)}>
+            <X size={18} />
+          </button>
+        </aside>
       )}
-
-      {/* Main Content */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-5">{children}</main>
-
+      <main className={directory || path === '/' ? 'flex-1' : 'site-page flex-1'}>{children}</main>
       {/* Persistent Floating Multi-Quote Dock (Classic XenForo/BHW Power Feature) */}
       {quotes.length > 0 && (
         <div className="fixed bottom-4 left-4 z-40 rounded-xl border border-[#c2f538]/50 bg-[#17171a]/95 backdrop-blur-md shadow-2xl px-4 py-3 max-w-sm">
@@ -504,13 +386,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <span className="text-xs font-bold text-[#c2f538] flex items-center gap-1.5">
               <Quote className="w-3.5 h-3.5" /> Multi-Quote Tray ({quotes.length})
             </span>
-            <button onClick={clearQuotes} className="text-[11px] text-slate-400 hover:text-rose-300 cursor-pointer">
+            <button
+              onClick={clearQuotes}
+              className="text-[11px] text-slate-400 hover:text-rose-300 cursor-pointer"
+            >
               Clear All
             </button>
           </div>
           <div className="space-y-1 max-h-28 overflow-y-auto">
             {quotes.map((q) => (
-              <div key={q.postId} className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+              <div
+                key={q.postId}
+                className="flex items-center justify-between gap-2 text-[11px] text-slate-300"
+              >
                 <span className="truncate">
                   #{q.postNumber} by <strong>{q.authorUsername}</strong>
                 </span>
@@ -529,30 +417,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Footer */}
-      <footer className="border-t border-[#252834] bg-[#141519] mt-10">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img src="/brand/hb-icon-cutout.png" alt="Hb." className="h-6 w-auto" />
-            <div>
-              <div className="text-xs font-bold text-white">Homebrewt.com — The #1 AI-First Video Game Development Forum</div>
-              <div className="text-[11px] text-slate-500">
-                Built for serious builders shipping AI-powered games • True forum architecture • Not Reddit.
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
-            <Link to="/upgrades" className="hover:text-[#c2f538]">Jr. VIP & Ranks</Link>
-            <Link to="/blueprints" className="hover:text-[#c2f538]">Prompt Blueprints</Link>
-            <Link to="/media" className="hover:text-[#c2f538]">Media Showcase</Link>
-            <Link to="/tools" className="hover:text-[#c2f538]">AI Stack Radar</Link>
-            <Link to="/marketplace" className="hover:text-amber-300">
-              Marketplace {!site.marketplace_live ? '(Pre-Launch)' : ''}
-            </Link>
-          </div>
-        </div>
+      <footer className="site-footer">
+        <Link to="/members">Members</Link>
+        <Link to="/blueprints">Prompts</Link>
+        <Link to="/tools">AI tools</Link>
+        <Link to="/upgrades">Membership</Link>
       </footer>
-
       <AuthModal />
     </div>
   );

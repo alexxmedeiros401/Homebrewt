@@ -1,3 +1,4 @@
+import { publicDescription, visibleForums, visibleCategories, visibleProfilePosts, searchBody } from '../lib/visibility.ts';
 import { Router } from 'express';
 import { isMarketplaceLive, queryAll, queryOne, safeJsonParse } from '../lib/db.ts';
 import { type AuthedRequest, serializeUser } from '../lib/auth.ts';
@@ -134,7 +135,7 @@ const THREAD_SELECT_SQL = `
          lp.user_id as lp_user_id, lpu.username as lp_username, lpu.role as lp_role, lpu.avatar_url as lp_avatar_url,
          (SELECT content FROM posts WHERE thread_id = t.id ORDER BY post_number ASC LIMIT 1) as first_post_excerpt
   FROM threads t
-  JOIN forums f ON f.id = t.forum_id
+  JOIN ${visibleForums} f ON f.id = t.forum_id
   JOIN users u ON u.id = t.user_id
   LEFT JOIN prefixes p ON p.id = t.prefix_id
   LEFT JOIN posts lp ON lp.id = t.last_post_id
@@ -147,7 +148,7 @@ router.get('/forums', (req: AuthedRequest, res) => {
   const mktLive = isMarketplaceLive();
 
   const categories = queryAll<Record<string, any>>(
-    'SELECT * FROM categories ORDER BY sort_order ASC, id ASC',
+    `SELECT * FROM ${visibleCategories} ORDER BY is_marketplace DESC, sort_order ASC, id ASC`,
   );
   const forums = queryAll<Record<string, any>>(
     `SELECT f.*,
@@ -155,7 +156,7 @@ router.get('/forums', (req: AuthedRequest, res) => {
             lt.title as lp_thread_title, lt.slug as lp_thread_slug,
             lpf.name as lp_prefix_name, lpf.color as lp_prefix_color, lpf.bg_color as lp_prefix_bg,
             lu.id as lp_author_id, lu.username as lp_author_username, lu.role as lp_author_role, lu.avatar_url as lp_author_avatar
-     FROM forums f
+     FROM ${visibleForums} f
      LEFT JOIN posts lp ON lp.id = f.last_post_id
      LEFT JOIN threads lt ON lt.id = lp.thread_id
      LEFT JOIN prefixes lpf ON lpf.id = lt.prefix_id
@@ -182,7 +183,7 @@ router.get('/forums', (req: AuthedRequest, res) => {
           parent_forum_id: f.parent_forum_id ? Number(f.parent_forum_id) : null,
           name: String(f.name),
           slug: String(f.slug),
-          description: String(f.description),
+          description: publicDescription(String(f.description)),
           icon: String(f.icon || 'MessageSquare'),
           sort_order: Number(f.sort_order),
           min_role_read: minRead,
@@ -247,7 +248,7 @@ router.get('/forums', (req: AuthedRequest, res) => {
             p.post_number
      FROM media_items m
      JOIN threads t ON t.id = m.thread_id
-     JOIN forums f ON f.id = t.forum_id
+     JOIN ${visibleForums} f ON f.id = t.forum_id
      JOIN posts p ON p.id = m.post_id
      JOIN users u ON u.id = m.user_id
      WHERE f.min_role_read = 'guest'
@@ -268,7 +269,6 @@ router.get('/forums', (req: AuthedRequest, res) => {
     members: Number((queryOne<{ c: number }>('SELECT COUNT(*) as c FROM users') || { c: 0 }).c),
     media: Number((queryOne<{ c: number }>('SELECT COUNT(*) as c FROM media_items') || { c: 0 }).c),
     blueprints: Number((queryOne<{ c: number }>('SELECT COUNT(*) as c FROM prompt_blueprints') || { c: 0 }).c),
-    staged_listings: Number((queryOne<{ c: number }>('SELECT COUNT(*) as c FROM marketplace_listings') || { c: 0 }).c),
     newest_member: queryOne<{ username: string; role: string }>(
       'SELECT username, role FROM users ORDER BY created_at DESC LIMIT 1',
     ),
@@ -279,7 +279,7 @@ router.get('/forums', (req: AuthedRequest, res) => {
   const profilePosts = queryAll<Record<string, any>>(
     `SELECT pp.*, a.username as author_username, a.role as author_role,
             t.username as target_username, t.role as target_role
-     FROM profile_posts pp
+     FROM ${visibleProfilePosts} pp
      JOIN users a ON a.id = pp.author_id
      JOIN users t ON t.id = pp.profile_user_id
      ORDER BY pp.created_at DESC LIMIT 6`,
@@ -305,7 +305,7 @@ router.get('/forums/:slug', (req: AuthedRequest, res) => {
   const userRole: UserRole | 'guest' = req.user?.role ?? 'guest';
   const forum = queryOne<Record<string, any>>(
     `SELECT f.*, c.name as category_name, c.slug as category_slug
-     FROM forums f
+     FROM ${visibleForums} f
      JOIN categories c ON c.id = f.category_id
      WHERE f.slug = ?`,
     req.params.slug,
@@ -315,6 +315,7 @@ router.get('/forums/:slug', (req: AuthedRequest, res) => {
     return;
   }
 
+  forum.description = publicDescription(forum.description);
   const minRead = (forum.min_role_read || 'guest') as UserRole | 'guest';
   const canRead = hasRoleAccess(userRole, minRead);
   if (!canRead) {
@@ -325,7 +326,7 @@ router.get('/forums/:slug', (req: AuthedRequest, res) => {
         id: Number(forum.id),
         name: String(forum.name),
         slug: String(forum.slug),
-        description: String(forum.description),
+        description: publicDescription(String(forum.description)),
         min_role_read: minRead,
       },
     });
@@ -466,7 +467,7 @@ router.get('/whats-new', (req: AuthedRequest, res) => {
   const profilePosts = queryAll<Record<string, any>>(
     `SELECT pp.*, a.username as author_username, a.role as author_role,
             t.username as target_username, t.role as target_role
-     FROM profile_posts pp
+     FROM ${visibleProfilePosts} pp
      JOIN users a ON a.id = pp.author_id
      JOIN users t ON t.id = pp.profile_user_id
      ORDER BY pp.created_at DESC LIMIT 15`,
@@ -494,7 +495,7 @@ router.get('/search', (req: AuthedRequest, res) => {
 
   if (q) {
     whereParts.push(
-      `(t.title LIKE ? OR t.tags LIKE ? OR t.ai_stack LIKE ? OR EXISTS (SELECT 1 FROM posts sp WHERE sp.thread_id = t.id AND sp.content LIKE ?))`,
+      `(t.title LIKE ? OR t.tags LIKE ? OR t.ai_stack LIKE ? OR EXISTS (SELECT 1 FROM posts sp WHERE sp.thread_id = t.id AND ${searchBody} LIKE ?))`,
     );
     params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
   }
@@ -528,7 +529,8 @@ router.get('/search', (req: AuthedRequest, res) => {
          FROM prompt_blueprints pb
          JOIN users u ON u.id = pb.user_id
          LEFT JOIN threads t ON t.id = pb.thread_id
-         WHERE pb.title LIKE ? OR pb.tool_name LIKE ? OR pb.prompt_text LIKE ?
+         WHERE (pb.title LIKE ? OR pb.tool_name LIKE ? OR pb.prompt_text LIKE ?)
+           AND (t.forum_id IS NULL OR t.forum_id IN (SELECT id FROM ${visibleForums}))
          ORDER BY pb.copies_count DESC LIMIT 12`,
         `%${q}%`,
         `%${q}%`,

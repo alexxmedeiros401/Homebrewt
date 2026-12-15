@@ -4,6 +4,7 @@ import { db, queryOne, safeJsonParse } from './db.ts';
 import { computeJrVipEligibility, computeRank, getRoleMeta } from './ranks.ts';
 import type { UserRole, UserSummary } from '../../shared/types.ts';
 
+import { publicSignature } from './visibility.ts';
 export const SESSION_COOKIE = 'hb_session';
 
 export function hashPassword(password: string): string {
@@ -46,7 +47,7 @@ export function serializeUser(row: Record<string, any>, includeEligibility = fal
     custom_title: row.custom_title ?? null,
     avatar_url: row.avatar_url ?? null,
     bio: row.bio ?? null,
-    signature: row.signature ?? null,
+    signature: publicSignature(row.signature ?? null),
     location: row.location ?? null,
     website: row.website ?? null,
     github_url: row.github_url ?? null,

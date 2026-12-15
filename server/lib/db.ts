@@ -3,6 +3,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import initSqlJs, { type Database as SqlJsDatabase, type SqlJsStatic } from 'sql.js';
 import { getStore } from '@netlify/blobs';
+import { MARKETPLACE_RELEASED } from '../../shared/marketplace.ts';
 
 export const IS_NETLIFY = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
 export const DATA_DIR = IS_NETLIFY ? '/tmp/homebrewt-data' : path.resolve(process.cwd(), 'data');
@@ -671,7 +672,7 @@ export function setSetting(key: string, value: string): void {
 }
 
 export function isMarketplaceLive(): boolean {
-  return getSetting('marketplace_live', 'false') === 'true';
+  return MARKETPLACE_RELEASED && getSetting('marketplace_live', 'false') === 'true';
 }
 
 export function slugify(input: string): string {

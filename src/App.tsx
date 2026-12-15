@@ -1,7 +1,10 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { MARKETPLACE_RELEASED } from '../shared/marketplace';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { ForumHomePage } from './pages/ForumHomePage';
+import { BoardsPage } from './pages/BoardsPage';
+import { guidePath } from './lib/directory';
 import { ForumBoardPage } from './pages/ForumBoardPage';
 import { ThreadDetailPage } from './pages/ThreadDetailPage';
 import { NewThreadPage } from './pages/NewThreadPage';
@@ -24,6 +27,10 @@ export default function App() {
         <Layout>
           <Routes>
             <Route path="/" element={<ForumHomePage />} />
+            <Route path="/boards" element={<BoardsPage />} />
+            <Route path="/boards/:topic" element={<ForumHomePage />} />
+            <Route path="/explore/:channel" element={<ForumHomePage />} />
+            <Route path="/start" element={<Navigate to={guidePath} replace />} />
             <Route path="/f/:slug" element={<ForumBoardPage />} />
             <Route path="/t/:slug" element={<ThreadDetailPage />} />
             <Route path="/new-thread" element={<NewThreadPage />} />
@@ -35,7 +42,7 @@ export default function App() {
             <Route path="/members" element={<MembersPage />} />
             <Route path="/u/:username" element={<ProfilePage />} />
             <Route path="/upgrades" element={<UpgradesPage />} />
-            <Route path="/marketplace" element={<MarketplacePage />} />
+            <Route path="/marketplace/*" element={MARKETPLACE_RELEASED ? <MarketplacePage /> : <Navigate to="/" replace />} />
             <Route path="/messages" element={<MessagesPage />} />
             <Route path="/bookmarks" element={<BookmarksPage />} />
             <Route path="/settings" element={<SettingsPage />} />

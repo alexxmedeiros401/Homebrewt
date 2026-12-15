@@ -4,6 +4,16 @@ import { BarChart3, Eye, Film, Plus, Send, Sparkles, Trash2 } from 'lucide-react
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { MediaUploader, type PendingMediaAttachment } from '../components/MediaUploader';
+import {
+  topics,
+  sections,
+  channels,
+  platforms,
+  platformIcons,
+  forumFor,
+  suggestTopic,
+} from '../lib/directory';
+import type { ForumNode } from '../../shared/types';
 import { RichContent } from '../components/RichContent';
 
 export function NewThreadPage() {
@@ -11,18 +21,30 @@ export function NewThreadPage() {
   const navigate = useNavigate();
   const { user, openAuthModal, toast } = useAuth();
 
-  const [forums, setForums] = useState<any[]>([]);
+  const [forums, setForums] = useState<ForumNode[]>([]);
+  const [loadError, setLoadError] = useState(false);
+  const initial = topics.find((t) => t.id === searchParams.get('topic'));
+  const [section, setSection] = useState(initial ? String(initial.group) : '');
+  const [topic, setTopic] = useState(initial?.id || '');
+  const [devices, chooseDevices] = useState(platforms.filter((p) => searchParams.get('platform') === p));
+  const [store, chooseStore] = useState(
+    channels.find((c) => c.type === 'outlets' && c.id === searchParams.get('store'))?.name || '',
+  );
   const [prefixes, setPrefixes] = useState<any[]>([]);
   const [forumId, setForumId] = useState(searchParams.get('forum') || '');
   const [prefixId, setPrefixId] = useState('');
-  const [threadType, setThreadType] = useState('discussion');
+  const [threadType, setThreadType] = useState(
+    searchParams.get('type') === 'question' ? 'question' : initial?.id === 'log' ? 'devlog' : 'discussion',
+  );
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [previewMode, setPreviewMode] = useState(false);
 
-  const [engine, setEngine] = useState('Godot 4');
-  const [aiStackInput, setAiStackInput] = useState('Claude Code, ComfyUI, Flux.1');
-  const [tagsInput, setTagsInput] = useState('ai-gamedev, devlog');
+  const [engine, setEngine] = useState(
+    channels.find((c) => c.id === searchParams.get('engine') && c.type !== 'outlets')?.name || '',
+  );
+  const [aiStackInput, setAiStackInput] = useState('');
+  const [tagsInput, setTagsInput] = useState('');
   const [progressPct, setProgressPct] = useState('');
   const [buildUrl, setBuildUrl] = useState('');
   const [repoUrl, setRepoUrl] = useState('');
@@ -48,46 +70,72 @@ export function NewThreadPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    apiFetch('/api/forums').then((res) => {
-      const postable: any[] = [];
-      for (const cat of res.categories || []) {
-        for (const f of cat.forums || []) {
-          if (f.can_post) postable.push({ ...f, categoryName: cat.name });
-        }
-      }
-      setForums(postable);
-      setPrefixes(res.prefixes || []);
-      if (!forumId && postable.length > 0) {
-        setForumId(String(postable[0].id));
-      }
-    });
+    let active = true;
+    apiFetch('/api/forums')
+      .then((res) => {
+        if (!active) return;
+        setForums(
+          res.categories
+            .flatMap((cat: { forums: ForumNode[] }) => cat.forums)
+            .filter((f: ForumNode) => !f.is_marketplace),
+        );
+        setPrefixes(res.prefixes || []);
+        setLoadError(false);
+      })
+      .catch(() => {
+        if (active) setLoadError(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [user?.id, user?.role]);
 
-  if (!user) {
-    return (
-      <div className="max-w-lg mx-auto my-12 hb-card p-8 text-center space-y-4">
-        <h1 className="text-xl font-black text-white">Log In to Start a Thread</h1>
-        <p className="text-xs text-slate-400">
-          Create an account or log in to post devlogs, showcase builds with videos, and share AI Prompt Blueprints.
-        </p>
-        <button
-          onClick={() => openAuthModal('login')}
-          className="rounded-lg bg-[#c2f538] px-5 py-2.5 text-xs font-black text-[#141518] cursor-pointer"
-        >
-          Log In / Register
-        </button>
-      </div>
-    );
-  }
+  const selected = topics.find((t) => t.id === topic);
+  const target = selected
+    ? forums.find((f) => f.slug === forumFor(selected, engine))
+    : forums.find((f) => String(f.id) === forumId);
+  const suggested = suggestTopic(title);
+  const extra = forums.filter(
+    (f) =>
+      f.can_post && (!topics.some((t) => t.forum === f.slug) || String(f.id) === searchParams.get('forum')),
+  );
+  const chooseTopic = (id: string) => {
+    setTopic(id);
+    setForumId('');
+    const t = topics.find((b) => b.id === id);
+    if (t) setSection(String(t.group));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      openAuthModal('login');
+      return;
+    }
+    if (!target?.can_post) {
+      toast('Choose a board you can post in.', 'error');
+      return;
+    }
+    if (!content.trim()) {
+      setPreviewMode(false);
+      toast('Add a message to your thread.', 'error');
+      return;
+    }
+    const tags = [
+      ...new Set(
+        [selected?.name, ...devices, store, ...tagsInput.split(',').map((s) => s.trim())].filter(Boolean),
+      ),
+    ];
+    if (tags.length > 8) {
+      toast('Use up to eight tags, including your board, platforms and store.', 'error');
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await apiFetch('/api/threads', {
         method: 'POST',
         body: JSON.stringify({
-          forum_id: Number(forumId),
+          forum_id: target.id,
           prefix_id: prefixId ? Number(prefixId) : null,
           thread_type: threadType,
           title,
@@ -97,10 +145,7 @@ export function NewThreadPage() {
             .split(',')
             .map((s) => s.trim())
             .filter(Boolean),
-          tags: tagsInput
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean),
+          tags,
           progress_pct: progressPct !== '' ? Number(progressPct) : null,
           build_url: buildUrl || null,
           repo_url: repoUrl || null,
@@ -137,51 +182,15 @@ export function NewThreadPage() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-4xl mx-auto space-y-5">
+    <form onSubmit={handleSubmit} className="composer max-w-4xl mx-auto space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-xl font-black text-white">Create New Thread</h1>
-          <p className="text-xs text-slate-400">
-            Attach screenshots, MP4/WebM gameplay videos, interactive Before/After sliders, Prompt Blueprints, and Polls.
-          </p>
+          <h1 className="text-xl font-black text-white">New thread</h1>
+          <p className="text-xs text-slate-400">Choose one board and tag every platform that applies.</p>
         </div>
       </div>
 
       <div className="hb-card p-5 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-bold text-slate-300 mb-1">Target Forum Board</label>
-            <select
-              required
-              value={forumId}
-              onChange={(e) => setForumId(e.target.value)}
-              className="w-full rounded-lg border border-[#323646] bg-[#111218] px-3 py-2 text-xs text-white focus:border-[#c2f538] focus:outline-none"
-            >
-              {forums.map((f) => (
-                <option key={f.id} value={f.id}>
-                  [{f.categoryName}] {f.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">Thread Type</label>
-            <select
-              value={threadType}
-              onChange={(e) => setThreadType(e.target.value)}
-              className="w-full rounded-lg border border-[#323646] bg-[#111218] px-3 py-2 text-xs text-white focus:border-[#c2f538] focus:outline-none"
-            >
-              <option value="discussion">General Discussion</option>
-              <option value="devlog">My AI Game Journey / Devlog</option>
-              <option value="showcase">Visual / Video Showcase</option>
-              <option value="playtest">Playtest Lab Request</option>
-              <option value="question">Help / Technical Question</option>
-              <option value="resource">Guide / Pipeline / Resource</option>
-              <option value="bounty">Community Bounty</option>
-            </select>
-          </div>
-        </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
             <label className="block text-xs font-bold text-slate-300 mb-1">Prefix Badge</label>
@@ -211,26 +220,153 @@ export function NewThreadPage() {
           </div>
         </div>
 
-        {/* AI Game Dev Metadata Row */}
+        {loadError && <p role="alert">Could not load boards. Please reload this page.</p>}
+        {suggested && suggested.id !== topic && (
+          <button className="topic-suggestion" type="button" onClick={() => chooseTopic(suggested.id)}>
+            Suggested board · {sections[suggested.group].title} › {suggested.name} <strong>Use board</strong>
+          </button>
+        )}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label className="field-label">
+            Topic
+            <select
+              aria-label="Topic"
+              required
+              value={forumId ? 'extra' : section}
+              onChange={(e) => {
+                setSection(e.target.value);
+                setTopic('');
+                setForumId('');
+              }}
+            >
+              <option value="">Choose a section</option>
+              {sections.map((s, i) => (
+                <option key={s.title} value={i}>
+                  {s.title}
+                </option>
+              ))}
+              {(extra.length > 0 || forumId) && <option value="extra">Other boards</option>}
+            </select>
+          </label>
+          <label className="field-label">
+            Board
+            {section === 'extra' || forumId ? (
+              <select
+                required
+                aria-label="Board"
+                value={forumId}
+                onChange={(e) => setForumId(e.target.value)}
+              >
+                <option value="">Choose a board</option>
+                {extra.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <select required aria-label="Board" value={topic} onChange={(e) => chooseTopic(e.target.value)}>
+                <option value="">Choose a board</option>
+                {topics
+                  .filter(
+                    (t) =>
+                      (section === '' || t.group === Number(section)) &&
+                      (t.id !== 'notice' || user?.role_meta.isStaff),
+                  )
+                  .map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+              </select>
+            )}
+          </label>
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1">Thread Type</label>
+            <select
+              value={threadType}
+              onChange={(e) => setThreadType(e.target.value)}
+              className="w-full rounded-lg border border-[#323646] bg-[#111218] px-3 py-2 text-xs text-white focus:border-[#c2f538] focus:outline-none"
+            >
+              <option value="discussion">General Discussion</option>
+              <option value="devlog">My AI Game Journey / Devlog</option>
+              <option value="showcase">Visual / Video Showcase</option>
+              <option value="playtest">Playtest Lab Request</option>
+              <option value="question">Help / Technical Question</option>
+              <option value="resource">Guide / Pipeline / Resource</option>
+              <option value="bounty">Community Bounty</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="brew post-devices">
+          <div className="entry">
+            <div className="postplatform" role="group" aria-label="Platforms">
+              <span>
+                Platforms <span className="fine">· Select all that apply</span>
+              </span>
+              <div>
+                {platforms.map((p, i) => {
+                  const Icon = platformIcons[i + 1],
+                    active = devices.includes(p);
+                  return (
+                    <button
+                      className="pickdevice"
+                      type="button"
+                      key={p}
+                      aria-pressed={active}
+                      onClick={() => chooseDevices(active ? devices.filter((x) => x !== p) : [...devices, p])}
+                    >
+                      <Icon size={16} />
+                      {p}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+        <label className="field-label">
+          Distribution & monetization
+          <select
+            value={store}
+            onChange={(e) => chooseStore(e.target.value)}
+            aria-label="Distribution and monetization"
+          >
+            <option value="">Optional</option>
+            {channels
+              .filter((c) => c.type === 'outlets')
+              .map((c) => (
+                <option key={c.id} value={c.name}>
+                  {c.label}
+                </option>
+              ))}
+          </select>
+        </label>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#262a36]">
           <div>
-            <label className="block text-[11px] font-bold text-slate-400 mb-1">Game Engine</label>
+            <label className="block text-[11px] font-bold text-slate-400 mb-1" htmlFor="engine">
+              Engine or technology
+            </label>
             <select
+              id="engine"
               value={engine}
               onChange={(e) => setEngine(e.target.value)}
               className="w-full rounded-lg border border-[#323646] bg-[#111218] px-3 py-1.5 text-xs text-white"
             >
-              <option>Godot 4</option>
-              <option>Unreal Engine 5</option>
-              <option>Unity 6</option>
-              <option>Bevy / Rust</option>
-              <option>Three.js / WebGPU</option>
+              <option value="">Any engine</option>
+              {channels
+                .filter((c) => c.type !== 'outlets')
+                .map((c) => (
+                  <option key={c.id}>{c.name}</option>
+                ))}
               <option>Custom Engine</option>
-              <option>All Engines</option>
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-400 mb-1">AI Stack (comma separated)</label>
+            <label className="block text-[11px] font-bold text-slate-400 mb-1">
+              AI Stack (comma separated)
+            </label>
             <input
               value={aiStackInput}
               onChange={(e) => setAiStackInput(e.target.value)}
@@ -249,7 +385,10 @@ export function NewThreadPage() {
           </div>
         </div>
 
-        {(threadType === 'devlog' || threadType === 'playtest' || threadType === 'showcase' || threadType === 'bounty') && (
+        {(threadType === 'devlog' ||
+          threadType === 'playtest' ||
+          threadType === 'showcase' ||
+          threadType === 'bounty') && (
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 rounded-lg border border-[#2c3040] bg-[#12141a] p-3">
             <div>
               <label className="block text-[11px] font-bold text-[#c2f538] mb-1">Completion % (Devlog)</label>
@@ -273,7 +412,9 @@ export function NewThreadPage() {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">GitHub / Resource Repo</label>
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                GitHub / Resource Repo
+              </label>
               <input
                 value={repoUrl}
                 onChange={(e) => setRepoUrl(e.target.value)}
@@ -282,7 +423,9 @@ export function NewThreadPage() {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-amber-300 mb-1">Bounty Points (Optional)</label>
+              <label className="block text-[11px] font-bold text-amber-300 mb-1">
+                Bounty Points (Optional)
+              </label>
               <input
                 type="number"
                 min={0}
@@ -298,7 +441,9 @@ export function NewThreadPage() {
         {/* Content Editor with Write / Preview Toggle */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-bold text-slate-300">Post Body (Markdown + BBCode [SPOILER], [CALLOUT], [QUOTE])</label>
+            <label className="text-xs font-bold text-slate-300">
+              Post Body (Markdown + BBCode [SPOILER], [CALLOUT], [QUOTE])
+            </label>
             <button
               type="button"
               onClick={() => setPreviewMode((v) => !v)}
@@ -324,7 +469,17 @@ export function NewThreadPage() {
         </div>
 
         {/* Media Uploader (Always readily accessible!) */}
-        <MediaUploader items={media} onChange={setMedia} />
+        {user ? (
+          <MediaUploader items={media} onChange={setMedia} />
+        ) : (
+          <button
+            type="button"
+            onClick={() => openAuthModal('login')}
+            className="text-sm font-semibold text-lime-300 cursor-pointer"
+          >
+            Log in to attach images or videos
+          </button>
+        )}
 
         {/* Optional Power Add-ons: Prompt Blueprint & Poll */}
         <div className="flex flex-wrap gap-2 pt-2">
@@ -337,7 +492,8 @@ export function NewThreadPage() {
                 : 'border-[#323646] bg-[#1b1d26] text-slate-300'
             }`}
           >
-            <Sparkles className="w-4 h-4" /> {includeBp ? 'Remove Prompt Blueprint' : '+ Attach AI Prompt Blueprint'}
+            <Sparkles className="w-4 h-4" />{' '}
+            {includeBp ? 'Remove Prompt Blueprint' : '+ Attach AI Prompt Blueprint'}
           </button>
           <button
             type="button"
@@ -452,7 +608,8 @@ export function NewThreadPage() {
             type="submit"
             className="inline-flex items-center gap-2 rounded-lg bg-[#c2f538] px-6 py-2.5 text-sm font-black text-[#141518] hover:bg-[#d2ff57] disabled:opacity-50 cursor-pointer"
           >
-            <Send className="w-4 h-4" /> {submitting ? 'Publishing...' : 'Publish Thread'}
+            <Send className="w-4 h-4" />{' '}
+            {submitting ? 'Publishing...' : user ? 'Publish thread' : 'Log in to publish'}
           </button>
         </div>
       </div>

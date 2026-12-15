@@ -1,3 +1,4 @@
+import { Portrait } from './PixelArt';
 import { Link } from 'react-router-dom';
 import { BadgeCheck, Crown, Shield, ShieldCheck, Sparkles } from 'lucide-react';
 import type { UserRole } from '../../shared/types';
@@ -61,31 +62,10 @@ export function UserAvatar({
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   isOnline?: boolean;
 }) {
-  const style = ROLE_STYLES[role] || ROLE_STYLES.member;
-  const initials = username.slice(0, 2).toUpperCase();
-  const dims =
-    size === 'xs'
-      ? 'w-6 h-6 text-[10px]'
-      : size === 'sm'
-        ? 'w-8 h-8 text-xs'
-        : size === 'lg'
-          ? 'w-14 h-14 text-lg'
-          : size === 'xl'
-            ? 'w-20 h-20 text-2xl'
-            : 'w-10 h-10 text-sm';
-
+  const sizes={xs:24,sm:32,md:40,lg:56,xl:80};
   return (
-    <div className="relative inline-flex shrink-0">
-      <div
-        className={`${dims} rounded-lg font-extrabold flex items-center justify-center select-none border`}
-        style={{
-          color: style.color,
-          backgroundColor: style.bg,
-          borderColor: style.border,
-        }}
-      >
-        {initials}
-      </div>
+    <div className="forum-avatar relative inline-flex shrink-0" aria-label={username}>
+      <Portrait name={username} size={sizes[size]}/>
       {isOnline && (
         <span
           title="Online now"

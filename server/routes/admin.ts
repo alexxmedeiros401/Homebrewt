@@ -1,3 +1,5 @@
+import { publicNotice, publicDescription, visibleForums, visibleCategories } from '../lib/visibility.ts';
+import { MARKETPLACE_RELEASED } from '../../shared/marketplace.ts';
 import { Router } from 'express';
 import { db, getSetting, isMarketplaceLive, queryAll, queryOne, setSetting, slugify } from '../lib/db.ts';
 import {
@@ -22,17 +24,15 @@ router.get('/overview', requireStaff, (req: AuthedRequest, res) => {
     open_reports: Number(
       (queryOne<{ c: number }>("SELECT COUNT(*) as c FROM reports WHERE status = 'open'") || { c: 0 }).c,
     ),
-    staged_listings: Number(
-      (queryOne<{ c: number }>('SELECT COUNT(*) as c FROM marketplace_listings') || { c: 0 }).c,
-    ),
-    waitlist_count: Number(
-      (queryOne<{ c: number }>('SELECT COUNT(*) as c FROM marketplace_waitlist') || { c: 0 }).c,
-    ),
+    ...(MARKETPLACE_RELEASED ? {
+      staged_listings: Number(queryOne<{ c: number }>('SELECT COUNT(*) as c FROM marketplace_listings')?.c ?? 0),
+      waitlist_count: Number(queryOne<{ c: number }>('SELECT COUNT(*) as c FROM marketplace_waitlist')?.c ?? 0),
+    } : {}),
   };
 
   const settings = {
     site_name: getSetting('site_name', 'Homebrewt.com'),
-    global_notice: getSetting('global_notice', ''),
+    global_notice: publicNotice(getSetting('global_notice', '')),
     marketplace_live: isMarketplaceLive(),
     registration_open: getSetting('registration_open', 'true') === 'true',
   };
@@ -48,14 +48,14 @@ router.get('/overview', requireStaff, (req: AuthedRequest, res) => {
      LIMIT 30`,
   );
 
-  const listings = queryAll(
+  const listings = !MARKETPLACE_RELEASED ? [] : queryAll(
     `SELECT ml.*, u.username as seller_username, u.role as seller_role
      FROM marketplace_listings ml
      JOIN users u ON u.id = ml.seller_id
      ORDER BY CASE WHEN ml.status = 'pending_review' THEN 0 ELSE 1 END, ml.created_at DESC`,
   );
 
-  const waitlist = queryAll(
+  const waitlist = !MARKETPLACE_RELEASED ? [] : queryAll(
     `SELECT mw.*, u.username, u.role, u.post_count
      FROM marketplace_waitlist mw
      LEFT JOIN users u ON u.id = mw.user_id
@@ -66,8 +66,8 @@ router.get('/overview', requireStaff, (req: AuthedRequest, res) => {
     serializeUser(u, true),
   );
 
-  const categories = queryAll('SELECT * FROM categories ORDER BY sort_order ASC');
-  const forums = queryAll('SELECT * FROM forums ORDER BY category_id ASC, sort_order ASC');
+  const categories = queryAll(`SELECT * FROM ${visibleCategories} ORDER BY sort_order ASC`);
+  const forums = queryAll(`SELECT * FROM ${visibleForums} ORDER BY category_id ASC, sort_order ASC`);
 
   res.json({
     stats,
@@ -77,14 +77,14 @@ router.get('/overview', requireStaff, (req: AuthedRequest, res) => {
     waitlist,
     users,
     categories,
-    forums,
+    forums: forums.map(f => ({ ...f, description: publicDescription(String(f.description)) })),
     is_admin: req.user!.role === 'admin',
   });
 });
 
 // PATCH /api/admin/settings — Including the Marketplace Launch Gate!
 router.patch('/settings', requireAdmin, (req, res) => {
-  if (typeof req.body?.marketplace_live === 'boolean') {
+  if (MARKETPLACE_RELEASED && typeof req.body?.marketplace_live === 'boolean') {
     setSetting('marketplace_live', req.body.marketplace_live ? 'true' : 'false');
   }
   if (typeof req.body?.global_notice === 'string') {
@@ -97,7 +97,7 @@ router.patch('/settings', requireAdmin, (req, res) => {
   res.json({
     settings: {
       site_name: getSetting('site_name', 'Homebrewt.com'),
-      global_notice: getSetting('global_notice', ''),
+      global_notice: publicNotice(getSetting('global_notice', '')),
       marketplace_live: isMarketplaceLive(),
       registration_open: getSetting('registration_open', 'true') === 'true',
     },
@@ -185,7 +185,7 @@ router.post('/forums', requireAdmin, (req, res) => {
   const minRoleRead = String(req.body?.min_role_read || 'guest');
   const minRolePost = String(req.body?.min_role_post || 'member');
 
-  if (!categoryId || name.length < 3) {
+  if (!categoryId || !queryOne(`SELECT id FROM ${visibleCategories} WHERE id = ?`, categoryId) || name.length < 3) {
     res.status(400).json({ error: 'Category and board name (3+ chars) are required.' });
     return;
   }

@@ -63,8 +63,8 @@ export function AuthModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-lg rounded-xl border border-[#323646] bg-[#17171a] shadow-2xl overflow-hidden">
+    <div role="dialog" aria-modal="true" aria-label="Member login and registration" className="fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl border border-[#323646] bg-[#17171a] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#292c38] bg-[#121318]">
           <div className="flex items-center gap-2.5">
@@ -73,7 +73,7 @@ export function AuthModal() {
               {tab === 'login' ? 'Log In to Homebrewt.com' : 'Join Homebrewt.com'}
             </span>
           </div>
-          <button onClick={closeAuthModal} className="text-slate-400 hover:text-white cursor-pointer">
+          <button aria-label="Close" onClick={closeAuthModal} className="text-slate-400 hover:text-white cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -113,7 +113,7 @@ export function AuthModal() {
                   required
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="FounderAlex or email@domain.com"
+                  placeholder="Username or email"
                   className="w-full rounded-lg border border-[#323646] bg-[#111217] px-3 py-2 text-sm text-white focus:border-[#c2f538] focus:outline-none"
                 />
               </div>
@@ -216,7 +216,7 @@ export function AuthModal() {
           </button>
         </form>
 
-        {/* Quick Demo Role Switcher so User can test Admin, Jr. VIP, and Newbie instantly! */}
+        {import.meta.env.DEV && (
         <div className="px-5 py-4 border-t border-[#292c38] bg-[#121318]">
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
             <Zap className="w-3.5 h-3.5 text-[#c2f538]" /> Instant Test Accounts (Password: Password123!)
@@ -231,7 +231,7 @@ export function AuthModal() {
                 <ShieldCheck className="w-3.5 h-3.5" /> Admin
               </div>
               <div className="text-[11px] text-slate-300 truncate">FounderAlex</div>
-              <div className="text-[10px] text-slate-500">ACP + Marketplace Gate</div>
+              <div className="text-[10px] text-slate-500">Admin control panel</div>
             </button>
             <button
               type="button"
@@ -256,7 +256,7 @@ export function AuthModal() {
               <div className="text-[10px] text-slate-500">6 Posts • Tier 2</div>
             </button>
           </div>
-        </div>
+        </div>)}
       </div>
     </div>
   );
