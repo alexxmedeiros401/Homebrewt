@@ -15,6 +15,7 @@ import {
 } from '../lib/auth.ts';
 import { ACTIVITY_RANKS, ROLE_META_MAP } from '../lib/ranks.ts';
 import socialRoutes, { enabledProviders } from './social.ts';
+import { isTranslationConfigured, translationModel } from '../lib/translate.ts';
 
 const router = Router();
 
@@ -57,6 +58,8 @@ router.get('/me', (req: AuthedRequest, res) => {
       marketplace_live: isMarketplaceLive(),
       registration_open: getSetting('registration_open', 'true') === 'true',
       social_providers: enabledProviders(),
+      translation_enabled: isTranslationConfigured(),
+      translation_model: translationModel(),
     },
     ranks: ACTIVITY_RANKS,
     roles: ROLE_META_MAP,

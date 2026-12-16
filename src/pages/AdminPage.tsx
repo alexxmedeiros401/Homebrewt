@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Flag,
   FolderPlus,
+  Languages,
   Lock,
   ShieldCheck,
   ShoppingBag,
@@ -18,6 +19,7 @@ import { RolePill, UsernameLink } from '../components/UserBadge';
 export function AdminPage() {
   const { user, refreshMe, toast } = useAuth();
   const [data, setData] = useState<any>(null);
+  const [translationStats, setTranslationStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'marketplace' | 'reports' | 'users' | 'forums'>(MARKETPLACE_RELEASED ? 'marketplace' : 'reports');
   const [noticeText, setNoticeText] = useState('');
@@ -29,9 +31,13 @@ export function AdminPage() {
 
   const load = () => {
     setLoading(true);
-    apiFetch('/api/admin/overview')
-      .then((res) => {
+    Promise.all([
+      apiFetch('/api/admin/overview'),
+      apiFetch('/api/translate/stats').catch(() => null),
+    ])
+      .then(([res, tStats]) => {
         setData(res);
+        setTranslationStats(tStats);
         setNoticeText(res.settings?.global_notice || '');
         if (!catId && res.categories?.length > 0) setCatId(String(res.categories[0].id));
       })
@@ -134,6 +140,7 @@ export function AdminPage() {
             ['Media', data.stats.media],
             ['Blueprints', data.stats.blueprints],
             ['Open Reports', data.stats.open_reports],
+            ...(translationStats ? [['Cached Translations', translationStats.cached_entries]] : []),
             ...(MARKETPLACE_RELEASED ? [['Staged BSTs', data.stats.staged_listings], ['Waitlist', data.stats.waitlist_count]] : []),
           ].map(([k, v]) => (
             <div key={String(k)} className="rounded-lg border border-[#2a2e3c] bg-[#12141a] p-2.5">
@@ -142,6 +149,20 @@ export function AdminPage() {
             </div>
           ))}
         </div>
+
+        {translationStats && (
+          <div className="rounded-lg border border-[#2c3140] bg-[#13151c] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-2 font-bold text-slate-200">
+              <Languages className="w-4 h-4 text-[#c2f538]" />
+              Global Translation ({translationStats.model})
+            </span>
+            <span className={translationStats.enabled ? 'text-[#c2f538] font-semibold' : 'text-amber-300 font-semibold'}>
+              {translationStats.enabled
+                ? `LIVE · ${Number(translationStats.cached_entries || 0).toLocaleString()} cached (${Number(translationStats.cached_chars || 0).toLocaleString()} chars)`
+                : 'Waiting for GEMINI_API_KEY env var'}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* MARKETPLACE LAUNCH GATE & GLOBAL NOTICE (Admin Only) */}

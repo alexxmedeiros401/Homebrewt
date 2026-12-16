@@ -9,6 +9,7 @@ import {
   Compass,
   Crown,
   Film,
+  Globe,
   Info,
   LayoutGrid,
   LogOut,
@@ -28,15 +29,18 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../context/TranslationContext';
 import { apiFetch, timeAgo } from '../lib/api';
 import { guidePath, topics, byTopic, boardIcons, forumsPath, sections, platforms, supportsPlatform } from '../lib/directory';
 import { AuthModal } from './AuthModal';
 import { ForumDialog } from './ForumDialog';
+import { LanguageDialogBody, LanguageSuggestionBar } from './LanguageSelector';
 import { Portrait } from './PixelArt';
 import type { NotificationItem } from '../../shared/types';
 
 function SearchFields({ close }: { close: () => void }) {
   const [input, setInput] = useState('');
+  const { t, tCategory } = useTranslation();
   const location = useLocation();
   const platform = platforms.find(p => new URLSearchParams(location.search).get('platform') === p) || '';
   const navigate = useNavigate();
@@ -56,11 +60,11 @@ function SearchFields({ close }: { close: () => void }) {
       >
         <input
           data-focus
-          aria-label="Search boards and threads"
+          aria-label={t('nav_search_placeholder')}
           type="search"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Search boards and threads"
+          placeholder={t('nav_search_placeholder')}
         />
         <button aria-label="Search all threads" type="submit" className="primary">
           <Search size={19} />
@@ -78,7 +82,10 @@ function SearchFields({ close }: { close: () => void }) {
             {topics
               .filter(t => supportsPlatform(t, platform))
               .map(t => ({ t, subject: t.topics.find(s => supportsPlatform(t, platform, s) && match(s)) }))
-              .filter(({ t, subject }) => subject || match([t.name, t.fullName, t.aliases, sections[t.group].title].join(' ')))
+              .filter(({ t, subject }) =>
+                subject ||
+                match([t.name, t.fullName, t.aliases, sections[t.group].title, tCategory(sections[t.group].id, sections[t.group].title)].join(' '))
+              )
               .map(({ t, subject }) => {
                 const Icon = boardIcons[t.icon];
                 const pick = !match(t.name) ? subject : undefined;
@@ -98,7 +105,7 @@ function SearchFields({ close }: { close: () => void }) {
           <>
             <Link onClick={close} to={forumsPath(platform)}>
               <LayoutGrid size={17} />
-              Forums
+              {t('nav_forums')}
             </Link>
             <Link onClick={close} to={guidePath}>
               <Compass size={17} />
@@ -149,6 +156,7 @@ export function Layout({ children }: { children: ReactNode }) {
     toast,
     authModalOpen,
   } = useAuth();
+  const { lang, langMeta, t } = useTranslation();
   const location = useLocation();
   const type = useNavigationType();
   const [panel, setPanel] = useState('');
@@ -225,7 +233,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Link to={guidePath} className="btnlink startstripe">
           <Compass size="1.1em" aria-hidden="true" />
           <span>
-            Brand New? <strong>Start Here</strong> <span aria-hidden="true">➡️</span>
+            {t('start_banner_prefix')} <strong>{t('start_banner_cta')}</strong> <span aria-hidden="true">➡️</span>
           </span>
         </Link>
         <div className="newhead">
@@ -235,22 +243,32 @@ export function Layout({ children }: { children: ReactNode }) {
             </Link>
             <nav className="mainlinks" aria-label="Main navigation">
               <Link className={'btnlink ' + (path === '/' && !directory ? 'on' : '')} to={latestPath}>
-                Latest
+                {t('nav_latest')}
               </Link>
               <Link className={'btnlink ' + (directory ? 'on' : '')} to={directoryPath}>
-                Forums
+                {t('nav_forums')}
               </Link>
               <Link className={'btnlink ' + (path === '/media' ? 'on' : '')} to="/media">
-                Showcase
+                {t('nav_showcase')}
               </Link>
               <button className="largenav" onClick={() => setPanel('Resources')}>
-                Resources
+                {t('nav_resources')}
               </button>
             </nav>
             <Link className="mobile-boards" to={directory ? latestPath : directoryPath}>
-              {directory ? 'Latest' : 'Forums'}
+              {directory ? t('nav_latest') : t('nav_forums')}
             </Link>
             <div className="headtools">
+              <button
+                className={'langtrigger ' + (lang !== 'en' ? 'active' : '')}
+                aria-label={`${t('lang_dialog_title')}: ${langMeta.nativeName}`}
+                title={`${t('lang_dialog_title')} (${langMeta.nativeName})`}
+                onClick={() => setPanel('Language')}
+              >
+                <Globe size={18} />
+                <span className="langcode">{langMeta.shortCode}</span>
+                {lang !== 'en' && <i className="langdot" aria-hidden="true" />}
+              </button>
               <button
                 className="chromeicon"
                 aria-label="Search forums"
@@ -280,7 +298,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   className="headerjoin"
                   onClick={() => auth(site.registration_open ? 'register' : 'login')}
                 >
-                  {site.registration_open ? 'Join free' : 'Log in'}
+                  {site.registration_open ? t('nav_join_free') : t('nav_log_in')}
                 </button>
               )}
               <button
@@ -295,8 +313,10 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
         {panel && (
-          <ForumDialog title={panel} close={close}>
-            {panel === 'Search Homebrewt' ? (
+          <ForumDialog title={panel === 'Language' ? t('lang_dialog_title') : panel} close={close}>
+            {panel === 'Language' ? (
+              <LanguageDialogBody close={close} />
+            ) : panel === 'Search Homebrewt' ? (
               <SearchFields close={close} />
             ) : panel === 'Notifications' ? (
               <div className="dialog-links">
@@ -335,9 +355,16 @@ export function Layout({ children }: { children: ReactNode }) {
                     </div>
                   ))}
                 {!resources && (
+                  <button onClick={() => setPanel('Language')}>
+                    <Globe size={17} />
+                    {t('lang_dialog_title')} · {langMeta.nativeName}
+                    <ChevronRight className="ml-auto" size={15} />
+                  </button>
+                )}
+                {!resources && (
                   <Link to="/new-thread">
                     <Plus size={17} />
-                    New thread
+                    {t('nav_new_thread')}
                   </Link>
                 )}
                 {navItems
@@ -397,6 +424,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </button>
         </aside>
       )}
+      <LanguageSuggestionBar />
       <main className={directory || path === '/' ? 'flex-1' : 'site-page flex-1'}>{children}</main>
       {/* Persistent Floating Multi-Quote Dock (Classic XenForo/BHW Power Feature) */}
       {quotes.length > 0 && (

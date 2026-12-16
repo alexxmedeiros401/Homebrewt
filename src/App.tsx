@@ -1,6 +1,7 @@
 import { MARKETPLACE_RELEASED } from '../shared/marketplace';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { TranslationProvider } from './context/TranslationContext';
 import { Layout } from './components/Layout';
 import { ForumHomePage } from './pages/ForumHomePage';
 import { HomePage } from './pages/CombinedHomePage';
@@ -55,7 +56,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Layout>
+        <TranslationProvider>
+          <Layout>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/boards" element={<BoardsPage />} />
@@ -91,7 +93,8 @@ export default function App() {
             <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </Layout>
+          </Layout>
+        </TranslationProvider>
       </AuthProvider>
     </BrowserRouter>
   );

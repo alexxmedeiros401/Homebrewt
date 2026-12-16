@@ -19,7 +19,9 @@ import {
   Film,
   Images,
   Heart,
+  Languages,
   LayoutGrid,
+  Loader2,
   Mail,
   MessageSquare,
   Pin,
@@ -34,6 +36,8 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation, type ClientTranslationItem } from '../context/TranslationContext';
+import { isLikelyDifferentLanguage } from '../../shared/languages';
 import {
   boardById, bySection, byTopic, channels, forumsPath, inBoard, platforms, sections, supportsPlatform, topics, type Entry,
 } from '../lib/directory';
@@ -101,10 +105,74 @@ export function DiscussionRow({
   summary?: { platform: string; refresh: () => void };
 }) {
   const { user, openAuthModal, toast } = useAuth();
+  const {
+    lang,
+    autoTranslate,
+    t: tr,
+    getTranslation,
+    isPending,
+    isShowingOriginal,
+    toggleOriginal,
+    requestTranslations,
+    translateSingle,
+  } = useTranslation();
   const [saved, setSaved] = useState(t.saved);
   const [saving, setSaving] = useState(false);
   const [changingFollow, setChangingFollow] = useState(false);
   const [media, setMedia] = useState<number | null>(null);
+
+  const titleEntry = getTranslation('thread_title', t.id);
+  const firstEntry = getTranslation('thread_preview', `${t.id}:first`);
+  const latestEntry = getTranslation('thread_preview', `${t.id}:latest`);
+  const showOriginal = isShowingOriginal('thread_title', t.id);
+  const hasTranslation = Boolean(
+    (titleEntry && !titleEntry.same_language) ||
+      (firstEntry && !firstEntry.same_language) ||
+      (latestEntry && !latestEntry.same_language),
+  );
+  const translatingRow =
+    isPending('thread_title', t.id) ||
+    isPending('thread_preview', `${t.id}:first`) ||
+    isPending('thread_preview', `${t.id}:latest`);
+  const displayTitle =
+    titleEntry && !titleEntry.same_language && !showOriginal ? titleEntry.text : t.title;
+  const displayFirst =
+    firstEntry && !firstEntry.same_language && !showOriginal ? firstEntry.text : t.first;
+  const displayLatest =
+    latestEntry && !latestEntry.same_language && !showOriginal ? latestEntry.text : t.latest;
+  const displayBoard =
+    lang !== 'en' && t.topic
+      ? getTranslation('catalog', `board:${t.topic.id}:name`)?.text || t.topic.name
+      : t.topic?.name ?? t.forum_name;
+  const canTranslateRow =
+    lang !== 'en' || isLikelyDifferentLanguage(`${t.title}\n${t.first}`, lang) || hasTranslation;
+
+  useEffect(() => {
+    if (!open || lang === 'en' || !autoTranslate) return;
+    const items: ClientTranslationItem[] = [
+      { entity_type: 'thread_title', entity_id: String(t.id) },
+      { entity_type: 'thread_preview', entity_id: `${t.id}:first` },
+    ];
+    if (t.reply_count > 0) {
+      items.push({ entity_type: 'thread_preview', entity_id: `${t.id}:latest` });
+    }
+    void requestTranslations(items, lang);
+  }, [open, lang, autoTranslate, t.id, t.reply_count, requestTranslations]);
+
+  async function translateRowNow() {
+    if (hasTranslation) {
+      toggleOriginal('thread_title', t.id);
+      return;
+    }
+    await translateSingle('thread_title', t.id);
+    const previewItems: ClientTranslationItem[] = [
+      { entity_type: 'thread_preview', entity_id: `${t.id}:first` },
+    ];
+    if (t.reply_count > 0) {
+      previewItems.push({ entity_type: 'thread_preview', entity_id: `${t.id}:latest` });
+    }
+    await requestTranslations(previewItems, lang);
+  }
   const who = summary || created ? t.author : t.latest_author;
   const avatar = summary || created ? t.avatar : t.latest_avatar;
   const shot =
@@ -182,15 +250,15 @@ export function DiscussionRow({
               </span>
             )}
             {t.is_solved && <CircleCheck className="resolved" size={16} />}
-            {t.title}
+            {displayTitle}
           </Link>
           <button className="entrysnippet" aria-expanded={open} onClick={onToggle}>
-            <span>{plain(created ? t.first : t.latest) || 'Open preview'}</span>
+            <span>{plain(created ? displayFirst : displayLatest) || 'Open preview'}</span>
           </button>
           <div className="entryinfo">
             <Link className="entryboard" to={board}>
               <i style={{ background: t.topic ? sections[t.topic.group].tone : '#c2f538' }} />
-              {t.topic?.name ?? t.forum_name}
+              {displayBoard}
             </Link>
             <i className="dot" />
             {summary ? (
@@ -282,7 +350,7 @@ export function DiscussionRow({
       </div>
       {open && (
         <section className="peekbody" aria-label="Thread preview">
-          {preview(t.author, t.avatar, t.created_at, 'Original post', t.first)}
+          {preview(t.author, t.avatar, t.created_at, tr('original_post'), displayFirst)}
           {!!t.media.length && (
             <div className="peekmedia">
               {t.media.map((m, i) => (
@@ -301,27 +369,39 @@ export function DiscussionRow({
             </div>
           )}
           {t.reply_count > 0 &&
-            preview(t.latest_author, t.latest_avatar, t.last_post_at, 'Latest reply', t.latest)}
+            preview(t.latest_author, t.latest_avatar, t.last_post_at, tr('latest_reply'), displayLatest)}
           <div className="peekactions">
+            {canTranslateRow && (
+              <button className="textbtn" disabled={translatingRow} onClick={translateRowNow}>
+                {translatingRow ? <Loader2 size={15} className="animate-spin" /> : <Languages size={15} />}
+                {translatingRow
+                  ? tr('translating')
+                  : hasTranslation
+                    ? showOriginal
+                      ? tr('show_translation')
+                      : tr('show_original')
+                    : tr('translate_thread')}
+              </button>
+            )}
             {summary && user?.username !== t.author && (
               <button className="textbtn" disabled={changingFollow} aria-pressed={t.following_author} onClick={follow}>
-                <UsersRound size={16} /> {t.following_author ? 'Unfollow ' : 'Follow '}{t.author}
+                <UsersRound size={16} /> {t.following_author ? tr('unfollow') + ' ' : tr('follow') + ' '}{t.author}
               </button>
             )}
             {summary && (
               <button className="textbtn" onClick={save} disabled={saving} aria-pressed={saved}>
-                <Bookmark size={16} /> {saved ? 'Saved' : 'Save'}
+                <Bookmark size={16} /> {saved ? tr('saved') : tr('save')}
               </button>
             )}
             <Link className="secondary sm" to={title} state={{ from }}>
-              Open thread <ArrowRight size={16} />
+              {tr('open_thread')} <ArrowRight size={16} />
             </Link>
             <Link className="btnlink textbtn" to={title + '#reply'} state={{ from }}>
               <Reply size={16} />
-              Reply
+              {tr('reply')}
             </Link>
             <button className="textbtn closepeek" onClick={onToggle}>
-              Close <ChevronUp size={15} />
+              {tr('close')} <ChevronUp size={15} />
             </button>
           </div>
         </section>
@@ -370,6 +450,7 @@ export function FollowingSignIn() {
 
 function Feed({ locationKey }: { locationKey: string }) {
   const { user } = useAuth();
+  const { lang, autoTranslate, t: tr, tCategory, getTranslation, requestTranslations } = useTranslation();
   const { topic, channel } = useParams();
   const [params, setParams] = useSearchParams();
   const home = !topic && !channel;
@@ -448,6 +529,25 @@ function Feed({ locationKey }: { locationKey: string }) {
     );
   const list = visible.slice(0, take);
   const noMatch = !!((topic && !board) || (hasChannel && !key) || (channel === 'all' && !platform));
+
+  useEffect(() => {
+    if (lang === 'en' || !autoTranslate) return;
+    const items: ClientTranslationItem[] = [];
+    if (board) {
+      items.push({ entity_type: 'catalog', entity_id: board.fullName ? `board:${board.id}:full` : `board:${board.id}:name` });
+      if (board.summary) items.push({ entity_type: 'catalog', entity_id: `board:${board.id}:summary` });
+      board.topics.forEach((tp, idx) => {
+        if (supportsPlatform(board, platform, tp)) {
+          items.push({ entity_type: 'catalog', entity_id: `topic:${board.id}:${idx}` });
+        }
+      });
+    }
+    for (const row of list.slice(0, 20)) {
+      items.push({ entity_type: 'thread_title', entity_id: String(row.id) });
+      items.push({ entity_type: 'thread_preview', entity_id: `${row.id}:${created ? 'first' : 'latest'}` });
+    }
+    if (items.length) void requestTranslations(items, lang);
+  }, [lang, autoTranslate, board, platform, list, created, requestTranslations]);
   const postArgs = new URLSearchParams();
   if (board) postArgs.set('topic', board.id);
   if (subject) postArgs.set('subject', subject);
@@ -636,9 +736,9 @@ function Feed({ locationKey }: { locationKey: string }) {
               className="btnlink returnlink"
             >
               <ArrowLeft size={17} />
-              Forums
+              {tr('nav_forums')}
             </Link>
-            {group && <Link className="fine" to={bySection(group.id, platform)}>{group.title}</Link>}
+            {group && <Link className="fine" to={bySection(group.id, platform)}>{tCategory(group.id, group.title)}</Link>}
           </div>
         </div>
       )}
@@ -649,29 +749,35 @@ function Feed({ locationKey }: { locationKey: string }) {
             <nav className="feed-switch" aria-label="Discussion feed">
               <Link
                 to={feedLink('latest')}
-                aria-label="Latest posts"
+                aria-label={tr('tab_latest_posts')}
                 aria-current={!trending && !following ? 'page' : undefined}
               >
                 <span>
-                  Latest<span className="posts-label"> posts</span>
+                  {lang === 'en' ? (
+                    <>
+                      Latest<span className="posts-label"> posts</span>
+                    </>
+                  ) : (
+                    tr('tab_latest_posts')
+                  )}
                   {!trending && !following && <em>.</em>}
                 </span>
               </Link>
               <Link
                 to={feedLink('trending')}
-                aria-label="Trending"
+                aria-label={tr('tab_trending')}
                 aria-current={trending ? 'page' : undefined}
               >
                 <TrendingUp size={21} aria-hidden="true" />
-                <span>Trending{trending && <em>.</em>}</span>
+                <span>{tr('tab_trending')}{trending && <em>.</em>}</span>
               </Link>
               <Link
                 to={feedLink('following')}
-                aria-label="Following"
+                aria-label={tr('tab_following')}
                 aria-current={following ? 'page' : undefined}
               >
                 <UsersRound size={20} aria-hidden="true" />
-                <span>Following{following && <em>.</em>}</span>
+                <span>{tr('tab_following')}{following && <em>.</em>}</span>
               </Link>
             </nav>
             {trending && (
@@ -702,19 +808,32 @@ function Feed({ locationKey }: { locationKey: string }) {
                   <key.icon />
                 </span>
               )}
-              {title}
+              {board && lang !== 'en'
+                ? getTranslation('catalog', board.fullName ? `board:${board.id}:full` : `board:${board.id}:name`)?.text || title
+                : title}
             </h1>
             {board?.id !== 'notice' && <NewThread params={postArgs} />}
           </div>
         )}
         {board && (
           <div className="board-subjects">
-            {board.summary && <p>{board.summary}</p>}
+            {board.summary && (
+              <p>
+                {lang !== 'en'
+                  ? getTranslation('catalog', `board:${board.id}:summary`)?.text || board.summary
+                  : board.summary}
+              </p>
+            )}
             <div role="group" aria-label={'Filter ' + title + ' by topic'}>
-              <button aria-pressed={!subject} onClick={() => change('subject', '')}>All topics</button>
-              {board.topics.filter(t => supportsPlatform(board, platform, t)).map(t => (
-                <button key={t} aria-pressed={t === subject} onClick={() => change('subject', t)}>{t}</button>
-              ))}
+              <button aria-pressed={!subject} onClick={() => change('subject', '')}>{tr('all_topics')}</button>
+              {board.topics
+                .map((tp, idx) => ({ tp, idx }))
+                .filter(({ tp }) => supportsPlatform(board, platform, tp))
+                .map(({ tp, idx }) => (
+                  <button key={tp} aria-pressed={tp === subject} onClick={() => change('subject', tp)}>
+                    {lang !== 'en' ? getTranslation('catalog', `topic:${board.id}:${idx}`)?.text || tp : tp}
+                  </button>
+                ))}
             </div>
           </div>
         )}

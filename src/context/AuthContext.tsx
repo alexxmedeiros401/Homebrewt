@@ -9,6 +9,8 @@ export interface SiteInfo {
   marketplace_live: boolean;
   registration_open: boolean;
   social_providers: ('google' | 'apple')[];
+  translation_enabled?: boolean;
+  translation_model?: string;
 }
 
 export interface AuthedUser extends UserSummary {
@@ -60,6 +62,8 @@ const DEFAULT_SITE: SiteInfo = {
   marketplace_live: false,
   registration_open: true,
   social_providers: [],
+  translation_enabled: false,
+  translation_model: 'gemini-3.5-flash-lite',
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

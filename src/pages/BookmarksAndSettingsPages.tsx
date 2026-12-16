@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Bookmark, Crown, Save, Settings } from 'lucide-react';
+import { Bell, Bookmark, Crown, Languages, Save, Settings } from 'lucide-react';
 import { apiFetch, timeAgo } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../context/TranslationContext';
+import { SUPPORTED_LANGUAGES, type LangCode } from '../../shared/languages';
 
 export function BookmarksPage() {
   const { user, openAuthModal } = useAuth();
@@ -85,6 +87,7 @@ export function BookmarksPage() {
 
 export function SettingsPage() {
   const { user, openAuthModal, refreshMe, toast } = useAuth();
+  const { lang, autoTranslate, setLang, setAutoTranslate } = useTranslation();
   const [bio, setBio] = useState(user?.bio || '');
   const [location, setLocation] = useState(user?.location || '');
   const [website, setWebsite] = useState(user?.website || '');
@@ -204,6 +207,37 @@ export function SettingsPage() {
           placeholder="Your post signature (links to your Steam game, devlog, or open-source repo)..."
           className="w-full rounded-lg border border-[#323646] bg-[#111218] p-2.5 text-xs text-white disabled:opacity-50"
         />
+      </div>
+
+      <div className="rounded-xl border border-[#c2f538]/25 bg-[#15181b] p-4 space-y-3">
+        <div className="text-xs font-black text-[#c2f538] flex items-center gap-1.5">
+          <Languages className="w-4 h-4" /> Forum Language &amp; Instant Translation
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1">Display Language</label>
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value as LangCode)}
+              className="w-full rounded-lg border border-[#323646] bg-[#111218] px-3 py-2 text-xs text-white"
+            >
+              {SUPPORTED_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.nativeName} ({l.name})
+                </option>
+              ))}
+            </select>
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-4">
+            <input
+              type="checkbox"
+              checked={autoTranslate}
+              onChange={(e) => setAutoTranslate(e.target.checked)}
+              className="accent-[#c2f538]"
+            />
+            Auto-translate threads &amp; posts (uncheck for Click-to-Translate mode)
+          </label>
+        </div>
       </div>
 
       <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">

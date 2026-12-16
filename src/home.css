@@ -274,3 +274,217 @@
   .brew .directory-home .platform { font-size: 11.5px; }
   .brew .board-cell, .brew .board-cell:has(small) { font-size: 13px; padding-inline: 6px; }
 }
+
+/* Global language switcher & inline translation controls */
+.brew .langtrigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid #30333e;
+  background: #1a1c22;
+  color: #d8dae2;
+  font-size: 13px;
+  font-weight: 620;
+}
+.brew .langtrigger:hover {
+  background: #282b34;
+  border-color: #464b5a;
+  color: #fff;
+}
+.brew .langtrigger.active {
+  border-color: rgba(194, 245, 56, 0.55);
+  background: rgba(194, 245, 56, 0.12);
+  color: var(--lime);
+}
+.brew .langtrigger .langdot {
+  display: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+.brew .lang-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.brew .lang-auto-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid #2f3340;
+  background: #15171d;
+}
+.brew .lang-auto-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.brew .lang-auto-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--txt);
+}
+.brew .lang-switch {
+  width: 44px;
+  height: 25px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid #3c4050;
+  background: #232630;
+  justify-content: flex-start;
+  flex: none;
+}
+.brew .lang-switch span {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #9aa0b0;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+.brew .lang-switch.on {
+  border-color: var(--lime);
+  background: rgba(194, 245, 56, 0.25);
+}
+.brew .lang-switch.on span {
+  transform: translateX(19px);
+  background: var(--lime);
+}
+.brew .lang-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.brew .lang-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #2d303c;
+  background: #181a21;
+  color: #e2e5ef;
+  text-align: left;
+  min-height: 48px;
+}
+.brew .lang-option:hover {
+  background: #22252f;
+  border-color: #42475a;
+  color: #fff;
+}
+.brew .lang-option.on {
+  border-color: rgba(194, 245, 56, 0.65);
+  background: rgba(194, 245, 56, 0.11);
+  color: var(--lime);
+}
+.brew .lang-option-names {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.brew .lang-option-names strong {
+  font-size: 14px;
+  font-weight: 640;
+  line-height: 1.25;
+}
+.brew .lang-option-names small {
+  font-size: 11.5px;
+  color: #9ba1b2;
+  font-weight: 450;
+}
+.brew .lang-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.brew .lang-status.ready {
+  background: rgba(194, 245, 56, 0.08);
+  border: 1px solid rgba(194, 245, 56, 0.25);
+  color: #d6f786;
+}
+.brew .lang-status.pending {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  color: #fcd34d;
+}
+.brew.lang-suggest {
+  border-bottom: 1px solid #2b2f3a;
+  background: #15181c;
+}
+.brew .lang-suggest-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 9px;
+}
+.brew .lang-suggest-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #dde1ec;
+}
+.brew .lang-suggest-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.brew .lang-suggest-go,
+.brew .lang-suggest-no {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.brew .translated-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(194, 245, 56, 0.12);
+  border: 1px solid rgba(194, 245, 56, 0.28);
+  color: #d8ff72;
+  font-size: 11px;
+  font-weight: 620;
+  vertical-align: middle;
+}
+@container site (max-width: 566px) {
+  .brew .langtrigger {
+    width: 34px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+  .brew .langtrigger .langcode {
+    display: none;
+  }
+  .brew .langtrigger.active .langdot {
+    display: block;
+  }
+  .brew .lang-grid {
+    grid-template-columns: 1fr;
+  }
+}

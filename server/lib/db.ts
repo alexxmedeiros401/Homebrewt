@@ -163,6 +163,23 @@ const identitySchema = `
   );
 `;
 
+const translationSchema = `
+  CREATE TABLE IF NOT EXISTS content_translations (
+    entity_type TEXT NOT NULL CHECK (entity_type IN ('thread_title', 'post', 'thread_preview', 'poll_question', 'poll_option', 'catalog')),
+    entity_id TEXT NOT NULL,
+    target_lang TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    source_lang TEXT NOT NULL DEFAULT 'auto',
+    same_language INTEGER NOT NULL DEFAULT 0,
+    translated_text TEXT NOT NULL,
+    model TEXT NOT NULL DEFAULT 'gemini-3.5-flash-lite',
+    char_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (entity_type, entity_id, target_lang, content_hash)
+  );
+  CREATE INDEX IF NOT EXISTS idx_translations_lookup ON content_translations(entity_type, entity_id, target_lang);
+`;
+
 export async function loadNetlifyDb(seedFn: (force?: boolean) => void): Promise<void> {
   if (!sqlJsModule) {
     const wasmBinary = resolveSqlJsWasm();
@@ -183,6 +200,7 @@ export async function loadNetlifyDb(seedFn: (force?: boolean) => void): Promise<
       sqlJsDb.exec('PRAGMA foreign_keys = ON;');
       // Existing snapshots skip seedIfEmpty/initSchema. The next write persists the new table.
       sqlJsDb.exec(identitySchema);
+      sqlJsDb.exec(translationSchema);
       lastBlobEtag = entry.etag ?? null;
       dbDirty = false;
       loadedFromBlob = true;
@@ -259,6 +277,8 @@ export function initSchema(): void {
     );
 
     ${identitySchema}
+
+    ${translationSchema}
 
     CREATE TABLE IF NOT EXISTS sessions (
       token TEXT PRIMARY KEY,

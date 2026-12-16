@@ -13,6 +13,7 @@ import threadRoutes from './routes/threads.ts';
 import communityRoutes from './routes/community.ts';
 import marketplaceRoutes from './routes/marketplace.ts';
 import adminRoutes from './routes/admin.ts';
+import translateRoutes from './routes/translate.ts';
 import seoRoutes from './routes/seo.ts';
 import { renderSsrPage } from './lib/ssr.ts';
 import { MARKETPLACE_RELEASED } from '../shared/marketplace.ts';
@@ -88,6 +89,7 @@ export function createApp() {
     });
   }
   app.use('/api/admin', adminRoutes);
+  app.use('/api/translate', translateRoutes);
   app.use('/', seoRoutes);
 
   // Serve static files locally (Netlify CDN serves dist/* directly before fallback)

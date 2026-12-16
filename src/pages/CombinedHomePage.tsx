@@ -4,6 +4,7 @@ import { ArrowRight, ChevronDown, Clock3, TrendingUp, UsersRound, X } from 'luci
 import { trendWindow, trendWindows, type Discussion } from '../../shared/discussions';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation, type ClientTranslationItem } from '../context/TranslationContext';
 import { classify, platforms, type Entry } from '../lib/directory';
 import { markSeen, readActivity } from '../lib/useDiscussions';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -38,6 +39,7 @@ export function HomePage() {
 
 function CombinedHomePage() {
   const { user, loading: authLoading } = useAuth();
+  const { lang, autoTranslate, t, requestTranslations } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const navigation = useNavigationType();
@@ -78,6 +80,15 @@ function CombinedHomePage() {
       });
     return () => controller.abort();
   }, [key, url, authLoading, attempt]);
+
+  useEffect(() => {
+    if (lang === 'en' || !autoTranslate || !entries.length) return;
+    const items: ClientTranslationItem[] = entries.map((e) => ({
+      entity_type: 'thread_title',
+      entity_id: String(e.id),
+    }));
+    void requestTranslations(items, lang);
+  }, [lang, autoTranslate, entries, requestTranslations]);
 
   useEffect(() => setRead(readActivity(user?.id)), [user?.id]);
   useLayoutEffect(() => {
@@ -147,7 +158,7 @@ function CombinedHomePage() {
         <section aria-labelledby="latest-title">
           <div className="latest-head">
             <div className="latest-title">
-              <h1 id="latest-title">Latest<em>.</em></h1>
+              <h1 id="latest-title">{t('latest_heading')}<em>.</em></h1>
               {platform && (
                 <button className="scope-tag" aria-label={'Clear ' + platform + ' filter'}
                   onClick={() => navigate(destination({ platform: '' }), { replace: true })}>
@@ -157,10 +168,10 @@ function CombinedHomePage() {
             </div>
             <nav className="latest-tabs" aria-label="Latest feed">
               <Link to={destination({ order: '' })} aria-current={!following ? 'page' : undefined}>
-                <TrendingUp size={18} /> For you
+                <TrendingUp size={18} /> {t('tab_for_you')}
               </Link>
               <Link to={destination({ order: 'following' })} aria-current={following ? 'page' : undefined}>
-                <UsersRound size={18} /> Following
+                <UsersRound size={18} /> {t('tab_following')}
               </Link>
             </nav>
             {!following && (
@@ -177,14 +188,14 @@ function CombinedHomePage() {
           {!authLoading && locked ? (
             <FollowingSignIn />
           ) : !ready ? (
-            <div className="home-notice" role="status">Loading discussions…</div>
+            <div className="home-notice" role="status">{t('loading_discussions')}</div>
           ) : feed.failed ? (
             <div className="home-notice" role="alert">
               Couldn’t load discussions. <button className="lime" onClick={refresh}>Try again</button>
             </div>
           ) : entries.length ? (
             <>
-              {feed.fallback && <p className="quiet-period">No trending threads in the {trendWindows[period].toLowerCase()}. Showing recent posts.</p>}
+              {feed.fallback && <p className="quiet-period">{lang === 'en' ? `No trending threads in the ${trendWindows[period].toLowerCase()}. Showing recent posts.` : t('quiet_period_fallback')}</p>}
               <div className="entries home-entries">
                 {entries.map(t => (
                   <DiscussionRow key={key + ':' + t.id} t={t} open={expanded.includes(t.id)}
@@ -195,7 +206,7 @@ function CombinedHomePage() {
               {(feed.more || !following) && (
                 <div className="home-more">
                   <Link to={destination({ view: 'all', order })}>
-                    {following ? 'All followed threads' : 'View all threads'} <ArrowRight size={16} />
+                    {following ? t('all_followed_threads') : t('view_all_threads')} <ArrowRight size={16} />
                   </Link>
                 </div>
               )}

@@ -23,7 +23,9 @@ import {
   GitBranch,
   History,
   Image as ImageIcon,
+  Languages,
   Layers,
+  Loader2,
   Lock,
   Mail,
   Maximize2,
@@ -42,6 +44,9 @@ import { apiFetch, formatJoinDate, formatNumber, getEmbedUrl, timeAgo } from '..
 import { usePageMeta } from '../lib/usePageMeta';
 import { SITE_NAME } from '../../shared/seo-content';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation, type ClientTranslationItem } from '../context/TranslationContext';
+import { isLikelyDifferentLanguage } from '../../shared/languages';
+import { PostTranslationStrip } from '../components/LanguageSelector';
 import { RolePill, UserAvatar, UsernameLink } from '../components/UserBadge';
 import { RichContent } from '../components/RichContent';
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
@@ -65,6 +70,19 @@ export function ThreadDetailPage() {
   const navigate=useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, openAuthModal, quotes, toggleQuote, clearQuotes, toast } = useAuth();
+  const {
+    lang,
+    langMeta,
+    autoTranslate,
+    t,
+    tCategory,
+    getTranslation,
+    isPending,
+    isShowingOriginal,
+    toggleOriginal,
+    requestTranslations,
+    translateSingle,
+  } = useTranslation();
 
   const page = Number(searchParams.get('page') || 1);
   const opOnly = searchParams.get('op_only') === '1';
@@ -146,6 +164,24 @@ export function ThreadDetailPage() {
     loadThread();
   }, [loadThread, user?.id]);
 
+  // Batch-translate thread title, all visible posts, and poll in ONE fast Gemini call when Auto-Translate is active
+  useEffect(() => {
+    if (lang === 'en' || !autoTranslate || !data?.thread) return;
+    const items: ClientTranslationItem[] = [
+      { entity_type: 'thread_title', entity_id: String(data.thread.id) },
+    ];
+    for (const p of (data.posts || []) as PostItem[]) {
+      items.push({ entity_type: 'post', entity_id: String(p.id) });
+    }
+    if (data.poll) {
+      items.push({ entity_type: 'poll_question', entity_id: String(data.poll.id) });
+      for (const opt of data.poll.options || []) {
+        items.push({ entity_type: 'poll_option', entity_id: String(opt.id) });
+      }
+    }
+    void requestTranslations(items, lang);
+  }, [lang, autoTranslate, data, requestTranslations]);
+
   useEffect(()=>{
     if(!data?.thread||loading)return;
     markSeen(data.thread,user?.id);
@@ -226,6 +262,35 @@ export function ThreadDetailPage() {
   const starter=thread.slug===guideSlug;
   const isOp = user && Number(user.id) === Number(thread.user_id);
   const isStaff = Boolean(user?.role_meta.isStaff);
+
+  const rawThreadTitle = starter ? guideTitle : String(thread.title || '');
+  const titleTranslation = getTranslation('thread_title', thread.id);
+  const titleShowOriginal = isShowingOriginal('thread_title', thread.id);
+  const titleTranslated = Boolean(titleTranslation && !titleTranslation.same_language);
+  const displayThreadTitle =
+    titleTranslated && !titleShowOriginal ? titleTranslation!.text : rawThreadTitle;
+  const titleTranslating = isPending('thread_title', thread.id);
+  const showThreadTranslateBtn =
+    lang !== 'en' || isLikelyDifferentLanguage(rawThreadTitle, lang) || titleTranslated;
+
+  const translateEntireThread = async () => {
+    if (titleTranslated) {
+      toggleOriginal('thread_title', thread.id);
+      return;
+    }
+    await translateSingle('thread_title', thread.id);
+    const items: ClientTranslationItem[] = posts.map((p) => ({
+      entity_type: 'post',
+      entity_id: String(p.id),
+    }));
+    if (poll) {
+      items.push({ entity_type: 'poll_question', entity_id: String(poll.id) });
+      for (const opt of poll.options) {
+        items.push({ entity_type: 'poll_option', entity_id: String(opt.id) });
+      }
+    }
+    if (items.length) await requestTranslations(items, lang);
+  };
 
   const openMediaById = (mediaId: number) => {
     const idx = all_media.findIndex((m) => m.id === mediaId);
@@ -417,11 +482,17 @@ export function ThreadDetailPage() {
       {location.state?.from&&<button className="backlink" onClick={()=>navigate(-1)}>← Back to {location.state.from}</button>}
       {/* Breadcrumbs */}
       <div className="flex items-center gap-1.5 text-xs text-slate-400 flex-wrap">
-        <Link to="/#forums" className="hover:text-[#c2f538]">Forums</Link>
+        <Link to="/#forums" className="hover:text-[#c2f538]">{t('nav_forums')}</Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <Link to={topic ? bySection(topic.section) : '/#forums'}>{topic?sections[topic.group].title:thread.category_name}</Link>
+        <Link to={topic ? bySection(topic.section) : '/#forums'}>
+          {topic ? tCategory(sections[topic.group].id, sections[topic.group].title) : thread.category_name}
+        </Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <Link to={topic?byTopic(topic.id):`/f/${thread.forum_slug}`} className="hover:text-[#c2f538]">{topic?.name??thread.forum_name}</Link>
+        <Link to={topic?byTopic(topic.id):`/f/${thread.forum_slug}`} className="hover:text-[#c2f538]">
+          {lang !== 'en' && topic
+            ? getTranslation('catalog', `board:${topic.id}:name`)?.text || topic.name
+            : topic?.name ?? thread.forum_name}
+        </Link>
         {topic && topic.topics.includes(thread.tags[1]) && (
           <Link to={byTopic(topic.id, '', thread.tags[1])} className="hover:text-[#c2f538]">› {thread.tags[1]}</Link>
         )}
@@ -460,7 +531,14 @@ export function ThreadDetailPage() {
           )}
         </div>
 
-        <h1 className="text-xl sm:text-2xl font-black text-white leading-snug">{starter?guideTitle:thread.title}</h1>
+        <h1 className="text-xl sm:text-2xl font-black text-white leading-snug">
+          {displayThreadTitle}
+          {titleTranslated && !titleShowOriginal && (
+            <span className="ml-2 inline-flex items-center gap-1 rounded bg-[#c2f538]/15 border border-[#c2f538]/35 px-1.5 py-0.5 text-[10px] font-bold text-[#d8ff72] align-middle">
+              <Languages className="w-3 h-3" /> {langMeta.shortCode}
+            </span>
+          )}
+        </h1>
 
         <div className="thread-info">
           {posts[0]?.post_number===1&&<Link to={'/u/'+posts[0].author.username}>{posts[0].author.username}</Link>}
@@ -536,7 +614,7 @@ export function ThreadDetailPage() {
               }`}
             >
               {thread.is_watched ? <BellOff className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
-              {thread.is_watched ? 'Watching' : 'Watch'}
+              {thread.is_watched ? t('watching') : t('watch')}
             </button>
 
             <button
@@ -555,8 +633,34 @@ export function ThreadDetailPage() {
               title="Read only OP's devlog milestones without scrolling through chatter"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              {opOnly ? 'Show all' : thread.thread_type==='devlog'?'Devlog only':'Author only'}
+              {opOnly ? t('show_all') : thread.thread_type==='devlog' ? t('devlog_only') : t('author_only')}
             </button>
+
+            {showThreadTranslateBtn && (
+              <button
+                type="button"
+                disabled={titleTranslating}
+                onClick={translateEntireThread}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                  titleTranslated && !titleShowOriginal
+                    ? 'border-[#c2f538]/50 bg-[#c2f538]/15 text-[#c2f538]'
+                    : 'border-[#333848] bg-[#1d2029] text-slate-200 hover:border-[#c2f538]/50'
+                }`}
+              >
+                {titleTranslating ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Languages className="w-3.5 h-3.5" />
+                )}
+                {titleTranslating
+                  ? t('translating')
+                  : titleTranslated
+                    ? titleShowOriginal
+                      ? t('show_translation')
+                      : t('show_original')
+                    : t('translate_thread')}
+              </button>
+            )}
 
             {posts[0]?.post_number===1&&<button type="button" aria-label={posts[0].is_bookmarked?'Remove bookmark':'Bookmark thread'} onClick={()=>handleBookmark(posts[0])} className="rounded-md border border-[#333848] bg-[#1d2029]">
              <Bookmark size={16} className={posts[0].is_bookmarked?'text-lime-300 fill-current':''}/>
@@ -584,7 +688,7 @@ export function ThreadDetailPage() {
             if(!user)return openAuthModal('login');
             replyBoxRef.current?.scrollIntoView({block:'center'});
             replyBoxRef.current?.focus({preventScroll:true});
-          }}><Reply size={17}/>Reply</button>}
+          }}><Reply size={17}/>{t('reply')}</button>}
         </div>
 
         {/* Staff Moderation Strip */}
@@ -700,7 +804,7 @@ export function ThreadDetailPage() {
         <div className="hb-card p-4 border-sky-500/30 bg-[#161922] space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-black text-white flex items-center gap-2">
-              📊 Poll: {poll.question}
+              📊 Poll: {(!titleShowOriginal && getTranslation('poll_question', poll.id)?.text) || poll.question}
             </h3>
             <span className="text-xs text-slate-400">{poll.total_votes} votes</span>
           </div>
@@ -724,7 +828,7 @@ export function ThreadDetailPage() {
                   <div className="relative flex items-center justify-between text-xs">
                     <span className="font-semibold text-white flex items-center gap-1.5">
                       {voted && <CheckCircle2 className="w-3.5 h-3.5 text-[#c2f538]" />}
-                      {opt.label}
+                      {(!titleShowOriginal && getTranslation('poll_option', opt.id)?.text) || opt.label}
                     </span>
                     <span className="font-mono font-bold text-slate-300">
                       {opt.pct}% ({opt.votes})
@@ -845,6 +949,16 @@ export function ThreadDetailPage() {
           const isPostOp = Number(post.user_id) === Number(thread.user_id);
           const isQuoted = quotes.some((q) => q.postId === post.id);
           const totalReactions = Object.values(post.reactions).reduce((a, b) => a + b, 0);
+          const postTr = getTranslation('post', post.id);
+          const postTranslated = Boolean(postTr && !postTr.same_language);
+          const postPending = isPending('post', post.id);
+          const postShowOrig = isShowingOriginal('post', post.id);
+          const postDisplayContent = postTranslated && !postShowOrig ? postTr!.text : post.content;
+          const showPostTranslate =
+            lang !== 'en' ||
+            isLikelyDifferentLanguage(post.content, lang) ||
+            postTranslated ||
+            postPending;
 
           return (
             <article
@@ -999,11 +1113,27 @@ export function ThreadDetailPage() {
 
                 {/* Post Content + Media + Blueprints */}
                 <div className="p-4 sm:p-5 space-y-4">
+                  {showPostTranslate && (
+                    <PostTranslationStrip
+                      translated={postTranslated}
+                      pending={postPending}
+                      showingOriginal={postShowOrig}
+                      sourceLang={postTr?.source_lang}
+                      targetLang={lang}
+                      onTranslate={() => {
+                        void translateSingle('post', post.id);
+                        if (post.post_number === 1) {
+                          void translateSingle('thread_title', thread.id);
+                        }
+                      }}
+                      onToggleOriginal={() => toggleOriginal('post', post.id)}
+                    />
+                  )}
                   {starter && post.post_number===1 ? <>
                    <StarterGuide/>
                    <details className="mt-5"><summary className="cursor-pointer text-sm font-semibold text-lime-300">Original welcome post & community rules</summary>
-                    <RichContent content={post.content}/>
-                   </details></>:<RichContent content={post.content} />}
+                    <RichContent content={postDisplayContent}/>
+                   </details></>:<RichContent content={postDisplayContent} />}
 
                   {/* Rich Inline Media (Images, Videos, Interactive Before/After Sliders, Embeds!) */}
                   {post.media.length > 0 && (
@@ -1253,7 +1383,7 @@ export function ThreadDetailPage() {
         <form onSubmit={handlePostReply} className="hb-card p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <h3 className="text-sm font-black text-white flex items-center gap-2">
-              <ThumbsUp className="w-4 h-4 text-[#c2f538]" /> Quick Reply
+              <ThumbsUp className="w-4 h-4 text-[#c2f538]" /> {t('quick_reply')}
             </h3>
             <div className="flex items-center gap-1.5 flex-wrap">
               {quotes.length > 0 && (
@@ -1387,7 +1517,7 @@ export function ThreadDetailPage() {
                 disabled={postingReply}
                 className="inline-flex items-center gap-2 rounded-lg bg-[#c2f538] px-5 py-2.5 text-xs font-black text-[#141518] hover:bg-[#d2ff57] disabled:opacity-50 cursor-pointer"
               >
-                <Send className="w-3.5 h-3.5" /> {postingReply ? 'Posting...' : 'Post Reply'}
+                <Send className="w-3.5 h-3.5" /> {postingReply ? 'Posting...' : t('post_reply')}
               </button>
             ) : (
               <button
@@ -1395,7 +1525,7 @@ export function ThreadDetailPage() {
                 onClick={() => openAuthModal('login')}
                 className="rounded-lg bg-[#c2f538] px-5 py-2.5 text-xs font-black text-[#141518] cursor-pointer"
               >
-                Log In to Reply
+                {t('log_in_to_reply')}
               </button>
             )}
           </div>
