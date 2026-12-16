@@ -194,8 +194,91 @@ function sprite(src: string, palette: Record<string, string>) {
 const artTiles = art.map((a) =>
   sprite(a, { a: '#60792a', b: '#95c22d', c: '#c5fa48', p: '#fcffce', e: '#202d12' }),
 );
-export function Tile({ i }: { i: number }) {
-  return <span className="pixel">{artTiles[i]}</span>;
+const extraPalette = { h: '#d3ff76', l: '#bdf348', i: '#e5ff90', s: '#8ebc2c', d: '#465f1c' };
+const extraTiles: Record<string, React.ReactNode> = {
+  code: sprite(`......hhh.......
+......hhl.......
+.......l........
+...hhhhhhhhh....
+..hllllllllll...
+.llhhhhhhhhhll..
+.slldddddddlls..
+hslldhhddhhdlslh
+lslldhhddhhdlsl
+lslldllddlldlsl
+.slllddddddlls..
+.slllhhhhhllls..
+..sllllllllls...
+...sssssssss....
+....lll..lll....
+................`, extraPalette),
+  palette: sprite(`......hhhhhh....
+....hhllllllhh..
+...hhlllddllllh.
+..hlldllddlddlls
+.hllddlllldddlls
+.hlillllllllldls
+hllldddlllllddls
+hllddddsllllllls
+hllddddslllllls.
+hlllddlllllllss.
+.lllllllllsss...
+.slllllllls.....
+..slllllllls....
+...sslllllls....
+.....ssssss.....
+................`, extraPalette),
+  music: sprite(`................
+.............hh.
+..........hhhhh.
+.......hhhlllll.
+.....hhllllllls.
+.....lllllss.ll.
+.....llss....ll.
+.....ll......ll.
+.....ll....hhll.
+.....ll...hllll.
+...hhll...lllls.
+..hllll...ssss..
+.llllls.........
+.lllls..........
+..sss...........
+................`, extraPalette),
+  mind: sprite(`................
+....hhh..hhh....
+...hhll..lllh...
+..hhhll..llllh..
+.hlllll..llsllh.
+.hlssll..lslllh.
+.hlllsl..llslsh.
+hlllsll..lllssls
+hlsllll..lllslls
+.hllsll..llllls.
+..lllsl..lssls..
+..sllll..llls...
+...slll..lls....
+....sss..ss.....
+................
+................`, extraPalette),
+  growth: sprite(`................
+..........hhhhh.
+..........lllll.
+............lll.
+.........hhll.l.
+........hlll..l.
+...hhh.hlll...s.
+..hllllllll.....
+.hll..lll...hl..
+.ll....l....ll..
+.s.......hl.ll..
+......hl.ll.ll..
+...hl.ll.ll.ll..
+...ll.ll.ll.ll..
+...ss.ss.ss.ss..
+................`, extraPalette),
+};
+export function Tile({ i }: { i: number | string }) {
+  return <span className="pixel">{typeof i === 'number' ? artTiles[i] : extraTiles[i]}</span>;
 }
 
 const portraits = colors.map(([bg, b, c], i) => {

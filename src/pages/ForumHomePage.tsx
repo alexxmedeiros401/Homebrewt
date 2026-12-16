@@ -34,7 +34,9 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { byTopic, channels, platforms, sections, topics, type Entry } from '../lib/directory';
+import {
+  boardById, bySection, byTopic, channels, forumsPath, inBoard, platforms, sections, supportsPlatform, topics, type Entry,
+} from '../lib/directory';
 import { markSeen, readActivity, useDiscussions } from '../lib/useDiscussions';
 import { apiFetch, timeAgo } from '../lib/api';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -79,7 +81,7 @@ function feedTop() {
   return sticky?.getBoundingClientRect().bottom ?? 0;
 }
 
-function DiscussionRow({
+export function DiscussionRow({
   t,
   open,
   seen,
@@ -87,6 +89,7 @@ function DiscussionRow({
   onToggle,
   created,
   from,
+  summary,
 }: {
   t: Entry;
   open: boolean;
@@ -95,13 +98,15 @@ function DiscussionRow({
   onToggle: () => void;
   created: boolean;
   from: string;
+  summary?: { platform: string; refresh: () => void };
 }) {
   const { user, openAuthModal, toast } = useAuth();
   const [saved, setSaved] = useState(t.saved);
   const [saving, setSaving] = useState(false);
+  const [changingFollow, setChangingFollow] = useState(false);
   const [media, setMedia] = useState<number | null>(null);
-  const who = created ? t.author : t.latest_author;
-  const avatar = created ? t.avatar : t.latest_avatar;
+  const who = summary || created ? t.author : t.latest_author;
+  const avatar = summary || created ? t.avatar : t.latest_avatar;
   const shot =
     t.media.find((m) => m.thumbnail_url || m.media_type === 'image' || m.media_type === 'before_after') ??
     t.media[0];
@@ -109,9 +114,23 @@ function DiscussionRow({
     shot?.thumbnail_url ||
     (shot?.media_type === 'image' || shot?.media_type === 'before_after' ? shot.url : null);
   const title = threadPath(t);
-  const board = t.topic ? byTopic(t.topic.id) : '/f/' + t.forum_slug;
+  const board = t.topic ? byTopic(t.topic.id, summary?.platform) : '/f/' + t.forum_slug;
   const ranked = t.recent_repliers !== undefined;
   const dest = title + '?page=' + Math.ceil(t.last_number / 15) + '#post-' + t.last_number;
+  async function follow() {
+    if (!user) return openAuthModal('login');
+    if (changingFollow) return;
+    setChangingFollow(true);
+    try {
+      const res = await apiFetch('/api/users/' + encodeURIComponent(t.author) + '/follow', { method: 'POST', body: '{}' });
+      toast((res.following ? 'Following ' : 'Unfollowed ') + t.author, 'success');
+      summary?.refresh();
+    } catch {
+      toast('Could not update Following.', 'error');
+    } finally {
+      setChangingFollow(false);
+    }
+  }
   async function save() {
     if (!user) return openAuthModal('login');
     if (saving) return;
@@ -174,7 +193,13 @@ function DiscussionRow({
               {t.topic?.name ?? t.forum_name}
             </Link>
             <i className="dot" />
-            {ranked ? (
+            {summary ? (
+              <>
+                <span className="home-author">{t.author}</span>
+                <i className="dot" />
+                <time>{stamp(t.last_post_at)}</time>
+              </>
+            ) : ranked ? (
               <Link
                 className="trend-stats"
                 to={dest}
@@ -228,6 +253,13 @@ function DiscussionRow({
             )}
           </button>
         )}
+        {summary && (
+          <Link className="home-stats" to={dest} onClick={onRead} state={{ from }}
+            aria-label={t.reply_count + ' replies and ' + (t.reaction_count || 0) + ' reactions. Go to latest post'}>
+            <span><MessageSquare size={15} />{t.reply_count}</span>
+            <span><Heart size={15} />{t.reaction_count || 0}</span>
+          </Link>
+        )}
         <div className="quicktools">
           <button
             className={'savequick ' + (saved ? 'kept' : '')}
@@ -271,6 +303,16 @@ function DiscussionRow({
           {t.reply_count > 0 &&
             preview(t.latest_author, t.latest_avatar, t.last_post_at, 'Latest reply', t.latest)}
           <div className="peekactions">
+            {summary && user?.username !== t.author && (
+              <button className="textbtn" disabled={changingFollow} aria-pressed={t.following_author} onClick={follow}>
+                <UsersRound size={16} /> {t.following_author ? 'Unfollow ' : 'Follow '}{t.author}
+              </button>
+            )}
+            {summary && (
+              <button className="textbtn" onClick={save} disabled={saving} aria-pressed={saved}>
+                <Bookmark size={16} /> {saved ? 'Saved' : 'Save'}
+              </button>
+            )}
             <Link className="secondary sm" to={title} state={{ from }}>
               Open thread <ArrowRight size={16} />
             </Link>
@@ -302,7 +344,7 @@ export function ForumHomePage() {
   return <Feed key={location.key + '-' + (user?.id ?? 0)} locationKey={location.key} />;
 }
 
-function FollowingSignIn() {
+export function FollowingSignIn() {
   const { openAuthModal, site } = useAuth();
   return (
     <div className="following-login">
@@ -356,13 +398,15 @@ function Feed({ locationKey }: { locationKey: string }) {
   const pos = useRef(previous?.scroll ?? 0);
   const boundary = useRef<HTMLDivElement>(null);
   const key = channel ? channels.find((c) => c.id === channel) : undefined;
-  const board = topics.find((t) => t.id === topic);
+  const board = boardById(topic);
   const p = params.get('platform') || '';
-  const platform = platforms.includes(p) ? p : '';
+  const platform = platforms.includes(p) && (!board || supportsPlatform(board, p)) ? p : '';
+  const subject = board?.topics.find(t => params.get('subject') === t && supportsPlatform(board, platform, t));
+  const boardFilter = boardById(params.get('board'));
   const lane = params.get('lane') || '';
   const created = params.get('order') === 'newest';
   const feedTitle = following ? 'Following' : trending ? 'Trending' : created ? 'New threads' : 'Latest posts';
-  const title = board?.name || key?.label || (channel === 'all' ? platform + ' games' : feedTitle);
+  const title = board?.fullName || board?.name || key?.label || (channel === 'all' ? platform + ' games' : feedTitle);
   usePageMeta({
     title: following ? `Following | ${SITE_NAME}` : trending
       ? `Trending · ${trendWindows[period]} | ${SITE_NAME}`
@@ -381,14 +425,15 @@ function Feed({ locationKey }: { locationKey: string }) {
   const hasChannel = !!channel && channel !== 'all';
   const visible = entries
     .filter((t) => {
-      if (topic && t.topic?.id !== topic) return false;
+      if (board && !inBoard(t, board)) return false;
+      if (subject && !t.tags.includes(subject)) return false;
       if (hasChannel && !t.channels.includes(channel!)) return false;
       if (platform && !t.platforms.includes(platform)) return false;
       if (lane === 'Unread' && initialRead[t.id] === t.last_post_at) return false;
       if (lane === 'Unanswered' && t.reply_count) return false;
       if (lane === 'Media' && !t.media.length) return false;
       if (params.has('solved') && !t.is_solved) return false;
-      if (params.get('board') && t.topic?.id !== params.get('board')) return false;
+      if (boardFilter && !inBoard(t, boardFilter)) return false;
       if (params.get('section') && t.topic?.group !== Number(params.get('section'))) return false;
       if (params.get('engine') && !t.channels.includes(params.get('engine')!)) return false;
       if (params.get('store') && !t.channels.includes(params.get('store')!)) return false;
@@ -405,6 +450,7 @@ function Feed({ locationKey }: { locationKey: string }) {
   const noMatch = !!((topic && !board) || (hasChannel && !key) || (channel === 'all' && !platform));
   const postArgs = new URLSearchParams();
   if (board) postArgs.set('topic', board.id);
+  if (subject) postArgs.set('subject', subject);
   if (platform) postArgs.set('platform', platform);
   if (key) postArgs.set(key.type === 'outlets' ? 'store' : 'engine', key.id);
   for (const k of ['store', 'engine']) if (params.get(k)) postArgs.set(k, params.get(k)!);
@@ -586,13 +632,13 @@ function Feed({ locationKey }: { locationKey: string }) {
         <div className="returnbar">
           <div className="inset">
             <Link
-              to={'/boards' + (platform ? '?platform=' + platform : group ? '?section=' + board?.group : '')}
+              to={forumsPath(platform, group?.id)}
               className="btnlink returnlink"
             >
               <ArrowLeft size={17} />
-              Back to All boards
+              Forums
             </Link>
-            {group && <span className="fine">{group.title}</span>}
+            {group && <Link className="fine" to={bySection(group.id, platform)}>{group.title}</Link>}
           </div>
         </div>
       )}
@@ -659,6 +705,17 @@ function Feed({ locationKey }: { locationKey: string }) {
               {title}
             </h1>
             {board?.id !== 'notice' && <NewThread params={postArgs} />}
+          </div>
+        )}
+        {board && (
+          <div className="board-subjects">
+            {board.summary && <p>{board.summary}</p>}
+            <div role="group" aria-label={'Filter ' + title + ' by topic'}>
+              <button aria-pressed={!subject} onClick={() => change('subject', '')}>All topics</button>
+              {board.topics.filter(t => supportsPlatform(board, platform, t)).map(t => (
+                <button key={t} aria-pressed={t === subject} onClick={() => change('subject', t)}>{t}</button>
+              ))}
+            </div>
           </div>
         )}
         {key && key.platforms.length > 1 && (
@@ -742,7 +799,7 @@ function Feed({ locationKey }: { locationKey: string }) {
             ) : (
               <>
                 <p>Ask a question, share a build or show what you’ve tried.</p>
-                <NewThread params={postArgs} />
+                {board?.id !== 'notice' && <NewThread params={postArgs} />}
               </>
             )}
           </div>
@@ -896,7 +953,7 @@ function Feed({ locationKey }: { locationKey: string }) {
                 Platform
                 <select name="platform" defaultValue={platform}>
                   <option value="">All platforms</option>
-                  {options(platforms)}
+                  {options(board?.platforms || platforms)}
                 </select>
               </label>
               {['engine', 'store'].map((k) => (

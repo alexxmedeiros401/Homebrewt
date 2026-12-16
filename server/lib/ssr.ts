@@ -2,9 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Request, Response } from 'express';
 import { queryAll, queryOne, safeJsonParse } from './db.ts';
-import { publicDescription, publicPost, visibleForums } from './visibility.ts';
+import { publicDescription, publicPost, readableForumIds, visibleForums } from './visibility.ts';
 import { MARKETPLACE_RELEASED } from '../../shared/marketplace.ts';
-import { trendWindow, trendWindows, type TrendWindow } from '../../shared/discussions.ts';
+import { trendWindow, trendWindows } from '../../shared/discussions.ts';
+import { forumMap, platforms, supportsPlatform } from '../../shared/forum-map.ts';
+import { boardById } from '../../shared/board-routing.ts';
+import { homeIndex } from './home.ts';
 import { trendingJoin, trendingOrder } from './trending.ts';
 import {
   AGENT_RULES,
@@ -165,7 +168,7 @@ function wrapSsrShell(innerHtml: string): string {
     <a href="/" style="color:#ccff4a;font-weight:900;text-decoration:none;font-size:18px">Homebrewt.com</a>
     <nav aria-label="Primary navigation" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:14px;font-size:14px">
       <a href="/" style="color:#cbd5e1">Latest</a>
-      <a href="/boards" style="color:#cbd5e1">All Boards</a>
+      <a href="/#forums" style="color:#cbd5e1">Forums</a>
       <a href="/guides" style="color:#cbd5e1">Guides</a>
       <a href="/rules" style="color:#cbd5e1">Agent Rules</a>
       <a href="/tools" style="color:#cbd5e1">AI Tools</a>
@@ -182,19 +185,43 @@ function wrapSsrShell(innerHtml: string): string {
 </div>`;
 }
 
-function renderHomePayload(period?: TrendWindow): PageSeoPayload {
-  const threads = queryAll<Record<string, any>>(
-    `SELECT t.title, t.slug, t.reply_count, t.created_at, t.last_post_at, t.engine,
+function directoryHtml(platform: string, category?: string) {
+  const scope = platform ? '?platform=' + platform : '';
+  return forumMap.filter(s => !category || s.id === category).map(s => {
+    const boards = s.boards.filter(b => supportsPlatform(b, platform));
+    const links = boards.map(b => `<li><a href="/boards/${b.id}${scope}">${escapeHtml(b.name)}</a></li>`);
+    return `<section id="group-${s.id}"><h3><a href="/boards/category/${s.id}${scope}">${escapeHtml(s.title)}</a></h3>
+      <ul>${links.slice(0, 12).join('')}</ul>
+      ${links.length > 12 ? '<details><summary>Show more</summary><ul>' + links.slice(12).join('') + '</ul></details>' : ''}
+    </section>`;
+  }).join('');
+}
+
+function renderHomePayload(req: Request): PageSeoPayload {
+  const platform = platforms.find(p => p === req.query.platform) || '';
+  const period = trendWindow(req.query.window);
+  const following = req.query.order === 'following';
+  const combined = req.query.view !== 'all' && !['latest', 'newest'].includes(String(req.query.order));
+  const trending = req.query.order === 'trending';
+  // The cacheable page never embeds private Following results, even with a session.
+  const ids = combined && !following
+    ? homeIndex(readableForumIds('guest'), platform, period).page.map(row => row.id)
+    : undefined;
+  const threads = following || ids?.length === 0 ? [] : queryAll<Record<string, any>>(
+    `SELECT t.id, t.title, t.slug, t.reply_count, t.created_at, t.last_post_at, t.engine,
             f.name as forum_name, f.slug as forum_slug, u.username as author_username,
             (SELECT content FROM posts WHERE thread_id = t.id ORDER BY post_number ASC LIMIT 1) as first_post
      FROM threads t
      JOIN ${visibleForums} f ON f.id = t.forum_id
      JOIN categories c ON c.id = f.category_id
      JOIN users u ON u.id = t.user_id
-     ${period ? trendingJoin(period) : ''}
+     ${!combined && trending ? trendingJoin(period) : ''}
      WHERE f.min_role_read = 'guest' AND c.min_role_read = 'guest'
-     ORDER BY ${period ? trendingOrder : 't.last_post_at DESC'} LIMIT 20`,
+     ${ids ? 'AND t.id IN (' + ids.map(() => '?').join(',') + ')' : ''}
+     ORDER BY ${!combined && trending ? trendingOrder : 't.last_post_at DESC'} LIMIT 20`,
+    ...(ids ?? []),
   );
+  if (ids) threads.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 
   const threadListHtml = threads
     .map(
@@ -216,7 +243,7 @@ function renderHomePayload(period?: TrendWindow): PageSeoPayload {
 
   return {
     status: 200,
-    title: period ? `Trending · ${trendWindows[period]} | ${SITE_NAME}` : BRAND_TITLE,
+    title: following ? `Following | ${SITE_NAME}` : trending ? `Trending · ${trendWindows[period]} | ${SITE_NAME}` : BRAND_TITLE,
     description: BRAND_DESCRIPTION,
     canonical: `${SITE_URL}/`,
     robots: 'index, follow',
@@ -239,7 +266,11 @@ function renderHomePayload(period?: TrendWindow): PageSeoPayload {
     ssrHtml: wrapSsrShell(`
       <h1>${escapeHtml(BRAND_TITLE)}</h1>
       <p>${escapeHtml(BRAND_DESCRIPTION)}</p>
-      <section><h2>${period ? 'Trending · ' + trendWindows[period] : 'Latest AI Game Dev &amp; Vibe Coding Discussions'}</h2>${threadListHtml || '<p>No discussions in this period.</p>'}</section>
+      <section><h2>Latest.</h2>
+        <nav><a href="/">For you</a> · <a href="/?order=following">Following</a></nav>
+        ${following ? '<p>Sign in to see your feed.</p>' : threadListHtml || '<p>No discussions in this period.</p>'}
+      </section>
+      ${combined ? '<section id="forums"><h2>Forums.</h2>' + directoryHtml(platform) + '</section>' : ''}
       <section><h2>Flagship Vibe Coding &amp; MCP Guides</h2><ul>${guidesHtml}</ul></section>
       <section><h2>Game Engine CLAUDE.md, .cursorrules &amp; MCP Configs</h2><ul>${rulesHtml}</ul></section>
     `),
@@ -1140,7 +1171,7 @@ function resolvePagePayload(req: Request): PageSeoPayload {
     return { status: 302, redirectTo: '/', title: BRAND_TITLE, description: BRAND_DESCRIPTION, canonical: `${SITE_URL}/`, robots: 'noindex', ssrHtml: '' };
   }
 
-  if (cleanPath === '/') return renderHomePayload(req.query.order === 'trending' ? trendWindow(req.query.window) : undefined);
+  if (cleanPath === '/') return renderHomePayload(req);
   if (cleanPath === '/about') return renderAboutPayload();
   if (cleanPath === '/tools') return renderToolsIndexPayload();
   if (cleanPath === '/blueprints') return renderBlueprintsIndexPayload();
@@ -1149,7 +1180,14 @@ function resolvePagePayload(req: Request): PageSeoPayload {
   if (cleanPath === '/benchmarks') return renderBenchmarksIndexPayload();
 
   if (cleanPath === '/boards' || cleanPath.startsWith('/boards/') || cleanPath.startsWith('/explore/')) {
-    const label = cleanPath === '/boards' ? 'All AI Game Dev Boards & Engine Hubs' : `Explore ${cleanPath.split('/').pop()} — AI Game Dev Discussions`;
+    const slug = cleanPath.split('/').pop();
+    const category = cleanPath.startsWith('/boards/category/') ? forumMap.find(s => s.id === slug) : undefined;
+    const board = category ? undefined : boardById(slug);
+    const label = cleanPath === '/boards' ? 'Forums' : category?.title || board?.fullName || board?.name || 'Explore AI Game Dev Discussions';
+    const platform = platforms.find(p => p === req.query.platform) || '';
+    const links = category || cleanPath === '/boards' ? directoryHtml(platform, category?.id) :
+      board?.topics.filter(t => supportsPlatform(board, platform, t)).map(t =>
+        `<li><a href="/boards/${board.id}?subject=${encodeURIComponent(t)}${platform ? '&amp;platform=' + platform : ''}">${escapeHtml(t)}</a></li>`).join('') || '';
     return {
       status: 200,
       title: `${label} — ${SITE_NAME}`,
@@ -1158,7 +1196,7 @@ function resolvePagePayload(req: Request): PageSeoPayload {
       robots: 'index, follow',
       ogImage: ogImageUrl(label, 'Browse boards by engine, platform & workflow', 'DIRECTORY'),
       jsonLd: { '@context': 'https://schema.org', '@graph': organizationGraphNodes() },
-      ssrHtml: wrapSsrShell(`<h1>${escapeHtml(label)}</h1><p>Explore AI game development and vibe coding discussions organized by engine, platform, and workflow.</p>`),
+      ssrHtml: wrapSsrShell(`<h1>${escapeHtml(label)}</h1><p>${escapeHtml(category?.description || board?.summary || 'Explore AI game development discussions by engine, platform and workflow.')}</p>${board ? '<ul>' + links + '</ul>' : links}`),
     };
   }
 

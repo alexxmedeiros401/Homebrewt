@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StarterGuide } from '../components/StarterGuide';
 import { guideSlug, guideTitle } from '../../shared/discussions';
-import { topicFor, sections, byTopic, channels, platforms, hubURL } from '../lib/directory';
+import { topicFor, sections, bySection, byTopic, channels, platforms, hubURL } from '../lib/directory';
 import { markSeen } from '../lib/useDiscussions';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -417,11 +417,14 @@ export function ThreadDetailPage() {
       {location.state?.from&&<button className="backlink" onClick={()=>navigate(-1)}>← Back to {location.state.from}</button>}
       {/* Breadcrumbs */}
       <div className="flex items-center gap-1.5 text-xs text-slate-400 flex-wrap">
-        <Link to="/" className="hover:text-[#c2f538]">Forums</Link>
+        <Link to="/#forums" className="hover:text-[#c2f538]">Forums</Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <Link to="/boards">{topic?sections[topic.group].title:thread.category_name}</Link>
+        <Link to={topic ? bySection(topic.section) : '/#forums'}>{topic?sections[topic.group].title:thread.category_name}</Link>
         <ChevronRight className="w-3.5 h-3.5" />
         <Link to={topic?byTopic(topic.id):`/f/${thread.forum_slug}`} className="hover:text-[#c2f538]">{topic?.name??thread.forum_name}</Link>
+        {topic && topic.topics.includes(thread.tags[1]) && (
+          <Link to={byTopic(topic.id, '', thread.tags[1])} className="hover:text-[#c2f538]">› {thread.tags[1]}</Link>
+        )}
       </div>
 
       {/* Thread Header Card */}

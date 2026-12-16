@@ -24,5 +24,5 @@ export function trendingJoin(period: TrendWindow) {
   ) trend ON trend.thread_id = t.id`;
 }
 
-export const trendingOrder =
-  '(3 * trend.repliers + trend.reactors) DESC, trend.last_activity DESC, t.id DESC';
+export const engagementOrder = '(3 * trend.repliers + trend.reactors) DESC, trend.last_activity DESC';
+export const trendingOrder = engagementOrder + ', t.id DESC';

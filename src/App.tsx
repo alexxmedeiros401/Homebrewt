@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { ForumHomePage } from './pages/ForumHomePage';
+import { HomePage } from './pages/CombinedHomePage';
 import { BoardsPage } from './pages/BoardsPage';
 import { guidePath } from './lib/directory';
 import { ForumBoardPage } from './pages/ForumBoardPage';
@@ -56,8 +57,9 @@ export default function App() {
       <AuthProvider>
         <Layout>
           <Routes>
-            <Route path="/" element={<ForumHomePage />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/boards" element={<BoardsPage />} />
+            <Route path="/boards/category/:category" element={<BoardsPage />} />
             <Route path="/boards/:topic" element={<ForumHomePage />} />
             <Route path="/explore/:channel" element={<ForumHomePage />} />
             <Route path="/start" element={<Navigate to={guidePath} replace />} />

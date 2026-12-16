@@ -10,6 +10,8 @@ import {
   channels,
   platforms,
   platformIcons,
+  boardById,
+  supportsPlatform,
   forumFor,
   suggestTopic,
 } from '../lib/directory';
@@ -23,12 +25,15 @@ export function NewThreadPage() {
 
   const [forums, setForums] = useState<ForumNode[]>([]);
   const [loadError, setLoadError] = useState(false);
-  const initial = topics.find((t) => t.id === searchParams.get('topic'));
+  const initial = boardById(searchParams.get('topic'));
+  const initialSubject = initial?.topics.find(t => searchParams.get('subject') === t) || '';
+  const [subject, setSubject] = useState(initialSubject);
   const [section, setSection] = useState(initial ? String(initial.group) : '');
   const [topic, setTopic] = useState(initial?.id || '');
-  const [devices, chooseDevices] = useState(platforms.filter((p) => searchParams.get('platform') === p));
+  const [devices, chooseDevices] = useState(platforms.filter(p =>
+    searchParams.get('platform') === p && (!initial || supportsPlatform(initial, p, initialSubject))));
   const [store, chooseStore] = useState(
-    channels.find((c) => c.type === 'outlets' && c.id === searchParams.get('store'))?.name || '',
+    channels.find(c => c.type === 'outlets' && c.id === (searchParams.get('store') || initial?.id))?.name || '',
   );
   const [prefixes, setPrefixes] = useState<any[]>([]);
   const [forumId, setForumId] = useState(searchParams.get('forum') || '');
@@ -41,7 +46,7 @@ export function NewThreadPage() {
   const [previewMode, setPreviewMode] = useState(false);
 
   const [engine, setEngine] = useState(
-    channels.find((c) => c.id === searchParams.get('engine') && c.type !== 'outlets')?.name || '',
+    channels.find(c => c.type !== 'outlets' && c.id === (searchParams.get('engine') || initial?.id))?.name || '',
   );
   const [aiStackInput, setAiStackInput] = useState('');
   const [tagsInput, setTagsInput] = useState('');
@@ -101,9 +106,18 @@ export function NewThreadPage() {
   );
   const chooseTopic = (id: string) => {
     setTopic(id);
+    setSubject('');
     setForumId('');
     const t = topics.find((b) => b.id === id);
-    if (t) setSection(String(t.group));
+    if (t) {
+      setSection(String(t.group));
+      chooseDevices(devices.filter(p => supportsPlatform(t, p)));
+    }
+    const channel = channels.find(c => c.id === id);
+    if (channel?.type === 'outlets') chooseStore(channel.name);
+    else if (channel) setEngine(channel.name);
+    if (selected?.section === 'distribution' && channel?.type !== 'outlets') chooseStore('');
+    if (selected?.section === 'engines' && t?.section !== 'engines') setEngine('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -123,11 +137,11 @@ export function NewThreadPage() {
     }
     const tags = [
       ...new Set(
-        [selected?.name, ...devices, store, ...tagsInput.split(',').map((s) => s.trim())].filter(Boolean),
+        [selected?.name, subject, ...devices, store, ...tagsInput.split(',').map((s) => s.trim())].filter(Boolean),
       ),
     ];
     if (tags.length > 8) {
-      toast('Use up to eight tags, including your board, platforms and store.', 'error');
+      toast('Use up to eight tags, including your board, topic, platforms and store.', 'error');
       return;
     }
     setSubmitting(true);
@@ -231,18 +245,17 @@ export function NewThreadPage() {
         )}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label className="field-label">
-            Topic
+            Category
             <select
-              aria-label="Topic"
+              aria-label="Category"
               required
               value={forumId ? 'extra' : section}
               onChange={(e) => {
                 setSection(e.target.value);
-                setTopic('');
-                setForumId('');
+                chooseTopic('');
               }}
             >
-              <option value="">Choose a section</option>
+              <option value="">Choose a category</option>
               {sections.map((s, i) => (
                 <option key={s.title} value={i}>
                   {s.title}
@@ -274,6 +287,7 @@ export function NewThreadPage() {
                   .filter(
                     (t) =>
                       (section === '' || t.group === Number(section)) &&
+                      (!devices.length || devices.some(p => supportsPlatform(t, p))) &&
                       (t.id !== 'notice' || user?.role_meta.isStaff),
                   )
                   .map((b) => (
@@ -302,6 +316,17 @@ export function NewThreadPage() {
           </div>
         </div>
 
+        {selected && (
+          <label className="field-label">
+            Topic in {selected.name}
+            <select aria-label="Topic" value={subject} onChange={e => setSubject(e.target.value)}>
+              <option value="">General discussion</option>
+              {selected.topics.filter(t => devices.every(p => supportsPlatform(selected, p, t))).map(t => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="brew post-devices">
           <div className="entry">
             <div className="postplatform" role="group" aria-label="Platforms">
@@ -310,6 +335,7 @@ export function NewThreadPage() {
               </span>
               <div>
                 {platforms.map((p, i) => {
+                  if (selected && !supportsPlatform(selected, p, subject)) return null;
                   const Icon = platformIcons[i + 1],
                     active = devices.includes(p);
                   return (
@@ -338,7 +364,7 @@ export function NewThreadPage() {
           >
             <option value="">Optional</option>
             {channels
-              .filter((c) => c.type === 'outlets')
+              .filter((c) => c.type === 'outlets' && (store === c.name || !devices.length || devices.some(p => c.platforms.includes(p))))
               .map((c) => (
                 <option key={c.id} value={c.name}>
                   {c.label}
@@ -359,7 +385,7 @@ export function NewThreadPage() {
             >
               <option value="">Any engine</option>
               {channels
-                .filter((c) => c.type !== 'outlets')
+                .filter((c) => c.type !== 'outlets' && (engine === c.name || !devices.length || devices.some(p => c.platforms.includes(p))))
                 .map((c) => (
                   <option key={c.id}>{c.name}</option>
                 ))}

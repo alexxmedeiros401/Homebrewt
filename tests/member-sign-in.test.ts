@@ -200,6 +200,13 @@ if (!process.env.HB_MEMBER_FIXTURE) {
   await request('/api/users/google_dev/follow', sessions.apple, {});
   assert.deepEqual(await feed(sessions.google), [1]);
   assert.deepEqual(await feed(sessions.apple), [3]);
+  const homeFollowing = '/api/discussions?home=1&order=following';
+  assert.equal((await request(homeFollowing)).status, 401);
+  const privateHome = (await request(homeFollowing, sessions.google)).json();
+  assert.deepEqual(privateHome.threads.map((t: { id: number }) => t.id), [1]);
+  assert.equal(privateHome.threads[0].following_author, true);
+  assert.equal(privateHome.counts.unity, 2);
+  assert.equal((await request(homeFollowing, sessions.apple)).json().threads[0].id, 3);
   await request('/api/users/Author/follow', sessions.google, {});
   assert.deepEqual(await feed(sessions.google), []);
   setSetting('registration_open', 'false');

@@ -43,7 +43,7 @@ if (!process.env.HB_TREND_FIXTURE) {
     assert.equal(result.statusCode, 200, result.body);
     return result.body;
   }
-  async function feed(query = ''): Promise<{ threads: Discussion[]; more: boolean }> {
+  async function feed(query = ''): Promise<{ threads: Discussion[]; more: boolean; fallback?: boolean }> {
     return JSON.parse(await get('/api/discussions?order=trending' + query));
   }
   const ids = (data: { threads: { id: number }[] }) => data.threads.map((t) => t.id);
@@ -94,6 +94,9 @@ if (!process.env.HB_TREND_FIXTURE) {
   db.exec("UPDATE posts SET created_at=datetime('now') WHERE thread_id=2");
   for (const forum of [2, 3, 4]) react(thread(forum + 10, forum), 2);
   assert.deepEqual(ids(await feed()), []);
+  const quiet = await feed('&home=1');
+  assert.equal(quiet.fallback, true);
+  assert.deepEqual(ids(quiet), [2, 1]);
   assert.deepEqual(ids(await feed('&window=7d')), [1]);
   assert.equal((await feed('&window=30d')).threads[0].recent_reactors, 2);
   assert.deepEqual(ids(await feed('&window=invalid')), []);
@@ -134,6 +137,15 @@ if (!process.env.HB_TREND_FIXTURE) {
   for (let i = 100; i < 180; i++) react(thread(i), 4, '-6 hours');
   const first = await feed();
   const second = await feed('&offset=80');
+  const home = await feed('&home=1');
+  assert.deepEqual(ids(home), ids(first).slice(0, 10));
+  assert.equal(home.more, true);
+  const combined = await get('/');
+  assert.equal(combined.match(/<article /g)?.length, 10);
+  assert.ok(combined.indexOf('Latest.') < combined.indexOf('Forums.'));
+  assert.match(combined, /AI Coding Tools/);
+  assert.doesNotMatch(await get('/?order=following'), /<article /);
+  assert.doesNotMatch(await get('/?platform=Browser'), /href="\/boards\/steam/);
   assert.equal(first.more, true);
   assert.equal(second.more, false);
   assert.equal(new Set([...ids(first), ...ids(second)]).size, 84);

@@ -1,0 +1,276 @@
+/* The first ten discussions and the directory share one page and one scroll position. */
+.brew.combined-home .inset { --feedWidth: 1168px; --feedPad: clamp(16px, 3.3cqw, 40px); }
+.brew .latest-head {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: clamp(16px, 3.4cqw, 36px);
+  border-bottom: 1px solid #33363f;
+}
+.brew .latest-title, .brew .latest-tabs, .brew .forum-heading, .brew .latest-tabs a,
+.brew .home-stats span, .brew .home-more a, .brew .back-latest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brew .latest-title h1, .brew .forum-heading h2, .brew .category-directory h1 {
+  font: 700 clamp(30px, 4.5cqw, 42px)/1.13 'Space Grotesk', Inter, sans-serif;
+  letter-spacing: -.058em;
+}
+.brew .latest-title em, .brew .forum-heading em, .brew .category-directory em {
+  color: var(--lime);
+  font-style: normal;
+}
+.brew .scope-tag {
+  background: #20242c;
+  color: #dce1ed;
+  border: 1px solid #363b45;
+  border-radius: 14px;
+  padding: 5px 8px;
+  font-size: 13px;
+  gap: 5px;
+}
+.brew .latest-tabs { align-self: stretch; gap: clamp(18px, 3.2cqw, 35px); }
+.brew .latest-tabs a {
+  position: relative;
+  min-height: 75px;
+  gap: 7px;
+  color: #aeb4c1;
+  font: 550 1rem/1.2 Inter, sans-serif;
+  letter-spacing: -.022em;
+  white-space: nowrap;
+}
+.brew .latest-tabs a[aria-current], .brew .latest-tabs a:hover { color: var(--lime); font-weight: 650; }
+.brew .latest-tabs a[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  height: 3px;
+  width: 100%;
+  background: var(--lime);
+  border-radius: 4px;
+}
+.brew .latest-head .leadstart { grid-column: 4; justify-self: end; }
+.brew .latest-head .trend-window { justify-self: end; font-size: 14px; }
+.brew .latest-head .trend-window svg, .brew .forum-heading button svg { color: var(--ink); }
+.brew .home-notice, .brew .quiet-period {
+  text-align: center;
+  padding: 30px 12px;
+  color: #adb4c1;
+  font-size: var(--text-sm);
+}
+.brew p.quiet-period { padding: 14px 0 0; font-size: 14px; }
+.brew .home-notice a { color: var(--lime); display: block; padding-top: 10px; }
+.brew .home-more { display: flex; justify-content: center; }
+.brew .home-more a, .brew .back-latest {
+  margin: 5px auto 0;
+  font-size: 15px;
+  font-weight: 550;
+  color: #bcc2ce;
+  min-height: 44px;
+}
+.brew .home-more a:hover, .brew .back-latest:hover { color: var(--lime); }
+.brew .home-entries .postline { min-height: 71px; gap: 13px; padding: 12px 0; }
+.brew .home-entries .postrow::before { inset-inline: 0; }
+.brew .home-entries .postcontent { gap: 5px; }
+.brew .home-entries .entrytitle { font-size: clamp(16px, 2.36cqw, 20px); line-height: 1.32; letter-spacing: -.028em; }
+.brew .home-entries .entryinfo { font-size: 13px; line-height: 1.32; color: #a5adbb; gap: 3px 7px; }
+.brew .home-entries .entryboard { font-weight: 530; color: #cdd2df; }
+.brew .home-entries .entryboard:hover { color: var(--lime); }
+.brew .home-entries .entryavatar { align-self: center; margin: 0; }
+.brew .home-entries .entryavatar .ava { max-width: 38px; max-height: 38px; }
+.brew .home-entries .postshot { width: 74px; aspect-ratio: 1.64; border-radius: 7px; }
+.brew .home-entries .postshot .watchclip { width: 23px; height: 23px; }
+.brew .home-entries .postshot .many { bottom: 1px; right: 2px; }
+.brew .home-entries .postrow .postline .entrysnippet, .brew .home-entries .savequick { display: none; }
+.brew .home-entries .quicktools { align-self: center; flex: none; margin: 0; }
+.brew .home-entries .peekactions { flex-wrap: wrap; }
+.brew .home-stats { display: grid; grid-template-columns: 48px 48px; gap: 5px; font-size: 13px; color: #abb2bf; }
+.brew .home-stats span { gap: 5px; }
+.brew .home-stats:hover { color: var(--lime); }
+.brew .directory-home { scroll-margin-top: -65px; }
+.brew .forum-heading { justify-content: space-between; padding: 22px 0 10px; }
+.brew .forum-heading h2 button { font: inherit; letter-spacing: inherit; gap: 9px; min-height: 44px; }
+.brew .directory-home .platbar {
+  position: sticky;
+  top: var(--nav-size);
+  z-index: 5;
+  background: var(--bg);
+  box-shadow: 0 -1px var(--bg), 0 5px var(--bg);
+  display: grid;
+  grid-template-columns: 1.2fr repeat(4, 1fr);
+  margin-bottom: 16px;
+}
+.brew .directory-home .platform { padding-inline: 0; min-height: 51px; }
+.brew .forum-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+.brew .forum-category, .brew .section-board {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #30323b;
+  border-radius: 14px;
+  background: #17181d;
+  scroll-margin-top: 10px;
+}
+.brew .category-link, .brew .section-board h2 a {
+  display: flex;
+  align-items: center;
+  padding: 9px 13px;
+  gap: 10px;
+  min-height: 53px;
+  background: #1c1e24;
+  border-bottom: 1px solid #2c3038;
+  font: 700 clamp(17px, 2.59cqw, 22px)/1.2 'Space Grotesk', Inter, sans-serif;
+  letter-spacing: -.04em;
+}
+.brew .category-link .pixel, .brew .category-link .pixel svg { width: 26px; height: 26px; padding: 0; }
+.brew .category-link > svg, .brew .section-board h2 a > svg:last-child { margin-left: auto; color: var(--ink); }
+.brew .board-cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(50px, auto);
+  flex: 1 0 auto;
+}
+.brew .board-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  position: relative;
+  font: 530 clamp(14.5px, 2.04cqw, 16.5px)/1.28 Inter, sans-serif;
+  letter-spacing: -.024em;
+  overflow-wrap: anywhere;
+}
+.brew .board-cell:has(small) { padding-inline: 9px; gap: 6px; font-size: clamp(13.6px, 2cqw, 16px); }
+.brew .board-cell:nth-child(even) { border-left: 1px solid #2b2d35; }
+.brew .board-cell:last-child:nth-child(odd) { grid-column: 1/-1; }
+.brew .board-cell:nth-child(n+3)::before { content: ''; position: absolute; inset: 0 10px auto; height: 1px; background: #2b2d35; }
+.brew .board-cell small { margin-left: auto; color: #a3a9b7; font-size: 12.5px; flex: none; }
+.brew .more-boards {
+  justify-content: center;
+  min-height: 44px;
+  width: 100%;
+  border-top: 1px solid #2b2d35;
+  font-size: 14px;
+  color: #bdc3d0;
+}
+.brew :is(.category-link, .section-board h2 a, .board-cell, .more-boards):hover { background: #23252d; color: var(--lime); }
+.brew .forum-extras { display: flex; flex-wrap: wrap; gap: 10px; padding-block: 16px; }
+.brew .category-directory { padding-top: 18px; }
+.brew .category-directory h1 { margin: 14px 0 9px; }
+.brew .category-directory > p, .brew .board-subjects p { color: #b5bbc7; font-size: 16px; margin: 0 0 16px; max-width: 67ch; }
+.brew .category-list { display: grid; gap: 14px; margin: 20px 0; }
+.brew .section-subjects, .brew .board-subjects > div { display: flex; flex-wrap: wrap; gap: 9px; }
+.brew .section-subjects { padding: 14px; }
+.brew .section-subjects a, .brew .board-subjects button {
+  display: inline-flex;
+  align-items: center;
+  background: #1e2027;
+  border: 1px solid #363a43;
+  color: #d8dce5;
+  padding: 7px 13px;
+  min-height: 38px;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 480;
+}
+.brew .section-subjects a:hover, .brew .board-subjects button:is(:hover,[aria-pressed=true]) {
+  color: var(--lime);
+  border-color: #758c39;
+  background: #222c18;
+}
+.brew .hubpage .feedlead h1 { overflow-wrap: anywhere; }
+.brew .hubpage .feedlead .leadstart { flex: none; }
+.brew .returnbar .inset { flex-wrap: wrap; padding-block: 6px; gap: 5px 12px; }
+.brew .returnbar a.fine:hover { color: var(--lime); }
+@container site (max-width: 820px) {
+  .brew .latest-head { column-gap: 14px; }
+  .brew .latest-head:has(.scope-tag) .latest-tabs svg, .brew .latest-head .trend-window svg:first-child { display: none; }
+  .brew .latest-head .leadstart { padding-inline: 12px; font-size: 15px; }
+  .brew .latest-tabs { gap: 16px; }
+  .brew .home-stats { display: block; }
+  .brew .home-stats span:last-child { display: none; }
+}
+@container site (max-width: 685px) {
+  .brew .latest-head, .brew .latest-head:has(.scope-tag) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    padding-top: 16px;
+    gap: 8px 12px;
+  }
+  .brew .latest-tabs { grid-row: 2; grid-column: 1 / 3; gap: 22px; padding-right: 78px; }
+  .brew .latest-tabs a { min-height: 48px; font-size: 16px; }
+  .brew .latest-head:has(.scope-tag) .latest-tabs svg { display: block; }
+  .brew .latest-head .leadstart { grid-column: 2; grid-row: 1; }
+  .brew .latest-head .trend-window { grid-row: 2; grid-column: 2; z-index: 1; min-height: 36px; padding: 0 2px; border: 0; background: transparent; }
+  .brew .latest-head .trend-window svg:first-child { display: block; }
+  .brew .latest-head .scope-tag { font-size: 12px; }
+  .brew .home-entries .postline { gap: 10px; }
+  .brew .home-entries .postshot { width: 60px; }
+}
+@container site (max-width: 566px) {
+  .brew.combined-home .inset { --feedPad: 16px; }
+  .brew .forum-heading { padding-top: 16px; }
+  .brew.combined-home .home-entries .postrow .postline {
+    grid-template-areas: 'avatar name shot tools' 'stats meta meta meta';
+    grid-template-columns: 32px minmax(0, 1fr) auto 25px;
+    gap: 7px 9px;
+    min-height: 78px;
+    align-items: start;
+    padding: 14px 0;
+  }
+  .brew .home-entries .entryavatar { align-self: start; }
+  .brew .home-entries .postrow .entryavatar .ava { max-height: 32px; max-width: 32px; }
+  .brew .home-entries .pinlabel { font-size: 0; gap: 0; margin-right: 3px; }
+  .brew .home-entries .postline .entryinfo .dot { display: inline-block; flex: none; }
+  .brew .home-entries .postline .entrytitle { font-size: 17px; line-height: 1.34; }
+  .brew .home-entries .postline .entryinfo { gap: 2px 5px; font-size: 12.5px; flex-wrap: nowrap; }
+  .brew .home-entries .home-author { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brew .home-entries .postline .entryboard { max-width: 60%; }
+  .brew .home-entries .postline .postshot { width: 56px; align-self: center; aspect-ratio: 1.55; }
+  .brew .home-entries .postrow:not(.expanded) .entrytitle {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .brew .home-entries .postline .quicktools { margin: 0; align-self: center; align-items: flex-end; }
+  .brew .home-entries .postline .peekbutton { width: 34px; }
+  .brew .home-stats { grid-area: stats; justify-self: center; align-self: center; font-size: 11.5px; }
+  .brew .home-stats span { gap: 3px; }
+  .brew .home-stats svg { width: 13px; height: 13px; }
+  .brew .home-entries .peekactions button { min-height: 42px; }
+  .brew .directory-home .platbar { grid-template-columns: repeat(5, 1fr); }
+  .brew .directory-home .platform { min-height: 60px; }
+  .brew .section-subjects a, .brew .board-subjects button { min-height: 44px; font-size: 14px; }
+}
+@container directory (max-width: 636px) {
+  .brew .forum-groups { grid-template-columns: minmax(0,1fr); }
+  .brew .board-cell, .brew .board-cell:has(small) { font-size: 15.5px; }
+  .brew .category-link { font-size: 18px; }
+}
+@container directory (max-width: 359px) {
+  .brew .board-cell, .brew .board-cell:has(small) { font-size: 14px; gap: 5px; padding-inline: 8px; }
+  .brew .category-link { font-size: 17px; padding-inline: 10px; gap: 7px; }
+  .brew .directory-home .platform { font-size: 12px; }
+}
+@container site (max-width: 402px) {
+  .brew.combined-home .inset { --feedPad: 12px; }
+  .brew .latest-head .latest-tabs { gap: 16px; padding-right: 64px; }
+  .brew .latest-head .latest-tabs a { font-size: 15px; gap: 5px; }
+  .brew .latest-head .trend-window svg:first-child { display: none; }
+  .brew .latest-head .leadstart, .brew .forum-heading .leadstart { padding-inline: 9px; font-size: 14px; gap: 4px; }
+  .brew .latest-title:has(.scope-tag) h1 { font-size: 25px; }
+  .brew .latest-title .scope-tag { padding-inline: 5px; gap: 3px; }
+  .brew .latest-head .latest-title { gap: 4px; }
+}
+@container site (max-width: 346px) {
+  .brew .latest-head:has(.scope-tag) .leadstart svg, .brew .latest-head .latest-tabs a svg { display: none; }
+  .brew .latest-head:has(.scope-tag) .leadstart { padding-inline: 6px; }
+  .brew .directory-home .platform { font-size: 11.5px; }
+  .brew .board-cell, .brew .board-cell:has(small) { font-size: 13px; padding-inline: 6px; }
+}

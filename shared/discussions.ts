@@ -25,6 +25,8 @@ export interface Discussion {
   created_at: string;
   last_post_at: string;
   reply_count: number;
+  reaction_count?: number;
+  following_author?: boolean;
   recent_repliers?: number;
   recent_reactors?: number;
   view_count: number;

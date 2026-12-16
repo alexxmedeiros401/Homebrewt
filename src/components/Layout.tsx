@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, timeAgo } from '../lib/api';
-import { guidePath, topics, byTopic, channels, hubURL, sections, platforms } from '../lib/directory';
+import { guidePath, topics, byTopic, boardIcons, forumsPath, sections, platforms, supportsPlatform } from '../lib/directory';
 import { AuthModal } from './AuthModal';
 import { ForumDialog } from './ForumDialog';
 import { Portrait } from './PixelArt';
@@ -37,6 +37,8 @@ import type { NotificationItem } from '../../shared/types';
 
 function SearchFields({ close }: { close: () => void }) {
   const [input, setInput] = useState('');
+  const location = useLocation();
+  const platform = platforms.find(p => new URLSearchParams(location.search).get('platform') === p) || '';
   const navigate = useNavigate();
   const q = input.toLowerCase().trim();
   const match = (s: string) => q.split(/\s+/).every((word) => s.toLowerCase().includes(word));
@@ -68,27 +70,25 @@ function SearchFields({ close }: { close: () => void }) {
         {q ? (
           <>
             {platforms.filter(match).map((x) => (
-              <Link onClick={close} key={x} to={hubURL('all', x)}>
+              <Link onClick={close} key={x} to={forumsPath(x)}>
                 <LayoutGrid size={17} />
                 {x} games
               </Link>
             ))}
-            {channels
-              .filter((c) => match(c.name + ' ' + c.aliases))
-              .map((c) => (
-                <Link onClick={close} key={c.id} to={hubURL(c.id)}>
-                  <c.icon size={17} />
-                  {c.label}
-                </Link>
-              ))}
             {topics
-              .filter((t) => match(t.name + ' ' + sections[t.group].title))
-              .map((t) => (
-                <Link onClick={close} key={t.id} to={byTopic(t.id)}>
-                  <MessagesSquare size={17} />
-                  {t.name}
-                </Link>
-              ))}
+              .filter(t => supportsPlatform(t, platform))
+              .map(t => ({ t, subject: t.topics.find(s => supportsPlatform(t, platform, s) && match(s)) }))
+              .filter(({ t, subject }) => subject || match([t.name, t.fullName, t.aliases, sections[t.group].title].join(' ')))
+              .map(({ t, subject }) => {
+                const Icon = boardIcons[t.icon];
+                const pick = !match(t.name) ? subject : undefined;
+                return (
+                  <Link onClick={close} key={t.id} to={byTopic(t.id, platform, pick)}>
+                    <Icon size={17} color={t.tint} />
+                    {t.name}{pick && ' › ' + pick}
+                  </Link>
+                );
+              })}
             <Link onClick={close} to={'/search?q=' + encodeURIComponent(q)}>
               <Search size={17} />
               Search all posts for “{input}”
@@ -96,9 +96,9 @@ function SearchFields({ close }: { close: () => void }) {
           </>
         ) : (
           <>
-            <Link onClick={close} to="/boards">
+            <Link onClick={close} to={forumsPath(platform)}>
               <LayoutGrid size={17} />
-              All boards
+              Forums
             </Link>
             <Link onClick={close} to={guidePath}>
               <Compass size={17} />
@@ -120,8 +120,8 @@ function SearchFields({ close }: { close: () => void }) {
 }
 
 const navItems = [
-  { to: '/', title: 'Latest posts', Icon: MessagesSquare },
-  { to: '/boards', title: 'All boards', Icon: LayoutGrid },
+  { to: '/', title: 'Latest', Icon: MessagesSquare },
+  { to: '/#forums', title: 'Forums', Icon: LayoutGrid },
   { to: '/whats-new', title: "What's new", Icon: Sparkles },
   { to: '/media', title: 'Showcase', Icon: Film },
   { to: '/guides', title: 'Vibe coding & MCP guides', Icon: Compass },
@@ -156,14 +156,26 @@ export function Layout({ children }: { children: ReactNode }) {
   const [dismissed, setDismissed] = useState(false);
   const close = () => setPanel('');
   const path = location.pathname;
-  const order = new URLSearchParams(location.search).get('order');
-  const latest = path === '/' && order !== 'trending' && order !== 'following';
-  const directory = path.startsWith('/boards') || path.startsWith('/explore');
+  const [atForums, setAtForums] = useState(false);
+  const directory = path.startsWith('/boards') || path.startsWith('/explore') || (path === '/' && atForums);
+  const params = new URLSearchParams(location.search);
+  const scope = platforms.find(p => params.get('platform') === p) || '';
+  const combined = path === '/' && params.get('view') !== 'all' && !['newest', 'latest'].includes(params.get('order') || '');
+  const latestPath = combined ? '/' + location.search : scope ? '/?platform=' + scope : '/';
+  const directoryPath = latestPath + '#forums';
+  useEffect(() => {
+    const forums = document.getElementById('forums');
+    if (!forums) { setAtForums(false); return; }
+    const track = () => setAtForums(window.scrollY > 20 && forums.getBoundingClientRect().top <= (document.querySelector('.forum-head')?.getBoundingClientRect().bottom || 0) + 14);
+    track();
+    window.addEventListener('scroll', track, { passive: true });
+    return () => window.removeEventListener('scroll', track);
+  }, [location.key]);
   const logged = !!user;
   useLayoutEffect(() => {
     close();
-    if (type !== 'POP') window.scrollTo(0, 0);
-  }, [path, location.key, type]);
+    if (type !== 'POP' && !(path === '/' && location.hash)) window.scrollTo(0, 0);
+  }, [path, location.key, location.hash, type]);
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (
@@ -222,11 +234,11 @@ export function Layout({ children }: { children: ReactNode }) {
               <img src="/brand/homebrewt-wordmark-cutout.png" className="wordmark" alt="Homebrewt.com" />
             </Link>
             <nav className="mainlinks" aria-label="Main navigation">
-              <Link className={'btnlink ' + (latest ? 'on' : '')} to="/">
+              <Link className={'btnlink ' + (path === '/' && !directory ? 'on' : '')} to={latestPath}>
                 Latest
               </Link>
-              <Link className={'btnlink ' + (directory ? 'on' : '')} to="/boards">
-                All boards
+              <Link className={'btnlink ' + (directory ? 'on' : '')} to={directoryPath}>
+                Forums
               </Link>
               <Link className={'btnlink ' + (path === '/media' ? 'on' : '')} to="/media">
                 Showcase
@@ -235,8 +247,8 @@ export function Layout({ children }: { children: ReactNode }) {
                 Resources
               </button>
             </nav>
-            <Link className="mobile-boards" to={directory ? '/' : '/boards'}>
-              {directory ? 'Latest' : 'Boards'}
+            <Link className="mobile-boards" to={directory ? latestPath : directoryPath}>
+              {directory ? 'Latest' : 'Forums'}
             </Link>
             <div className="headtools">
               <button

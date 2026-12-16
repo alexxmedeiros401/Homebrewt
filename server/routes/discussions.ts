@@ -4,6 +4,7 @@ import { requireAuth, type AuthedRequest } from '../lib/auth.ts';
 import { publicPost, readableForumIds } from '../lib/visibility.ts';
 import { guideSlug, guideTitle, trendWindow, type Discussion } from '../../shared/discussions.ts';
 import { trendingJoin, trendingOrder } from '../lib/trending.ts';
+import { homeIndex } from '../lib/home.ts';
 import type { MediaItem } from '../../shared/types.ts';
 
 const router = Router();
@@ -19,16 +20,24 @@ router.get('/discussions', (req, res, next) => {
 
   const offset = Math.max(0, Math.trunc(Number(req.query.offset)) || 0);
   const limit = 80;
-  const trending = req.query.order === 'trending';
   const following = req.query.order === 'following';
+  const home = req.query.home === '1'
+    ? homeIndex(forums, req.query.platform, req.query.window, following ? req.user!.id : undefined)
+    : undefined;
+  const trending = !home && req.query.order === 'trending';
+  if (home && (!home.page.length || req.query.directory === '1')) {
+    return res.json({ threads: [], more: false, counts: home.counts });
+  }
+  const ids = home?.page.map(row => row.id);
   const rows = queryAll<Record<string, any>>(
     `SELECT t.id, t.slug, t.title, t.thread_type, t.tags, t.ai_stack, t.engine, t.is_pinned, t.is_solved,
-            t.created_at, t.last_post_at, t.view_count, t.reply_count,
+            t.created_at, t.last_post_at, t.view_count, t.reply_count, t.reaction_count,
             ${trending ? 'trend.repliers AS recent_repliers, trend.reactors AS recent_reactors,' : ''}
             f.slug AS forum_slug, f.name AS forum_name, u.username AS author, u.avatar_url AS avatar,
             lu.username AS latest_author, lu.avatar_url AS latest_avatar, op.id AS first_id,
             lp.post_number AS last_number, substr(op.content,1,2400) AS first, substr(lp.content,1,2400) AS latest,
-            EXISTS(SELECT 1 FROM bookmarks b WHERE b.user_id=? AND b.post_id=op.id) AS saved
+            EXISTS(SELECT 1 FROM bookmarks b WHERE b.user_id=? AND b.post_id=op.id) AS saved,
+            EXISTS(SELECT 1 FROM follows fl WHERE fl.follower_id=? AND fl.following_id=t.user_id) AS following_author
        FROM threads t
        JOIN forums f ON f.id=t.forum_id
        JOIN users u ON u.id=t.user_id
@@ -37,14 +46,27 @@ router.get('/discussions', (req, res, next) => {
        JOIN users lu ON lu.id=lp.user_id
        ${trending ? trendingJoin(trendWindow(req.query.window)) : ''}
       WHERE f.id IN (${forums.map(() => '?').join(',')})
+        ${ids ? 'AND t.id IN (' + ids.map(() => '?').join(',') + ')' : ''}
         ${following ? 'AND EXISTS (SELECT 1 FROM follows WHERE follower_id=? AND following_id=t.user_id)' : ''}
       ORDER BY ${trending ? trendingOrder : 't.last_post_at DESC, t.id DESC'} LIMIT ? OFFSET ?`,
     req.user?.id ?? null,
+    req.user?.id ?? null,
     ...forums,
+    ...(ids ?? []),
     ...(following ? [req.user!.id] : []),
     limit + 1,
-    offset,
+    home ? 0 : offset,
   );
+  if (home && ids) {
+    rows.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    if (!home.fallback && !following) {
+      for (const row of rows) {
+        const rank = home.page[ids.indexOf(row.id)];
+        row.recent_repliers = rank.repliers;
+        row.recent_reactors = rank.reactors;
+      }
+    }
+  }
   const page = rows.slice(0, limit);
   const media = page.length
     ? queryAll<MediaItem>(
@@ -67,11 +89,12 @@ router.get('/discussions', (req, res, next) => {
         is_pinned: !!row.is_pinned || row.slug === guideSlug,
         is_solved: !!row.is_solved,
         saved: !!row.saved,
+        following_author: !!row.following_author,
         tags: safeJsonParse<string[]>(row.tags, []),
         ai_stack: safeJsonParse<string[]>(row.ai_stack, []),
       }) as Discussion,
   );
-  res.json({ threads, more: rows.length > limit });
+  res.json({ threads, more: home?.more ?? rows.length > limit, counts: home?.counts, fallback: home?.fallback });
 });
 
 export default router;

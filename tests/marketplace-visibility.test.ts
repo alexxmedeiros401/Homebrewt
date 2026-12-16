@@ -53,7 +53,21 @@ if (process.env.HB_PRELAUNCH_FIXTURE) {
   assert.ok(feed.threads.some((t: any) => t.first_id && t.media.length > 0 && t.latest_author));
   assert.ok(feed.threads.map(classify).every((t: any) => t.topic));
   assert.equal((await check('discussions?offset=20')).threads.length, 0);
-  assert.equal(topics.length, 64);
+  assert.equal(topics.length, 122);
+  const publicSlugs = active.categories.flatMap((c: any) => c.forums)
+    .filter((f: any) => f.can_read && !f.is_marketplace).map((f: any) => f.slug);
+  for (const board of topics) assert.ok(publicSlugs.includes(board.forum), board.name);
+  const home = await check('discussions?home=1&order=trending');
+  assert.ok(home.threads.length > 0 && home.threads.length <= 10);
+  assert.ok(home.counts.steam > 0 && home.counts.godot > 0);
+  const browser = await check('discussions?home=1&platform=Browser');
+  assert.equal(browser.counts.steam, undefined);
+  assert.ok(browser.threads.every((t: any) => !classify(t).channels.includes('steam')));
+  assert.ok(browser.counts.gpu > 0);
+  const rankedBrowser = (await check('discussions?order=trending')).threads
+    .filter((t: any) => classify(t).platforms.includes('Browser')).slice(0, 10);
+  assert.deepEqual(browser.threads.map((t: any) => t.id), rankedBrowser.map((t: any) => t.id));
+  await check('discussions?home=1&order=following', 401);
   const { createSession, SESSION_COOKIE } = await import('../server/lib/auth.ts');
   const member = queryOne<{ id: number }>("SELECT id FROM users WHERE role = 'member' LIMIT 1")!;
   const cookie = SESSION_COOKIE + '=' + createSession(member.id);
