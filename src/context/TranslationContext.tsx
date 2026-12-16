@@ -156,7 +156,7 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
   const failedRef = useRef<Map<string, number>>(new Map());
 
   const translationEnabled = serverConfigured ?? Boolean(site.translation_enabled);
-  const translationModel = site.translation_model || 'gemini-3.5-flash-lite';
+  const translationModel = site.translation_model || 'gemini-3.1-flash-lite';
   const langMeta = useMemo(() => getLanguageMeta(lang), [lang]);
 
   // Sync <html lang="..." dir="..."> for accessibility, fonts, and Arabic RTL

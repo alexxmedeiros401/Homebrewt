@@ -148,7 +148,7 @@ if (!process.env.HB_TRANSLATE_FIXTURE) {
   // 1. Status when GEMINI_API_KEY is not configured yet
   const statusOff = (await request('/api/translate/status')).json();
   assert.equal(statusOff.enabled, false);
-  assert.equal(statusOff.model, 'gemini-3.5-flash-lite');
+  assert.equal(statusOff.model, 'gemini-3.1-flash-lite');
   assert.ok(statusOff.languages.some((l: any) => l.code === 'es' && l.nativeName === 'Español'));
   assert.ok(statusOff.languages.some((l: any) => l.code === 'ar' && l.dir === 'rtl'));
 
@@ -170,7 +170,7 @@ if (!process.env.HB_TRANSLATE_FIXTURE) {
 
   globalThis.fetch = (async (input: any, init: any) => {
     const url = String(input);
-    assert.ok(url.includes('generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'));
+    assert.ok(url.includes('generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent'));
     assert.ok(url.includes('key=test-gemini-key'));
     geminiCalls++;
     const reqBody = JSON.parse(String(init.body));

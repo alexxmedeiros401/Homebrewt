@@ -172,7 +172,7 @@ const translationSchema = `
     source_lang TEXT NOT NULL DEFAULT 'auto',
     same_language INTEGER NOT NULL DEFAULT 0,
     translated_text TEXT NOT NULL,
-    model TEXT NOT NULL DEFAULT 'gemini-3.5-flash-lite',
+    model TEXT NOT NULL DEFAULT 'gemini-3.1-flash-lite',
     char_count INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (entity_type, entity_id, target_lang, content_hash)

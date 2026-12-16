@@ -27,7 +27,7 @@ export interface TranslationOutput {
   cached: boolean;
 }
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-lite';
 const MAX_BATCH_ITEMS = 30;
 const MAX_ITEM_CHARS = 8000;
 const MAX_UNCACHED_ITEMS_PER_WINDOW = 90;

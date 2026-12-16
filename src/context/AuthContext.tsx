@@ -63,7 +63,7 @@ const DEFAULT_SITE: SiteInfo = {
   registration_open: true,
   social_providers: [],
   translation_enabled: false,
-  translation_model: 'gemini-3.5-flash-lite',
+  translation_model: 'gemini-3.1-flash-lite',
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
