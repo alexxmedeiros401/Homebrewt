@@ -21,6 +21,13 @@
   status = 301
   force = true
 
+# Keep high-frequency analytics traffic out of the forum SQLite handler.
+[[redirects]]
+  from = "/api/analytics/collect"
+  to = "/.netlify/functions/collect"
+  status = 200
+  force = true
+
 # API routes -> Express Netlify Function
 [[redirects]]
   from = "/api/*"

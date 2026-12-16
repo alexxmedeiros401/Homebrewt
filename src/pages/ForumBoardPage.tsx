@@ -47,7 +47,12 @@ export function ForumBoardPage() {
     if (q) params.set('q', q);
 
     apiFetch(`/api/forums/${slug}?${params.toString()}`)
-      .then((res) => setData(res))
+      .then((res) => {
+        setData(res);
+        if (res.forum?.min_role_read === 'guest' && res.forum.category_read === 'guest') {
+          window.dispatchEvent(new CustomEvent('hb-public-page', { detail: '/f/' + slug }));
+        }
+      })
       .catch((err) => {
         if (err.status === 403) setRestricted(err.data);
         else setData(null);

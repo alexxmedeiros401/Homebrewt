@@ -8,6 +8,7 @@ export interface SiteInfo {
   global_notice: string;
   marketplace_live: boolean;
   registration_open: boolean;
+  analytics_enabled?: boolean;
   social_providers: ('google' | 'apple')[];
   translation_enabled?: boolean;
   translation_model?: string;

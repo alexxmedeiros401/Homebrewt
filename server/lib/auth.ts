@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { markReturn } from './analytics-members.ts';
 import type { Request, Response, NextFunction } from 'express';
 import { db, queryOne, safeJsonParse } from './db.ts';
 import { computeJrVipEligibility, computeRank, getRoleMeta } from './ranks.ts';
@@ -116,7 +117,10 @@ export function attachAuth(req: AuthedRequest, _res: Response, next: NextFunctio
   );
 
   if (row && !row.is_banned) {
-    db.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").run(row.id);
+    if (req.path !== '/api/admin/analytics') {
+      db.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").run(row.id);
+      markReturn(req, Number(row.id), String(row.created_at));
+    }
     req.user = {
       ...serializeUser(row, true),
       email: String(row.email),

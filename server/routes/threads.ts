@@ -20,7 +20,7 @@ function findThreadByParam(slugOrId: string): Record<string, any> | null {
   if (/^\d+$/.test(slugOrId)) {
     return queryOne(
       `SELECT t.*, f.name as forum_name, f.slug as forum_slug, f.min_role_read, f.min_role_post, f.is_locked as forum_locked, f.is_marketplace,
-              c.name as category_name, c.slug as category_slug,
+              c.name as category_name, c.slug as category_slug, c.min_role_read as category_read,
               p.name as prefix_name, p.slug as prefix_slug, p.color as prefix_color, p.bg_color as prefix_bg_color
        FROM threads t
        JOIN ${visibleForums} f ON f.id = t.forum_id
@@ -32,7 +32,7 @@ function findThreadByParam(slugOrId: string): Record<string, any> | null {
   }
   return queryOne(
     `SELECT t.*, f.name as forum_name, f.slug as forum_slug, f.min_role_read, f.min_role_post, f.is_locked as forum_locked, f.is_marketplace,
-            c.name as category_name, c.slug as category_slug,
+            c.name as category_name, c.slug as category_slug, c.min_role_read as category_read,
             p.name as prefix_name, p.slug as prefix_slug, p.color as prefix_color, p.bg_color as prefix_bg_color
      FROM threads t
      JOIN ${visibleForums} f ON f.id = t.forum_id
@@ -294,6 +294,7 @@ router.get('/threads/:slugOrId', (req: AuthedRequest, res) => {
       forum_id: Number(thread.forum_id),
       forum_name: String(thread.forum_name),
       forum_slug: String(thread.forum_slug),
+      public_page: thread.min_role_read === 'guest' && thread.category_read === 'guest',
       category_name: String(thread.category_name),
       user_id: Number(thread.user_id),
       prefix: thread.prefix_id

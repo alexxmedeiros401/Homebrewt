@@ -28,6 +28,7 @@ if (!process.env.HB_MEMBER_FIXTURE) {
   const following = '/?order=following';
   const appleKey = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   Object.assign(process.env, {
+    HB_ANALYTICS: '1', NODE_ENV: 'production',
     HOMEBREWT_ORIGIN: origin, GOOGLE_CLIENT_ID: 'test.google', GOOGLE_CLIENT_SECRET: '',
     APPLE_CLIENT_ID: 'test.apple', APPLE_KEY_ID: 'kid', APPLE_TEAM_ID: 'team', APPLE_PRIVATE_KEY: '',
   });
@@ -179,6 +180,19 @@ if (!process.env.HB_MEMBER_FIXTURE) {
   const linked = await request(finish, pending, { password: existing.password });
   assert.equal((await me(linked.cookie('hb_session'))).user.id, owner);
   assert.equal((await request('/api/auth/login', '', existing)).status, 200);
+  assert.deepEqual(db.prepare('SELECT method FROM member_acquisition ORDER BY user_id').all().map(r => r.method),
+    ['google', 'apple', 'password'], 'Count only new accounts, never links or returning sessions');
+  assert.equal((await request('/api/admin/analytics')).status, 403);
+  db.prepare("UPDATE users SET role='moderator' WHERE id=?").run(owner);
+  assert.equal((await request('/api/admin/analytics', member.cookie('hb_session'))).status, 403);
+  db.prepare("UPDATE users SET role='admin' WHERE id=?").run(owner);
+  const metrics = await request('/api/admin/analytics', member.cookie('hb_session'));
+  assert.equal(metrics.status, 200);
+  assert.match(metrics.headers['cache-control'], /no-store/);
+  assert.equal(metrics.json().total.signups, 3);
+  assert.equal(metrics.json().missing, 3);
+  assert.equal((await request('/api/admin/analytics?days=300', member.cookie('hb_session'))).status, 400);
+  db.prepare("UPDATE users SET role='member' WHERE id=?").run(owner);
 
   const feed = async (session: string) => {
     const result = await request('/api/discussions?order=following', session);

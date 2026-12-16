@@ -15,13 +15,14 @@ import {
 import { apiFetch, timeAgo } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { RolePill, UsernameLink } from '../components/UserBadge';
+const AnalyticsPanel = React.lazy(() => import('../components/AnalyticsPanel'));
 
 export function AdminPage() {
   const { user, refreshMe, toast } = useAuth();
   const [data, setData] = useState<any>(null);
   const [translationStats, setTranslationStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'marketplace' | 'reports' | 'users' | 'forums'>(MARKETPLACE_RELEASED ? 'marketplace' : 'reports');
+  const [tab, setTab] = useState<'marketplace' | 'reports' | 'users' | 'forums' | 'analytics'>(MARKETPLACE_RELEASED ? 'marketplace' : 'reports');
   const [noticeText, setNoticeText] = useState('');
 
   // Create Forum Board form
@@ -239,6 +240,7 @@ export function AdminPage() {
           ['reports', `Mod Reports (${data.stats.open_reports} open)`],
           ['users', `Members & Ranks (${data.users.length})`],
           ['forums', `Boards & Categories (${data.forums.length})`],
+          ...(data.is_admin ? [['analytics', 'Analytics']] : []),
         ].map(([k, lbl]) => (
           <button
             key={k}
@@ -251,6 +253,10 @@ export function AdminPage() {
           </button>
         ))}
       </div>
+
+      {tab === 'analytics' && data.is_admin && user.role === 'admin' && (
+        <React.Suspense fallback={<p>Loading analytics...</p>}><AnalyticsPanel /></React.Suspense>
+      )}
 
       {/* Tab: Marketplace Review Queue & Waitlist */}
       {MARKETPLACE_RELEASED && tab === 'marketplace' && (

@@ -1,4 +1,6 @@
 import serverless from 'serverless-http';
+import { randomUUID } from 'node:crypto';
+import { append, enabled } from '../../server/lib/analytics-store.ts';
 import { connectLambda } from '@netlify/blobs';
 import { loadNetlifyDb, saveNetlifyDbIfDirty } from '../../server/lib/db.ts';
 import { seedIfEmpty } from '../../server/lib/seed.ts';
@@ -21,6 +23,12 @@ export const handler = async (event: any, context: any) => {
 
   // Persist SQLite changes back to Netlify Blobs before completing response
   await saveNetlifyDbIfDirty();
+
+  if (enabled() && event.httpMethod === 'POST' && /\/api\/auth\/register$/.test(event.path) &&
+      'statusCode' in response && [400, 409].includes(Number(response.statusCode))) {
+    await append({ id: randomUUID(), at: Date.now(), signal: 'Failed registration attempts' })
+      .catch(() => console.warn('[Analytics] Failed attempt count unavailable'));
+  }
 
   return response;
 };

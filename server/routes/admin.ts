@@ -11,8 +11,23 @@ import {
   serializeUser,
 } from '../lib/auth.ts';
 import type { UserRole } from '../../shared/types.ts';
+import { report } from '../lib/analytics-report.ts';
 
 const router = Router();
+
+router.get('/analytics', requireAdmin, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const days = Number(req.query.days || 30);
+  const model = req.query.model || 'first';
+  if (![1, 7, 30, 31].includes(days) || (model !== 'last' && model !== 'first')) {
+    return res.status(400).json({ error: 'Invalid reporting window or attribution model.' });
+  }
+  try {
+    res.json(await report(days, model));
+  } catch {
+    res.status(503).json({ error: 'Analytics storage is temporarily unavailable.' });
+  }
+});
 
 router.get('/overview', requireStaff, (req: AuthedRequest, res) => {
   const stats = {

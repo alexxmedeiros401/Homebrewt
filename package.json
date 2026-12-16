@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently -n API,WEB -c green,cyan \"tsx watch server/index.ts\" \"vite\"",
     "build": "vite build && tsc --noEmit",
-    "test": "node --import tsx --test tests/marketplace-visibility.test.ts tests/seo-aeo.test.ts tests/trending-feed.test.ts tests/member-sign-in.test.ts tests/forum-directory.test.ts tests/translation.test.ts",
+    "test": "node --import tsx --test tests/marketplace-visibility.test.ts tests/seo-aeo.test.ts tests/trending-feed.test.ts tests/member-sign-in.test.ts tests/forum-directory.test.ts tests/translation.test.ts tests/analytics.test.ts",
     "start": "tsx server/index.ts",
     "seed:reset": "tsx server/reset-seed.ts"
   },

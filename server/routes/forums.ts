@@ -306,7 +306,7 @@ router.get('/forums', (req: AuthedRequest, res) => {
 router.get('/forums/:slug', (req: AuthedRequest, res) => {
   const userRole: UserRole | 'guest' = req.user?.role ?? 'guest';
   const forum = queryOne<Record<string, any>>(
-    `SELECT f.*, c.name as category_name, c.slug as category_slug
+    `SELECT f.*, c.name as category_name, c.slug as category_slug, c.min_role_read as category_read
      FROM ${visibleForums} f
      JOIN categories c ON c.id = f.category_id
      WHERE f.slug = ?`,

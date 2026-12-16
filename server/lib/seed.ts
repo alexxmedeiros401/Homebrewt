@@ -36,6 +36,7 @@ export function seedIfEmpty(forceReset = false): void {
       DELETE FROM ignored_users;
       DELETE FROM follows;
       DELETE FROM user_identities;
+      DELETE FROM member_acquisition;
       DELETE FROM watched_items;
       DELETE FROM bookmarks;
       DELETE FROM poll_votes;

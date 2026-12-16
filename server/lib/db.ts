@@ -153,6 +153,18 @@ export async function initLocalDb(): Promise<void> {
 const DB_STORE_NAME = 'homebrewt-db';
 const DB_BLOB_KEY = 'homebrewt-v1.sqlite';
 
+const analyticsSchema = `
+  CREATE TABLE IF NOT EXISTS member_acquisition (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    method TEXT NOT NULL,
+    visitor TEXT,
+    first_touch TEXT,
+    last_touch TEXT,
+    returned7 INTEGER NOT NULL DEFAULT 0,
+    returned30 INTEGER NOT NULL DEFAULT 0
+  );
+`;
+
 const identitySchema = `
   CREATE TABLE IF NOT EXISTS user_identities (
     provider TEXT NOT NULL CHECK (provider IN ('google', 'apple')),
@@ -200,6 +212,7 @@ export async function loadNetlifyDb(seedFn: (force?: boolean) => void): Promise<
       sqlJsDb.exec('PRAGMA foreign_keys = ON;');
       // Existing snapshots skip seedIfEmpty/initSchema. The next write persists the new table.
       sqlJsDb.exec(identitySchema);
+      sqlJsDb.exec(analyticsSchema);
       sqlJsDb.exec(translationSchema);
       lastBlobEtag = entry.etag ?? null;
       dbDirty = false;
@@ -277,6 +290,7 @@ export function initSchema(): void {
     );
 
     ${identitySchema}
+    ${analyticsSchema}
 
     ${translationSchema}
 

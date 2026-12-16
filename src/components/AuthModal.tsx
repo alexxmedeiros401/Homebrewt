@@ -3,6 +3,7 @@ import { Crown, ShieldCheck, UserPlus, X, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { FinishSocialAuth, SocialButtons, useSocialReturn } from './SocialAuth';
+import { signupStep } from '../lib/page-measurement';
 
 const ENGINES = ['Unreal Engine 5', 'Godot 4', 'Unity 6', 'Bevy / Rust', 'Three.js / WebGPU'];
 const AI_STACKS = ['Claude Code', 'Cursor', 'ComfyUI', 'Flux.1', 'Tripo3D', 'Meshy', 'Suno v4', 'ElevenLabs', 'Local LLMs'];
@@ -52,6 +53,9 @@ function MemberForm({ tab, setTab, message }: { tab: AuthTab; setTab: (tab: Auth
   const [stacks, setStacks] = useState<string[]>(['Claude Code', 'ComfyUI']);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  React.useEffect(() => {
+    if (tab === 'register') signupStep('opened');
+  }, [tab]);
 
   const toggleArr = (arr: string[], val: string, setFn: (v: string[]) => void) => {
     setFn(arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val]);
@@ -69,6 +73,7 @@ function MemberForm({ tab, setTab, message }: { tab: AuthTab; setTab: (tab: Auth
         });
         toast('Welcome back to Homebrewt.com!', 'success');
       } else {
+        signupStep('submitted');
         await apiFetch('/api/auth/register', {
           method: 'POST',
           body: JSON.stringify({
@@ -79,11 +84,13 @@ function MemberForm({ tab, setTab, message }: { tab: AuthTab; setTab: (tab: Auth
             ai_stack_tags: stacks,
           }),
         });
+        signupStep('created');
         toast(`Account created! Welcome to Homebrewt, ${username}!`, 'success');
       }
       await refreshMe();
       closeAuthModal();
     } catch (err: any) {
+      if (tab === 'register') signupStep('error');
       setError(err.message || 'Authentication failed');
     } finally {
       setSubmitting(false);

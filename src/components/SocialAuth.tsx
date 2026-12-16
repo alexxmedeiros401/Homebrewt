@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
+import { signupStep } from '../lib/page-measurement';
 
 const names = { google: 'Google', apple: 'Apple' } as const;
 type Provider = keyof typeof names;
@@ -25,6 +26,7 @@ export function SocialButtons({ divider = true }: { divider?: boolean }) {
       {providers.map((provider) => (
         <a
           key={provider}
+          onClick={() => signupStep(provider)}
           href={`/api/auth/social/${provider}/start?returnTo=${returnTo}`}
           className={`flex min-h-[48px] items-center justify-center gap-3 rounded-lg border border-[#747775] text-sm font-semibold hover:brightness-90 ${provider === 'google' ? 'bg-white text-[#1f1f1f]' : 'bg-black text-white'}`}
         >
@@ -87,11 +89,14 @@ export function FinishSocialAuth({ provider, cancel }: { provider: Provider; can
     setError('');
     try {
       const fields = new FormData(e.currentTarget);
+      if (linking === false) signupStep('submitted');
       await apiFetch(endpoint, { method: 'POST', body: JSON.stringify(Object.fromEntries(fields)) });
+      if (linking === false) signupStep('created');
       await refreshMe();
       closeAuthModal();
       toast(linking ? names[provider] + ' connected.' : 'Welcome to Homebrewt!', 'success');
     } catch (err) {
+      if (linking === false) signupStep('error');
       setError(err instanceof Error ? err.message : messages.failed);
     } finally {
       setSaving(false);

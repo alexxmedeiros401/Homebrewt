@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import cookieParser from 'cookie-parser';
+import { collect } from './lib/analytics-collect.ts';
 import cors from 'cors';
 import { getStore } from '@netlify/blobs';
 import { IS_NETLIFY, UPLOADS_DIR } from './lib/db.ts';
@@ -24,6 +25,13 @@ export function createApp() {
   // The forum and its API share an origin, including through Vite's development proxy.
   app.use(cors({ origin: process.env.HOMEBREWT_ORIGIN?.trim().replace(/\/$/, '') || false, credentials: true }));
   app.use(cookieParser());
+  if (!IS_NETLIFY) {
+    app.post('/api/analytics/collect', express.text({ type: 'application/json', limit: '4kb' }), async (req, res) => {
+      const headers = new Headers();
+      for (const name of ['origin','content-type','user-agent','sec-gpc','dnt']) headers.set(name, req.get(name) || '');
+      res.status(await collect(req.body || '', headers, '', true)).end();
+    });
+  }
   app.use(express.json({ limit: '10mb' }));
 
   // Normalize Netlify Function invocation path prefixes cleanly

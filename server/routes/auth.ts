@@ -16,6 +16,8 @@ import {
 import { ACTIVITY_RANKS, ROLE_META_MAP } from '../lib/ranks.ts';
 import socialRoutes, { enabledProviders } from './social.ts';
 import { isTranslationConfigured, translationModel } from '../lib/translate.ts';
+import { recordMember } from '../lib/analytics-members.ts';
+import { enabled } from '../lib/analytics-store.ts';
 
 const router = Router();
 
@@ -58,6 +60,7 @@ router.get('/me', (req: AuthedRequest, res) => {
       marketplace_live: isMarketplaceLive(),
       registration_open: getSetting('registration_open', 'true') === 'true',
       social_providers: enabledProviders(),
+      analytics_enabled: enabled(),
       translation_enabled: isTranslationConfigured(),
       translation_model: translationModel(),
     },
@@ -105,6 +108,7 @@ router.post('/register', (req, res) => {
     .run(username, email, hashPassword(password), JSON.stringify(engineTags), JSON.stringify(aiStackTags), 'New Brewer');
 
   const userId = Number(result.lastInsertRowid);
+  recordMember(req, userId, 'password');
   const token = createSession(userId);
   const userRow = queryOne<Record<string, any>>('SELECT * FROM users WHERE id = ?', userId)!;
 

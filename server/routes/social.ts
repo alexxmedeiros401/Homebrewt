@@ -1,6 +1,7 @@
 import { Router, urlencoded, type Request, type Response } from 'express';
 import { db, getSetting, queryOne } from '../lib/db.ts';
 import { createSession, SESSION_COOKIE, sessionOptions, verifyPassword } from '../lib/auth.ts';
+import { recordMember } from '../lib/analytics-members.ts';
 import { authorization, providerConfig, seal, unseal, verifyCode, type Config } from '../lib/social.ts';
 
 const router = Router();
@@ -148,6 +149,7 @@ async function complete(req: Request, res: Response) {
       "INSERT INTO users (username,email,password_hash,custom_title) VALUES (?,?,'','New Brewer')",
     ).run(username, email).lastInsertRowid);
     db.prepare('INSERT INTO user_identities (provider,subject,user_id) VALUES (?,?,?)').run(config.provider, subject, id);
+    if (!linking) recordMember(req, id, config.provider);
     signIn(config, res, id);
     db.exec('COMMIT');
   } catch {

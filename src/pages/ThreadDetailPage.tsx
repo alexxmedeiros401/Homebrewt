@@ -148,6 +148,7 @@ export function ThreadDetailPage() {
         `/api/threads/${slug}?page=${page}${opOnly ? '&op_only=1' : ''}`,
       );
       setData(res);
+      if (res.thread?.public_page) window.dispatchEvent(new CustomEvent('hb-public-page', { detail: '/t/' + slug }));
       setErrorMsg('');
       if (res.thread?.progress_pct !== null && res.thread?.progress_pct !== undefined) {
         setNewProgressPct(String(res.thread.progress_pct));

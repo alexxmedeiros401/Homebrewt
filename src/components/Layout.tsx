@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { AnalyticsChoice } from './AnalyticsChoice';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import {
   BarChart3,
@@ -473,6 +474,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Link to="/members">Members</Link>
         <Link to="/about">About</Link>
         <a href="/llms.txt">llms.txt</a>
+        <AnalyticsChoice />
       </footer>
       <AuthModal />
     </div>
