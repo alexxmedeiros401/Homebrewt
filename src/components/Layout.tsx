@@ -156,7 +156,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const [dismissed, setDismissed] = useState(false);
   const close = () => setPanel('');
   const path = location.pathname;
-  const latest = path === '/' && new URLSearchParams(location.search).get('order') !== 'trending';
+  const order = new URLSearchParams(location.search).get('order');
+  const latest = path === '/' && order !== 'trending' && order !== 'following';
   const directory = path.startsWith('/boards') || path.startsWith('/explore');
   const logged = !!user;
   useLayoutEffect(() => {

@@ -6,6 +6,13 @@ import type { UserRole, UserSummary } from '../../shared/types.ts';
 
 import { publicSignature } from './visibility.ts';
 export const SESSION_COOKIE = 'hb_session';
+export const sessionOptions = {
+  httpOnly: true,
+  sameSite: 'lax' as const,
+  secure: Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NODE_ENV === 'production'),
+  path: '/',
+  maxAge: 1000 * 60 * 60 * 24 * 30,
+};
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -104,7 +111,7 @@ export function attachAuth(req: AuthedRequest, _res: Response, next: NextFunctio
     `SELECT u.*
      FROM sessions s
      JOIN users u ON u.id = s.user_id
-     WHERE s.token = ? AND s.expires_at > datetime('now')`,
+     WHERE s.token = ? AND datetime(s.expires_at) > datetime('now')`,
     token,
   );
 

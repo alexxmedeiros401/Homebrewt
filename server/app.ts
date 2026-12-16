@@ -20,7 +20,8 @@ import { MARKETPLACE_RELEASED } from '../shared/marketplace.ts';
 export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(cors({ origin: true, credentials: true }));
+  // The forum and its API share an origin, including through Vite's development proxy.
+  app.use(cors({ origin: process.env.HOMEBREWT_ORIGIN?.trim().replace(/\/$/, '') || false, credentials: true }));
   app.use(cookieParser());
   app.use(express.json({ limit: '10mb' }));
 

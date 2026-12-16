@@ -8,6 +8,7 @@ export interface SiteInfo {
   global_notice: string;
   marketplace_live: boolean;
   registration_open: boolean;
+  social_providers: ('google' | 'apple')[];
 }
 
 export interface AuthedUser extends UserSummary {
@@ -58,6 +59,7 @@ const DEFAULT_SITE: SiteInfo = {
   global_notice: '',
   marketplace_live: false,
   registration_open: true,
+  social_providers: [],
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

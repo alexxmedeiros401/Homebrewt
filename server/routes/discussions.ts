@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { queryAll, safeJsonParse } from '../lib/db.ts';
-import type { AuthedRequest } from '../lib/auth.ts';
+import { requireAuth, type AuthedRequest } from '../lib/auth.ts';
 import { publicPost, readableForumIds } from '../lib/visibility.ts';
 import { guideSlug, guideTitle, trendWindow, type Discussion } from '../../shared/discussions.ts';
 import { trendingJoin, trendingOrder } from '../lib/trending.ts';
@@ -9,14 +9,18 @@ import type { MediaItem } from '../../shared/types.ts';
 const router = Router();
 
 // One row per thread. Reading previews doesn't increment views or change the read position.
-router.get('/discussions', (req: AuthedRequest, res) => {
-  const forums = readableForumIds(req.user?.role ?? 'guest');
+router.get('/discussions', (req, res, next) => {
   res.set('Cache-Control', 'private, no-store');
+  if (req.query.order === 'following') return requireAuth(req, res, next);
+  next();
+}, (req: AuthedRequest, res) => {
+  const forums = readableForumIds(req.user?.role ?? 'guest');
   if (!forums.length) return res.json({ threads: [], more: false });
 
   const offset = Math.max(0, Math.trunc(Number(req.query.offset)) || 0);
   const limit = 80;
   const trending = req.query.order === 'trending';
+  const following = req.query.order === 'following';
   const rows = queryAll<Record<string, any>>(
     `SELECT t.id, t.slug, t.title, t.thread_type, t.tags, t.ai_stack, t.engine, t.is_pinned, t.is_solved,
             t.created_at, t.last_post_at, t.view_count, t.reply_count,
@@ -33,9 +37,11 @@ router.get('/discussions', (req: AuthedRequest, res) => {
        JOIN users lu ON lu.id=lp.user_id
        ${trending ? trendingJoin(trendWindow(req.query.window)) : ''}
       WHERE f.id IN (${forums.map(() => '?').join(',')})
+        ${following ? 'AND EXISTS (SELECT 1 FROM follows WHERE follower_id=? AND following_id=t.user_id)' : ''}
       ORDER BY ${trending ? trendingOrder : 't.last_post_at DESC, t.id DESC'} LIMIT ? OFFSET ?`,
     req.user?.id ?? null,
     ...forums,
+    ...(following ? [req.user!.id] : []),
     limit + 1,
     offset,
   );

@@ -2,13 +2,48 @@ import React, { useState } from 'react';
 import { Crown, ShieldCheck, UserPlus, X, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
+import { FinishSocialAuth, SocialButtons, useSocialReturn } from './SocialAuth';
 
 const ENGINES = ['Unreal Engine 5', 'Godot 4', 'Unity 6', 'Bevy / Rust', 'Three.js / WebGPU'];
 const AI_STACKS = ['Claude Code', 'Cursor', 'ComfyUI', 'Flux.1', 'Tripo3D', 'Meshy', 'Suno v4', 'ElevenLabs', 'Local LLMs'];
 
 export function AuthModal() {
-  const { authModalOpen, authModalTab, closeAuthModal, refreshMe, demoLogin, toast } = useAuth();
-  const [tab, setTab] = useState<'login' | 'register'>(authModalTab);
+  const { authModalOpen, authModalTab, closeAuthModal, site } = useAuth();
+  const social = useSocialReturn();
+  const [mode, setMode] = useState(authModalTab);
+  React.useEffect(() => {
+    setMode(authModalTab);
+  }, [authModalTab, authModalOpen]);
+  if (!authModalOpen) return null;
+  const tab = site.registration_open ? mode : 'login';
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Member login and registration" className="fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl border border-[#323646] bg-[#17171a] shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#292c38] bg-[#121318]">
+          <div className="flex items-center gap-2.5">
+            <img src="/brand/hb-icon-cutout.png" alt="Hb." className="h-6 w-auto" />
+            <span className="text-base font-extrabold text-white">
+              {social.step ? 'Finish signing in' : tab === 'login' ? 'Sign in to Homebrewt' : 'Join Homebrewt'}
+            </span>
+          </div>
+          <button aria-label="Close" onClick={closeAuthModal} className="text-slate-400 hover:text-white cursor-pointer">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        {social.step ? (
+          <FinishSocialAuth key={social.step} provider={social.step} cancel={social.reset} />
+        ) : (
+          <MemberForm key={tab} tab={tab} setTab={setMode} message={social.message} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+type AuthTab = 'login' | 'register';
+function MemberForm({ tab, setTab, message }: { tab: AuthTab; setTab: (tab: AuthTab) => void; message: string }) {
+  const { closeAuthModal, refreshMe, demoLogin, toast, site } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -17,13 +52,6 @@ export function AuthModal() {
   const [stacks, setStacks] = useState<string[]>(['Claude Code', 'ComfyUI']);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
-  React.useEffect(() => {
-    setTab(authModalTab);
-    setError('');
-  }, [authModalTab, authModalOpen]);
-
-  if (!authModalOpen) return null;
 
   const toggleArr = (arr: string[], val: string, setFn: (v: string[]) => void) => {
     setFn(arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val]);
@@ -63,22 +91,8 @@ export function AuthModal() {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Member login and registration" className="fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl border border-[#323646] bg-[#17171a] shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#292c38] bg-[#121318]">
-          <div className="flex items-center gap-2.5">
-            <img src="/brand/hb-icon-cutout.png" alt="Hb." className="h-6 w-auto" />
-            <span className="text-sm font-extrabold text-white">
-              {tab === 'login' ? 'Log In to Homebrewt.com' : 'Join Homebrewt.com'}
-            </span>
-          </div>
-          <button aria-label="Close" onClick={closeAuthModal} className="text-slate-400 hover:text-white cursor-pointer">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Tabs */}
+    <>
+        {site.registration_open && (
         <div className="grid grid-cols-2 border-b border-[#292c38] text-xs font-bold uppercase tracking-wider">
           <button
             onClick={() => setTab('login')}
@@ -86,7 +100,7 @@ export function AuthModal() {
               tab === 'login' ? 'text-[#c2f538] border-b-2 border-[#c2f538] bg-[#1d1f27]' : 'text-slate-400 hover:text-white'
             }`}
           >
-            Log In
+            Sign in
           </button>
           <button
             onClick={() => setTab('register')}
@@ -96,9 +110,14 @@ export function AuthModal() {
           >
             Create Account
           </button>
-        </div>
+        </div>)}
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          {new URLSearchParams(window.location.search).get('order') === 'following' && (
+            <p className="text-sm text-slate-300">See the latest threads from developers you follow.</p>
+          )}
+          {message && <p role="alert" className="text-sm text-rose-200">{message}</p>}
+          <SocialButtons />
           {error && (
             <div className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
               {error}
@@ -111,6 +130,7 @@ export function AuthModal() {
                 <label className="block text-xs font-semibold text-slate-300 mb-1">Username or Email</label>
                 <input
                   required
+                  autoComplete="username"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="Username or email"
@@ -122,6 +142,7 @@ export function AuthModal() {
                 <input
                   required
                   type="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -136,6 +157,7 @@ export function AuthModal() {
                   <label className="block text-xs font-semibold text-slate-300 mb-1">Username</label>
                   <input
                     required
+                    autoComplete="username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="ShaderNinja"
@@ -147,6 +169,7 @@ export function AuthModal() {
                   <input
                     required
                     type="email"
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@studio.dev"
@@ -159,6 +182,7 @@ export function AuthModal() {
                 <input
                   required
                   type="password"
+                  autoComplete="new-password"
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -212,7 +236,7 @@ export function AuthModal() {
             type="submit"
             className="w-full rounded-lg bg-[#c2f538] py-2.5 text-sm font-black text-[#141518] hover:bg-[#d2ff57] disabled:opacity-60 cursor-pointer"
           >
-            {submitting ? 'Please wait...' : tab === 'login' ? 'Log In' : 'Create My Brewer Account'}
+            {submitting ? 'Please wait…' : tab === 'login' ? 'Sign in' : 'Create account'}
           </button>
         </form>
 
@@ -257,7 +281,6 @@ export function AuthModal() {
             </button>
           </div>
         </div>)}
-      </div>
-    </div>
+    </>
   );
 }

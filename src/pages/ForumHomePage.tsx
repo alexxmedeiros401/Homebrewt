@@ -20,6 +20,7 @@ import {
   Images,
   Heart,
   LayoutGrid,
+  Mail,
   MessageSquare,
   Pin,
   Play,
@@ -29,6 +30,7 @@ import {
   SearchX,
   SlidersHorizontal,
   TrendingUp,
+  UsersRound,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -41,6 +43,7 @@ import { trendWindow, trendWindows } from '../../shared/discussions';
 import { MediaLightbox } from '../components/MediaLightbox';
 import { ForumDialog } from '../components/ForumDialog';
 import { Portrait } from '../components/PixelArt';
+import { SocialButtons } from '../components/SocialAuth';
 import { PlatformBar, NewThread } from './BoardsPage';
 
 const filters = ['section', 'board', 'engine', 'store', 'platform', 'kind', 'tool', 'tag', 'solved', 'lane'];
@@ -299,14 +302,39 @@ export function ForumHomePage() {
   return <Feed key={location.key + '-' + (user?.id ?? 0)} locationKey={location.key} />;
 }
 
+function FollowingSignIn() {
+  const { openAuthModal, site } = useAuth();
+  return (
+    <div className="following-login">
+      <div className="following-faces" aria-hidden="true">
+        <Portrait name="PixelRook" size={40} />
+        <Portrait name="IndieMilo" size={48} />
+        <Portrait name="ShaderWarden" size={40} />
+      </div>
+      <h2>Sign in to see your feed</h2>
+      <p>Catch up on threads from developers you follow.</p>
+      <div className="following-options">
+        <SocialButtons divider={false} />
+        <button className="email-option" onClick={() => openAuthModal()}>
+          <Mail size={20} /> Sign in with email
+        </button>
+      </div>
+      {site.registration_open && (
+        <p>New to Homebrewt? <button className="create-member" onClick={() => openAuthModal('register')}>Create account</button></p>
+      )}
+    </div>
+  );
+}
+
 function Feed({ locationKey }: { locationKey: string }) {
   const { user } = useAuth();
   const { topic, channel } = useParams();
   const [params, setParams] = useSearchParams();
   const home = !topic && !channel;
   const trending = home && params.get('order') === 'trending';
+  const following = home && params.get('order') === 'following';
   const period = trendWindow(params.get('window'));
-  const { entries, loading, error, reload } = useDiscussions(trending ? period : undefined);
+  const { entries, loading, error, reload } = useDiscussions(trending ? period : undefined, following);
   const entryMode = useNavigationType();
   const nav = useNavigate();
   const previous = entryMode === 'POP' ? memory.get(locationKey) : null;
@@ -333,10 +361,10 @@ function Feed({ locationKey }: { locationKey: string }) {
   const platform = platforms.includes(p) ? p : '';
   const lane = params.get('lane') || '';
   const created = params.get('order') === 'newest';
-  const feedTitle = trending ? 'Trending' : created ? 'New threads' : 'Latest posts';
+  const feedTitle = following ? 'Following' : trending ? 'Trending' : created ? 'New threads' : 'Latest posts';
   const title = board?.name || key?.label || (channel === 'all' ? platform + ' games' : feedTitle);
   usePageMeta({
-    title: trending
+    title: following ? `Following | ${SITE_NAME}` : trending
       ? `Trending · ${trendWindows[period]} | ${SITE_NAME}`
       : topic || channel
         ? `${title} — AI Game Dev Discussions | ${SITE_NAME}`
@@ -387,11 +415,11 @@ function Feed({ locationKey }: { locationKey: string }) {
     else next.delete(k);
     setParams(next, { replace: true });
   }
-  function feedLink(order: 'latest' | 'trending') {
+  function feedLink(order: 'latest' | 'trending' | 'following') {
     const next = new URLSearchParams(params);
     next.delete('order');
-    if (order === 'latest') next.delete('window');
-    if (order === 'trending') next.set('order', 'trending');
+    if (order !== 'trending') next.delete('window');
+    if (order !== 'latest') next.set('order', order);
     return { pathname: '/', search: next.toString() };
   }
   function clear() {
@@ -576,11 +604,11 @@ function Feed({ locationKey }: { locationKey: string }) {
               <Link
                 to={feedLink('latest')}
                 aria-label="Latest posts"
-                aria-current={!trending ? 'page' : undefined}
+                aria-current={!trending && !following ? 'page' : undefined}
               >
                 <span>
                   Latest<span className="posts-label"> posts</span>
-                  {!trending && <em>.</em>}
+                  {!trending && !following && <em>.</em>}
                 </span>
               </Link>
               <Link
@@ -590,6 +618,14 @@ function Feed({ locationKey }: { locationKey: string }) {
               >
                 <TrendingUp size={21} aria-hidden="true" />
                 <span>Trending{trending && <em>.</em>}</span>
+              </Link>
+              <Link
+                to={feedLink('following')}
+                aria-label="Following"
+                aria-current={following ? 'page' : undefined}
+              >
+                <UsersRound size={20} aria-hidden="true" />
+                <span>Following{following && <em>.</em>}</span>
               </Link>
             </nav>
             {trending && (
@@ -658,12 +694,21 @@ function Feed({ locationKey }: { locationKey: string }) {
           <div role="status" className="stream-loading">
             Loading discussions…
           </div>
+        ) : following && !user ? (
+          <FollowingSignIn />
         ) : error ? (
           <div className="empty">
             <p>{error}</p>
             <button className="secondary" onClick={reload}>
               Retry
             </button>
+          </div>
+        ) : !list.length && following && !activeFilters.length ? (
+          <div className="empty">
+            <UsersRound size={30} className="lime" />
+            <h2>No threads here yet</h2>
+            <p>Follow developers from their profiles to see their threads here.</p>
+            <Link to="/members" className="secondary">Find developers</Link>
           </div>
         ) : !list.length && trending && !activeFilters.length ? (
           <div className="empty" role="status">
@@ -797,7 +842,7 @@ function Feed({ locationKey }: { locationKey: string }) {
                 e.preventDefault();
                 const next = new URLSearchParams(params);
                 for (const key of filters) next.delete(key);
-                if (!trending) next.delete('order');
+                if (!trending && !following) next.delete('order');
                 const data = new FormData(e.currentTarget);
                 for (const [k, v] of data) if (String(v)) next.set(k, String(v));
                 setParams(next, { replace: true });
@@ -810,7 +855,7 @@ function Feed({ locationKey }: { locationKey: string }) {
                   {options(['Unread', 'Unanswered', 'Media'])}
                 </select>
               </label>
-              {trending ? (
+              {following ? null : trending ? (
                 <label>
                   Trending period
                   <select name="window" defaultValue={period}>

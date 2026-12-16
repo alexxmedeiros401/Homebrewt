@@ -5,6 +5,7 @@ import { db, IS_NETLIFY, getSetting, isMarketplaceLive, queryOne } from '../lib/
 import {
   type AuthedRequest,
   SESSION_COOKIE,
+  sessionOptions as COOKIE_OPTS,
   awardEligibleTrophies,
   createSession,
   hashPassword,
@@ -13,15 +14,15 @@ import {
   verifyPassword,
 } from '../lib/auth.ts';
 import { ACTIVITY_RANKS, ROLE_META_MAP } from '../lib/ranks.ts';
+import socialRoutes, { enabledProviders } from './social.ts';
 
 const router = Router();
 
-const COOKIE_OPTS = {
-  httpOnly: true,
-  sameSite: 'lax' as const,
-  path: '/',
-  maxAge: 1000 * 60 * 60 * 24 * 30,
-};
+router.use((_req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
+router.use('/social', socialRoutes);
 
 router.get('/me', (req: AuthedRequest, res) => {
   let unreadNotifications = 0;
@@ -55,6 +56,7 @@ router.get('/me', (req: AuthedRequest, res) => {
       global_notice: publicNotice(getSetting('global_notice', '')),
       marketplace_live: isMarketplaceLive(),
       registration_open: getSetting('registration_open', 'true') === 'true',
+      social_providers: enabledProviders(),
     },
     ranks: ACTIVITY_RANKS,
     roles: ROLE_META_MAP,

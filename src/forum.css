@@ -600,6 +600,56 @@ body {
   margin-left: auto;
   gap: 6px;
 }
+.brew .following-login {
+  padding-block: clamp(26px, 5cqw, 46px);
+  text-align: center;
+}
+.brew .following-faces {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.brew .following-faces .ava {
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.brew .following-faces .ava:nth-child(2) {
+  margin-inline: -6px;
+  z-index: 1;
+}
+.brew .following-login h2 {
+  font: 680 clamp(1.5rem, 4cqw, 1.875rem)/1.2 'Space Grotesk', Inter, sans-serif;
+  margin-bottom: 7px;
+}
+.brew .following-login p {
+  color: #afb5c2;
+  font-size: 0.9375rem;
+  text-wrap: balance;
+}
+.brew .following-options {
+  margin: 22px auto 10px;
+  max-width: 360px;
+}
+.brew .following-options .email-option {
+  width: 100%;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 1rem;
+  border: 1px solid #424550;
+  background: #1b1d24;
+  border-radius: 8px;
+}
+.brew .following-options > div + .email-option {
+  margin-top: 12px;
+}
+.brew .following-login .create-member {
+  color: var(--lime);
+  min-height: 44px;
+}
+.brew .following-login .create-member:hover {
+  text-decoration: underline;
+}
 .brew .filter-form .mobile-density {
   display: none;
 }
@@ -1050,6 +1100,10 @@ body {
   margin-left: 1px;
 }
 @container site (max-width:1060px) {
+  .brew .feedtools .area,
+  .brew .feed-switch .posts-label {
+    display: none;
+  }
   .brew .densitybutton span {
     display: none;
   }
@@ -1074,7 +1128,7 @@ body {
     min-height: 72px;
     gap: 12px;
   }
-  .brew .feedtools .area {
+  .brew .feed-switch svg {
     display: none;
   }
   .brew .trend-stats span {
@@ -1115,6 +1169,18 @@ body {
   }
   .brew.condensed .quicktools {
     flex-direction: row;
+  }
+}
+@container site (max-width:760px) {
+  .brew .feedbar {
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+  }
+  .brew .feed-switch {
+    flex-basis: 100%;
+    min-height: 50px;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
   }
 }
 @container site (max-width:685px) {
@@ -1184,18 +1250,12 @@ body {
   .brew .feed-switch [aria-current] {
     font-size: clamp(1.375rem, 6cqw, 1.625rem);
   }
-  .brew .feed-switch svg {
-    display: none;
-  }
   .brew .feedbar {
     gap: 6px;
   }
   .brew .feedbar .leadstart {
     padding-inline: 9px;
     min-height: 38px;
-  }
-  .brew .feedbar:has(.trend-window) .posts-label {
-    display: none;
   }
   .brew .inset {
     --feedPad: 16px;
@@ -1346,23 +1406,6 @@ body {
   }
   .brew .leadstart .lucide {
     width: 16px;
-  }
-}
-@container site (max-width:465px) {
-  .brew .feedbar:has(.trend-window) .leadstart span {
-    display: none;
-  }
-  .brew .feedbar:has(.trend-window) .leadstart {
-    width: 39px;
-  }
-  .brew .feedbar:has(.trend-window) .leadstart svg {
-    width: 21px;
-    height: 21px;
-  }
-}
-@container site (max-width:410px) {
-  .brew .feedbar:not(:has(.trend-window)) .leadstart svg {
-    display: none;
   }
 }
 @container site (max-width:385px) {
@@ -1588,9 +1631,6 @@ body {
   }
   .brew .feed-switch a {
     font-size: var(--text-reading);
-  }
-  .brew .feed-switch .posts-label {
-    display: none;
   }
   .brew .trend-window {
     padding-inline: 5px;

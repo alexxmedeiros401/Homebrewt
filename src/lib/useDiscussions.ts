@@ -4,18 +4,21 @@ import { classify, type Entry } from './directory';
 import type { Discussion, TrendWindow } from '../../shared/discussions';
 import { useAuth } from '../context/AuthContext';
 
-export function useDiscussions(period?: TrendWindow) {
+export function useDiscussions(period?: TrendWindow, following = false) {
   const { user, loading } = useAuth();
-  const key = (user ? user.id + '-' + user.role : 'guest') + ':' + (period ?? 'latest');
+  const blocked = following && !user;
+  const key = (user ? user.id + '-' + user.role : 'guest') + ':' + (following ? 'following' : period ?? 'latest');
   const [data, setData] = useState<{ key: string; entries: Entry[]; error?: string }>();
   const [retry, refresh] = useState(0);
   useEffect(() => {
-    if (loading) return;
+    if (loading || blocked) return;
     const controller = new AbortController();
     const load = async () => {
       const map = new Map<number, Entry>();
       const query = new URLSearchParams();
-      if (period) {
+      if (following) {
+        query.set('order', 'following');
+      } else if (period) {
         query.set('order', 'trending');
         query.set('window', period);
       }
@@ -35,11 +38,11 @@ export function useDiscussions(period?: TrendWindow) {
       if (!controller.signal.aborted) setData({ key, entries: [], error: 'Could not load discussions.' });
     });
     return () => controller.abort();
-  }, [key, period, loading, retry]);
+  }, [key, period, following, blocked, loading, retry]);
   const result = data?.key === key ? data : undefined;
   return {
     entries: result?.entries ?? [],
-    loading: !result,
+    loading: loading || (!blocked && !result),
     error: result?.error,
     reload: () => {
       setData(undefined);

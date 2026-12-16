@@ -153,6 +153,16 @@ export async function initLocalDb(): Promise<void> {
 const DB_STORE_NAME = 'homebrewt-db';
 const DB_BLOB_KEY = 'homebrewt-v1.sqlite';
 
+const identitySchema = `
+  CREATE TABLE IF NOT EXISTS user_identities (
+    provider TEXT NOT NULL CHECK (provider IN ('google', 'apple')),
+    subject TEXT NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (provider, subject),
+    UNIQUE (provider, user_id)
+  );
+`;
+
 export async function loadNetlifyDb(seedFn: (force?: boolean) => void): Promise<void> {
   if (!sqlJsModule) {
     const wasmBinary = resolveSqlJsWasm();
@@ -171,6 +181,8 @@ export async function loadNetlifyDb(seedFn: (force?: boolean) => void): Promise<
       if (sqlJsDb) sqlJsDb.close();
       sqlJsDb = new sqlJsModule.Database(new Uint8Array(entry.data as ArrayBuffer));
       sqlJsDb.exec('PRAGMA foreign_keys = ON;');
+      // Existing snapshots skip seedIfEmpty/initSchema. The next write persists the new table.
+      sqlJsDb.exec(identitySchema);
       lastBlobEtag = entry.etag ?? null;
       dbDirty = false;
       loadedFromBlob = true;
@@ -245,6 +257,8 @@ export function initSchema(): void {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       last_active_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    ${identitySchema}
 
     CREATE TABLE IF NOT EXISTS sessions (
       token TEXT PRIMARY KEY,
