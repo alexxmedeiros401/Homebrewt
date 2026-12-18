@@ -1,6 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StarterGuide } from '../components/StarterGuide';
-import { guideSlug, guideTitle } from '../../shared/discussions';
 import { topicFor, sections, bySection, byTopic, channels, platforms, hubURL } from '../lib/directory';
 import { markSeen } from '../lib/useDiscussions';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -52,6 +50,7 @@ import { RichContent } from '../components/RichContent';
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
 import { BlueprintCard } from '../components/BlueprintCard';
 import { MediaLightbox } from '../components/MediaLightbox';
+import { ForumVideo, mediaThumbnail } from '../components/ForumVideo';
 import { MediaUploader, type PendingMediaAttachment } from '../components/MediaUploader';
 import type { MediaItem, PlaytestReport, PollData, PostItem, ReactionType } from '../../shared/types';
 
@@ -119,6 +118,7 @@ export function ThreadDetailPage() {
   const [isOpUpdate, setIsOpUpdate] = useState(false);
   const [newProgressPct, setNewProgressPct] = useState<string>('');
   const [postingReply, setPostingReply] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   // Modals: Edit Post, Rep Post, Report Post, Edit History, Playtest Form
   const [editingPost, setEditingPost] = useState<PostItem | null>(null);
@@ -260,11 +260,10 @@ export function ThreadDetailPage() {
   };
 
   const topic=topicFor(thread);
-  const starter=thread.slug===guideSlug;
   const isOp = user && Number(user.id) === Number(thread.user_id);
   const isStaff = Boolean(user?.role_meta.isStaff);
 
-  const rawThreadTitle = starter ? guideTitle : String(thread.title || '');
+  const rawThreadTitle = String(thread.title || '');
   const titleTranslation = getTranslation('thread_title', thread.id);
   const titleShowOriginal = isShowingOriginal('thread_title', thread.id);
   const titleTranslated = Boolean(titleTranslation && !titleTranslation.same_language);
@@ -420,10 +419,10 @@ export function ThreadDetailPage() {
   const handlePostReply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return openAuthModal('login');
-    if (replyContent.trim().length < 2) return;
+    if (replyContent.trim().length < 2 || uploading || postingReply) return;
     setPostingReply(true);
     try {
-      await apiFetch(`/api/threads/${thread.id}/posts`, {
+      const result = await apiFetch(`/api/threads/${thread.id}/posts`, {
         method: 'POST',
         body: JSON.stringify({
           content: replyContent,
@@ -442,6 +441,7 @@ export function ThreadDetailPage() {
       setShowReplyBlueprint(false);
       setBpTitle('');
       setBpPrompt('');
+      if (result.pending) { toast('Your reply is waiting for a moderator to review its links.','info'); return; }
       toast('Reply posted!', 'success');
       await loadThread();
     } catch (err: any) {
@@ -502,7 +502,7 @@ export function ThreadDetailPage() {
       {/* Thread Header Card */}
       <div className="thread-top hb-card p-5 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          {(thread.is_pinned||starter) && (
+          {thread.is_pinned && (
             <span className="inline-flex items-center gap-1 rounded bg-[#c2f538]/15 border border-[#c2f538]/40 px-2 py-0.5 text-[10px] font-black uppercase text-[#c2f538]">
               <Pin className="w-3 h-3" /> Sticky thread
             </span>
@@ -517,7 +517,7 @@ export function ThreadDetailPage() {
               <CheckCircle2 className="w-3 h-3" /> Solved
             </span>
           )}
-          {thread.prefix && !starter && (
+          {thread.prefix && (
             <span
               className="rounded px-2 py-0.5 text-[11px] font-black uppercase tracking-wider"
               style={{ color: thread.prefix.color, backgroundColor: thread.prefix.bg_color }}
@@ -546,7 +546,6 @@ export function ThreadDetailPage() {
           <span>{thread.reply_count} {thread.reply_count===1?'reply':'replies'}</span>
           <span>{formatNumber(thread.view_count)} {thread.view_count===1?'view':'views'}</span>
         </div>
-        {!starter&&<>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {thread.engine && (
             <span className="rounded-md border border-[#34394b] bg-[#1e212b] px-2.5 py-1 font-bold text-white">
@@ -602,7 +601,6 @@ export function ThreadDetailPage() {
           </div>
         )}
 
-        </>}
         {/* Thread Power Actions Bar */}
         <div className="reader-actions flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#282c38]">
           <div className="flex flex-wrap items-center gap-2">
@@ -757,7 +755,7 @@ export function ThreadDetailPage() {
           </div>
           <div className="flex gap-2.5 overflow-x-auto pb-1">
             {all_media.map((m, idx) => {
-              const thumb = m.thumbnail_url || (m.media_type === 'before_after' ? m.secondary_url || m.url : m.url);
+              const thumb = mediaThumbnail(m);
               return (
                 <button
                   key={m.id}
@@ -765,11 +763,15 @@ export function ThreadDetailPage() {
                   className="group relative w-44 shrink-0 rounded-lg overflow-hidden border border-[#2f3444] hover:border-[#c2f538] bg-black text-left cursor-pointer transition-all"
                 >
                   <div className="aspect-video w-full overflow-hidden relative">
-                    <img
-                      src={thumb}
-                      alt={m.title || ''}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                    />
+                    {thumb ? (
+                      <img
+                        src={thumb}
+                        alt={m.title || ''}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                    ) : (
+                      <div className="grid place-items-center w-full h-full bg-[#191e24]"><Film size={28} className="text-[#c2f538]" /></div>
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                     <span className="absolute top-1.5 left-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-[#c2f538] inline-flex items-center gap-1">
                       {m.media_type === 'video' || m.media_type === 'embed' ? (
@@ -972,6 +974,7 @@ export function ThreadDetailPage() {
               {/* LEFT POSTBIT: Author Profile, Membership Level, Live Stats & AI Stack */}
               <aside className="md:col-span-3 lg:col-span-2 bg-[#14151b] border-b md:border-b-0 md:border-r border-[#272b37] p-4 flex flex-row md:flex-col items-start md:items-center gap-3 md:text-center">
                 <UserAvatar
+                  url={post.author.avatar_url}
                   username={post.author.username}
                   role={post.author.role}
                   size="lg"
@@ -1130,11 +1133,7 @@ export function ThreadDetailPage() {
                       onToggleOriginal={() => toggleOriginal('post', post.id)}
                     />
                   )}
-                  {starter && post.post_number===1 ? <>
-                   <StarterGuide/>
-                   <details className="mt-5"><summary className="cursor-pointer text-sm font-semibold text-lime-300">Original welcome post & community rules</summary>
-                    <RichContent content={postDisplayContent}/>
-                   </details></>:<RichContent content={postDisplayContent} />}
+                  <RichContent content={postDisplayContent} />
 
                   {/* Rich Inline Media (Images, Videos, Interactive Before/After Sliders, Embeds!) */}
                   {post.media.length > 0 && (
@@ -1157,9 +1156,9 @@ export function ThreadDetailPage() {
                             </span>
                             <button
                               onClick={() => openMediaById(m.id)}
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#c2f538] hover:underline shrink-0 cursor-pointer"
+                              className="inline-flex min-h-11 -my-2 items-center gap-1 text-xs font-bold text-[#c2f538] hover:underline shrink-0 cursor-pointer"
                             >
-                              <Maximize2 className="w-3 h-3" /> Lightbox View
+                              <Maximize2 size={15} /> Expand
                             </button>
                           </div>
 
@@ -1177,16 +1176,7 @@ export function ThreadDetailPage() {
                           )}
 
                           {m.media_type === 'video' && (
-                            <div className="bg-black flex justify-center">
-                              <video
-                                src={m.url}
-                                poster={m.thumbnail_url || undefined}
-                                controls
-                                loop
-                                playsInline
-                                className="max-h-[520px] w-full"
-                              />
-                            </div>
+                            <ForumVideo item={m} />
                           )}
 
                           {m.media_type === 'before_after' && m.secondary_url && (
@@ -1197,6 +1187,8 @@ export function ThreadDetailPage() {
                             <div className="aspect-video w-full bg-black">
                               <iframe
                                 src={getEmbedUrl(m.url) || m.url}
+                                loading="lazy"
+                                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                                 title={m.title || 'Embedded Video'}
                                 allowFullScreen
                                 className="w-full h-full"
@@ -1419,6 +1411,7 @@ export function ThreadDetailPage() {
               </button>
               <button
                 type="button"
+                disabled={uploading}
                 onClick={() => setShowReplyMedia((v) => !v)}
                 className={`rounded border px-2.5 py-1 text-xs font-semibold cursor-pointer inline-flex items-center gap-1 ${
                   showReplyMedia || replyMedia.length > 0
@@ -1455,7 +1448,7 @@ export function ThreadDetailPage() {
             className="w-full rounded-lg border border-[#303546] bg-[#111218] p-3.5 text-sm text-white placeholder:text-slate-500 focus:border-[#c2f538] focus:outline-none"
           />
 
-          {showReplyMedia && <MediaUploader items={replyMedia} onChange={setReplyMedia} />}
+          {showReplyMedia && <MediaUploader items={replyMedia} onChange={setReplyMedia} onBusy={setUploading} />}
 
           {showReplyBlueprint && (
             <div className="rounded-lg border border-[#c2f538]/30 bg-[#131618] p-3 space-y-2">
@@ -1515,7 +1508,7 @@ export function ThreadDetailPage() {
             {user ? (
               <button
                 type="submit"
-                disabled={postingReply}
+                disabled={postingReply || uploading}
                 className="inline-flex items-center gap-2 rounded-lg bg-[#c2f538] px-5 py-2.5 text-xs font-black text-[#141518] hover:bg-[#d2ff57] disabled:opacity-50 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" /> {postingReply ? 'Posting...' : t('post_reply')}

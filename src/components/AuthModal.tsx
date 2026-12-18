@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { FinishSocialAuth, SocialButtons, useSocialReturn } from './SocialAuth';
 import { signupStep } from '../lib/page-measurement';
+import { VerifyEmail } from './VerifyEmail';
 
 const ENGINES = ['Unreal Engine 5', 'Godot 4', 'Unity 6', 'Bevy / Rust', 'Three.js / WebGPU'];
 const AI_STACKS = ['Claude Code', 'Cursor', 'ComfyUI', 'Flux.1', 'Tripo3D', 'Meshy', 'Suno v4', 'ElevenLabs', 'Local LLMs'];
@@ -48,6 +49,7 @@ function MemberForm({ tab, setTab, message }: { tab: AuthTab; setTab: (tab: Auth
   const [identifier, setIdentifier] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [engines, setEngines] = useState<string[]>(['Godot 4']);
   const [stacks, setStacks] = useState<string[]>(['Claude Code', 'ComfyUI']);
@@ -79,6 +81,7 @@ function MemberForm({ tab, setTab, message }: { tab: AuthTab; setTab: (tab: Auth
           body: JSON.stringify({
             username,
             email,
+            code,
             password,
             engine_tags: engines,
             ai_stack_tags: stacks,
@@ -131,7 +134,9 @@ function MemberForm({ tab, setTab, message }: { tab: AuthTab; setTab: (tab: Auth
             </div>
           )}
 
-          {tab === 'login' ? (
+          {tab === 'register' && site.email_signup===false ? (
+            <p className="text-sm text-slate-300">Use Google or Apple to join while email verification is unavailable.</p>
+          ) : tab === 'login' ? (
             <>
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1">Username or Email</label>
@@ -178,7 +183,7 @@ function MemberForm({ tab, setTab, message }: { tab: AuthTab; setTab: (tab: Auth
                     type="email"
                     autoComplete="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {setEmail(e.target.value);setCode('');}}
                     placeholder="you@studio.dev"
                     className="w-full rounded-lg border border-[#323646] bg-[#111217] px-3 py-2 text-sm text-white focus:border-[#c2f538] focus:outline-none"
                   />
@@ -238,8 +243,11 @@ function MemberForm({ tab, setTab, message }: { tab: AuthTab; setTab: (tab: Auth
             </>
           )}
 
+          {tab==='register' && site.email_signup && site.turnstile_key &&
+            <VerifyEmail sitekey={site.turnstile_key} email={email} code={code} onCode={setCode} />}
           <button
-            disabled={submitting}
+            hidden={tab==='register' && site.email_signup===false}
+            disabled={submitting || (tab==='register' && site.email_signup===false)}
             type="submit"
             className="w-full rounded-lg bg-[#c2f538] py-2.5 text-sm font-black text-[#141518] hover:bg-[#d2ff57] disabled:opacity-60 cursor-pointer"
           >

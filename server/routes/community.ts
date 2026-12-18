@@ -1,6 +1,8 @@
 import { publicPost, visibleForums, visibleProfilePosts } from '../lib/visibility.ts';
 import { MARKETPLACE_RELEASED } from '../../shared/marketplace.ts';
 import path from 'node:path';
+import { guardWrite,limit } from '../lib/protection.ts';
+import { r2Enabled } from '../lib/media.ts';
 import crypto from 'node:crypto';
 import { Router } from 'express';
 import multer from 'multer';
@@ -44,7 +46,10 @@ const upload = multer({
 });
 
 // POST /api/upload — Multipart Image/Video upload (Local disk or Netlify Blobs)
-router.post('/upload', requireAuth, upload.single('file'), async (req: AuthedRequest, res) => {
+router.post('/upload', requireAuth, (req:AuthedRequest,res,next)=>{
+  if (r2Enabled()) return res.status(409).json({error:'Refresh the page to use direct uploads.'});
+  if (limit(res,'uploads',String(req.user!.id),60,3600)) next();
+}, upload.single('file'), async (req: AuthedRequest, res) => {
   if (!req.file) {
     res.status(400).json({ error: 'No file uploaded.' });
     return;
@@ -424,6 +429,7 @@ router.post('/users/:username/profile-posts', requireAuth, (req: AuthedRequest, 
     res.status(400).json({ error: 'Status update cannot be empty.' });
     return;
   }
+  if (!guardWrite(req,res,'wall',content)) return;
   db.prepare('INSERT INTO profile_posts (profile_user_id, author_id, content) VALUES (?, ?, ?)').run(
     target.id,
     req.user!.id,
@@ -548,6 +554,7 @@ router.post('/conversations', requireAuth, (req: AuthedRequest, res) => {
     return;
   }
 
+  if (!guardWrite(req,res,'dm',content)) return;
   const cRes = db
     .prepare('INSERT INTO conversations (title, creator_id) VALUES (?, ?)')
     .run(title, req.user!.id);
@@ -634,6 +641,7 @@ router.post('/conversations/:id/messages', requireAuth, (req: AuthedRequest, res
     return;
   }
 
+  if (!guardWrite(req,res,'dm',content,convId)) return;
   db.prepare('INSERT INTO conversation_messages (conversation_id, user_id, content) VALUES (?, ?, ?)').run(
     convId,
     req.user!.id,

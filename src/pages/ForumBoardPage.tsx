@@ -129,7 +129,7 @@ export function ForumBoardPage() {
       t.preview_media?.thumbnail_url ||
       (t.preview_media?.media_type === 'before_after'
         ? t.preview_media.secondary_url || t.preview_media.url
-        : t.preview_media?.url);
+        : t.preview_media?.media_type === 'image' ? t.preview_media.url : null);
 
     return (
       <div
@@ -140,7 +140,7 @@ export function ForumBoardPage() {
       >
         {/* Main Thread Info */}
         <div className="lg:col-span-7 flex items-start gap-3 min-w-0">
-          <UserAvatar username={t.author.username} role={t.author.role} size="sm" isOnline={t.author.is_online} />
+          <UserAvatar username={t.author.username} url={t.author.avatar_url} role={t.author.role} size="sm" isOnline={t.author.is_online} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
               {t.is_pinned && (

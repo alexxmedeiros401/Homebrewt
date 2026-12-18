@@ -81,10 +81,11 @@ export function MessagesPage() {
   const handleReply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeId || !replyText.trim()) return;
-    await apiFetch(`/api/conversations/${activeId}/messages`, {
-      method: 'POST',
-      body: JSON.stringify({ content: replyText }),
-    });
+    try {
+      await apiFetch(`/api/conversations/${activeId}/messages`, {
+        method: 'POST',body: JSON.stringify({content:replyText}),
+      });
+    } catch (e) { toast((e as Error).message,'error'); return; }
     setReplyText('');
     await loadConversation(activeId);
     await loadList();
@@ -112,7 +113,7 @@ export function MessagesPage() {
               required
               value={toUser}
               onChange={(e) => setToUser(e.target.value)}
-              placeholder="Recipient username (e.g. VoxelAlchemist)"
+              placeholder="Recipient username"
               className="rounded-lg border border-[#323646] bg-[#111218] px-3 py-2 text-xs text-white"
             />
             <input

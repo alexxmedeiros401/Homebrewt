@@ -12,3 +12,5 @@ data/
 Thumbs.db
 .env
 .env.local
+.wrangler/
+.dev.vars

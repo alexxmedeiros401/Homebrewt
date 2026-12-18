@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Copy, Download, RefreshCw } from 'lucide-react';
 import { type AnalyticsReport, type Breakdown, type CampaignField, publicPage, campaignFields, campaignTag, campaignUrl, breakdownLabels as labels } from '../../shared/analytics';
+import { Visits } from './Visits';
 import { apiFetch } from '../lib/api';
 import { estimateCredits } from '../../shared/analytics-cost';
 
@@ -195,6 +196,7 @@ function Overview({ data }: { data: AnalyticsReport }) {
           <div className={'mt-1 text-xl font-bold tabular-nums ' + (label === 'Signups' ? 'text-[#c2f538]' : 'text-white')}>{n.toLocaleString()}</div>
         </div>)}
     </div>
+    <Visits from={data.from} to={data.to}/>
     <div className="hb-card p-4">
       <div className="flex flex-wrap items-center gap-3 justify-between">
         <div className="flex gap-1">{(['views','signups','bots'] as const).map(m =>

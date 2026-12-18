@@ -7,7 +7,7 @@ import { parseJourney } from '../../shared/analytics.ts';
 export function recordMember(req: Request, id: number, method: string) {
   if (!enabled()) return;
   try {
-    const journey = req.cookies?.hb_metrics !== 'v2' || req.get('sec-gpc') === '1' || req.get('dnt') === '1'
+    const journey = !['v2', 'v3'].includes(req.cookies?.hb_metrics) || req.get('sec-gpc') === '1' || req.get('dnt') === '1'
       ? undefined : parseJourney(req.cookies?.hb_acquisition, Date.now());
     db.prepare('INSERT OR IGNORE INTO member_acquisition (user_id,method,visitor,first_touch,last_touch) VALUES (?,?,?,?,?)')
       .run(id, method, journey ? digest(journey.id) : null,
@@ -22,7 +22,7 @@ export function expireLinks() {
 
 // Count a real forum action on the target UTC day, never the periodic /auth/me poll.
 export function markReturn(req: Request, id: number, created: string) {
-  if (!enabled() || req.cookies?.hb_metrics !== 'v2' || req.get('sec-gpc') === '1' || req.get('dnt') === '1' ||
+  if (!enabled() || !['v2', 'v3'].includes(req.cookies?.hb_metrics) || req.get('sec-gpc') === '1' || req.get('dnt') === '1' ||
       !/^\/api\/(discussions|forums|threads|home|posts)(\/|$)/.test(req.path)) return;
   const day = Math.floor(Date.now() / 86400000) - Math.floor(Date.parse(created.slice(0, 10)) / 86400000);
   if (day !== 7 && day !== 30) return;

@@ -10,7 +10,7 @@ function minsAgo(mins: number): string {
   return new Date(Date.now() - mins * 60 * 1000).toISOString().replace('T', ' ').slice(0, 19);
 }
 
-export function seedIfEmpty(forceReset = false): void {
+export function seedIfEmpty(forceReset = false, { examples = false } = {}): void {
   initSchema();
 
   if (forceReset) {
@@ -58,8 +58,7 @@ export function seedIfEmpty(forceReset = false): void {
     `);
   }
 
-  const existingUsers = db.prepare('SELECT COUNT(*) as c FROM users').get() as { c: number };
-  if (existingUsers.c > 0) return;
+  if (db.prepare('SELECT 1 FROM forums UNION ALL SELECT 1 FROM users LIMIT 1').get()) return;
 
   // 1. Site Settings — Marketplace is BUILT but strictly NOT LIVE yet!
   setSetting('site_name', 'Homebrewt.com');
@@ -362,7 +361,7 @@ export function seedIfEmpty(forceReset = false): void {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  for (const u of seedUsers) {
+  for (const u of examples ? seedUsers : []) {
     const res = insertUser.run(
       u.username,
       u.email,
@@ -1660,7 +1659,7 @@ Lesson: Spending $2.6k on human final polish on top of an AI-first production pi
     'INSERT OR IGNORE INTO reactions (post_id, user_id, reaction_type) VALUES (?, ?, ?)',
   );
 
-  for (const t of seedThreads) {
+  for (const t of examples ? seedThreads : []) {
     const firstPostTime = t.posts[0].createdAt;
     const lastPostTime = t.posts[t.posts.length - 1].createdAt;
     const slug = `${slugify(t.title)}-${t.key}`;
@@ -1862,7 +1861,10 @@ Lesson: Spending $2.6k on human final polish on top of an AI-first production pi
     `INSERT INTO tool_radar (name, slug, category, website, pricing_model, description, best_for, rating_avg, votes_count, featured_thread_id)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
-  for (const t of tools) insertTool.run(...t);
+  for (const t of tools) insertTool.run(...t.slice(0, -1), t[9] ?? null);
+
+  // Only explicit local demo resets and test fixtures include example activity.
+  if (!examples) return;
 
   // 7. Seed STAGED Marketplace Listings (NOT LIVE YET — for Admin Preview & Launch Prep!)
   const stagedListings = [

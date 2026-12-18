@@ -118,7 +118,10 @@ export function attachAuth(req: AuthedRequest, _res: Response, next: NextFunctio
 
   if (row && !row.is_banned) {
     if (req.path !== '/api/admin/analytics') {
-      db.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").run(row.id);
+      // Parallel page loads share one snapshot. Avoid a competing write on every read.
+      if (Date.now() - Date.parse(String(row.last_active_at) + 'Z') >= 60_000) {
+        db.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").run(row.id);
+      }
       markReturn(req, Number(row.id), String(row.created_at));
     }
     req.user = {

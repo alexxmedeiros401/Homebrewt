@@ -20,6 +20,8 @@ export default defineConfig({
   ],
   server: {
     port: 5173,
+    // Local visit shards and SQLite files must never be served by the development file server.
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/data/**', '**/.netlify/**'] },
     proxy: {
       '/api': {
         target: 'http://localhost:3001',

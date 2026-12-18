@@ -73,6 +73,7 @@ export function NewThreadPage() {
   const [pollOptions, setPollOptions] = useState(['', '']);
 
   const [submitting, setSubmitting] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -122,6 +123,7 @@ export function NewThreadPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploading || submitting) return;
     if (!user) {
       openAuthModal('login');
       return;
@@ -186,6 +188,7 @@ export function NewThreadPage() {
               : null,
         }),
       });
+      if (res.pending) { toast('Your thread is waiting for a moderator to review its links.','info'); navigate('/'); return; }
       toast('Thread published to Homebrewt.com!', 'success');
       navigate(`/t/${res.slug}`);
     } catch (err: any) {
@@ -499,7 +502,7 @@ export function NewThreadPage() {
 
         {/* Media Uploader (Always readily accessible!) */}
         {user ? (
-          <MediaUploader items={media} onChange={setMedia} />
+          <MediaUploader items={media} onChange={setMedia} onBusy={setUploading} />
         ) : (
           <button
             type="button"
@@ -633,7 +636,7 @@ export function NewThreadPage() {
 
         <div className="flex justify-end pt-3 border-t border-[#262a36]">
           <button
-            disabled={submitting}
+            disabled={submitting || uploading}
             type="submit"
             className="inline-flex items-center gap-2 rounded-lg bg-[#c2f538] px-6 py-2.5 text-sm font-black text-[#141518] hover:bg-[#d2ff57] disabled:opacity-50 cursor-pointer"
           >

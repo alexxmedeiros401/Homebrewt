@@ -54,18 +54,20 @@ export const ROLE_STYLES: Record<
 export function UserAvatar({
   username,
   role,
+  url,
   size = 'md',
   isOnline,
 }: {
   username: string;
   role: UserRole;
+  url?: string | null;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   isOnline?: boolean;
 }) {
   const sizes={xs:24,sm:32,md:40,lg:56,xl:80};
   return (
     <div className="forum-avatar relative inline-flex shrink-0" aria-label={username}>
-      <Portrait name={username} size={sizes[size]}/>
+      <Portrait name={username} url={url} size={sizes[size]} />
       {isOnline && (
         <span
           title="Online now"

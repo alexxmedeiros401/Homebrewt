@@ -1,10 +1,12 @@
+import { usePageMeta } from '../lib/usePageMeta';
+import { guideTitle } from '../../shared/discussions';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 
 const steps: [string, string, [string, string][]][] = [
   [
     'Choose where people will play',
-    'Open All boards and choose Browser, Mobile, Computer or Console. That narrows both lists. If you’re unsure, try a tiny browser game you can share with a friend.',
+    'Open Forums and choose Browser, Mobile, Computer or Console. If you’re unsure, try a tiny browser game you can share with a friend.',
     [
       ['Browser games', '/boards?platform=Browser'],
       ['Compare engines', '/boards/setup'],
@@ -47,8 +49,10 @@ const steps: [string, string, [string, string][]][] = [
   ],
 ];
 export function StarterGuide() {
+  usePageMeta({ title: guideTitle, canonicalPath: '/start' });
   return (
-    <div className="brew starter-content">
+    <div className="brew starter-content mx-auto max-w-3xl px-5 py-8">
+      <h1 className="mb-5">{guideTitle}</h1>
       <div className="guidebody">
         <p>
           Welcome to Homebrewt! If you’ve never made a game, try this first. Make a square collect three coins

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { DAY, isId, landingTouch, nextJourney, parseJourney, publicPage, tag } from '../../shared/analytics';
+import { cleanReferrer } from '../../shared/visits';
 import { measure } from '../lib/page-measurement';
 import { useAuth } from '../context/AuthContext';
 
@@ -24,7 +25,7 @@ function clear() {
 function preferenceValue() {
   try {
     const saved = localStorage.getItem(preference);
-    return saved === 'yes-v2' ? 'yes' : saved === 'no' ? 'no' : null;
+    return saved === 'yes-v3' ? 'yes' : saved === 'no' ? 'no' : null;
   } catch { return 'no'; }
 }
 
@@ -39,21 +40,37 @@ function track(firstPage: boolean) {
     const next = nextJourney(old, touch, now, crypto.randomUUID());
     const journey = JSON.stringify(next);
     const prev = JSON.parse(localStorage.getItem(sessionKey) || '{}');
-    const session = isId(prev?.id) && prev.at <= now && now - prev.at < 1800000 ? prev.id : crypto.randomUUID();
+    const continuing = old && isId(prev?.id) && prev.at <= now && now - prev.at < 1800000;
+    const session = continuing ? prev.id : crypto.randomUUID();
+    const returning = continuing ? prev.returning === true : Boolean(old);
+    const profile = {
+      started: now, returning, path: url.pathname,
+      referrer: firstPage ? cleanReferrer(document.referrer) : '',
+      source: touch.evidence === 'Tagged' ? touch.source : '',
+      medium: url.searchParams.get('utm_medium') ? touch.medium : '', campaign: touch.campaign,
+      language: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      screen: screen.width + 'x' + screen.height, touchMac: navigator.maxTouchPoints > 1,
+    };
     localStorage.setItem(journeyKey, journey);
-    localStorage.setItem(sessionKey, JSON.stringify({ id: session, at: now }));
+    localStorage.setItem(sessionKey, JSON.stringify({ id: session, at: now, returning }));
     cookie('hb_acquisition', journey, Math.floor((next.since + DAY * 30 - now) / 1000));
-    cookie('hb_metrics', 'v2', 180 * 86400);
+    cookie('hb_metrics', 'v3', 180 * 86400);
     const id = crypto.randomUUID();
-    return measure(touch.landing, firstPage, stats => {
+    const activity = () => {
+      try {
+        const current = JSON.parse(localStorage.getItem(sessionKey) || '{}');
+        if (current.id === session) localStorage.setItem(sessionKey, JSON.stringify({ ...current, at: Date.now() }));
+      } catch { /* Storage can be cleared while a page is open. */ }
+    };
+    return measure(touch.landing, firstPage, (stats, elapsed) => {
       if (preferenceValue() !== 'yes' || navigator.doNotTrack === '1' ||
           (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return;
       void fetch('/api/analytics/collect', {
-        method: 'POST', credentials: 'omit', referrerPolicy: 'origin', keepalive: true,
+        method: 'POST', credentials: 'same-origin', referrerPolicy: 'origin', keepalive: true,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, journey, session, views: 1, stats }),
+        body: JSON.stringify({ id, journey, session, views: 1, stats, profile: { ...profile, elapsed } }),
       }).catch(() => undefined);
-    });
+    }, activity);
   } catch { /* Optional analytics must never interrupt navigation or sign-in. */ }
 }
 
@@ -88,16 +105,28 @@ export function AnalyticsChoice() {
     if (!active || !eligible) return;
     // React StrictMode may mount and immediately dispose this effect.
     let finish: ReturnType<typeof track>;
-    const start = setTimeout(() => {
+    const begin = () => {
+      if (document.hidden || finish) return;
       finish = track(initial.current === path);
       initial.current = '';
-    }, 0);
-    return () => { clearTimeout(start); finish?.(); };
+    };
+    const visibility = () => {
+      if (!document.hidden) {
+        try {
+          const last = JSON.parse(localStorage.getItem(sessionKey) || '{}').at;
+          if (Date.now() - last >= 1800000) { finish?.(true); finish = undefined; }
+        } catch { /* No stored session. */ }
+        begin();
+      }
+    };
+    const start = setTimeout(begin, 0);
+    document.addEventListener('visibilitychange', visibility);
+    return () => { clearTimeout(start); document.removeEventListener('visibilitychange', visibility); finish?.(); };
   }, [active, blocked, choice, eligible, key, path]);
 
   if (!active) return null;
   function choose(value: string) {
-    try { localStorage.setItem(preference, value === 'yes' ? 'yes-v2' : value); } catch { clear(); }
+    try { localStorage.setItem(preference, value === 'yes' ? 'yes-v3' : value); } catch { clear(); }
     setChoice(preferenceValue());
     setEditing(false);
   }
@@ -108,7 +137,7 @@ export function AnalyticsChoice() {
         <strong className="text-white">Help us understand how people find Homebrewt</strong>
         <p className="my-2 text-xs leading-relaxed">
           {blocked ? 'Your browser privacy signal turns off optional analytics.' :
-            'Allow cookies and local storage to connect public visits, campaign tags and signups? We measure device and country, page speed, time, scroll, click counts and signup steps. We keep visit details for about 30 days. Signup source and participation stats stay with your account. Change this anytime in the footer.'}
+            'Allow cookies and local storage for analytics? Admins can see your IP, approximate city and region, country, signed-in username, public pages and times, referrer, campaign tags, device, browser, user agent, screen size, language and time zone for about 30 days. We measure speed, scrolling, clicks and signup steps. Signup source and participation stats stay with your account. Change this in the footer.'}
         </p>
         <p className="mb-3 text-xs">We count registrations and review automated traffic separately. No advertising trackers.</p>
         <div className="flex gap-2">

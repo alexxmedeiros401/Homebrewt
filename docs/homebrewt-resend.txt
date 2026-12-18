@@ -1,0 +1,4 @@
+resend._domainkey 3600 IN TXT "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCyWxC/85Wu3GbmwPVBfnlMQkTCYOGNk/6dc7AvrTPGYGSJFCIjUleNwfLkMaBjC8boa0PKI8pACY1hQMdVSk7TWf+AiSmU3xfh5zngVOxujTijxt6KXdk1pApSubyrCfrcffPxIFss4Vr1WCWoSDLGh5OEgiKDEfK3bWi8JkYsWQIDAQAB"
+send 3600 IN MX 10 feedback-smtp.us-east-1.amazonses.com.
+send 3600 IN TXT "v=spf1 include:amazonses.com ~all"
+rsend 3600 IN CNAME send.forge.rmta.net.

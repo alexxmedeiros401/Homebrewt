@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Plus } from 'lucide-react';
 import { Tile } from '../components/PixelArt';
+import { TopicLabel } from '../components/TopicBar';
 import { ForumDialog } from '../components/ForumDialog';
 import {
   sections, platforms, platformIcons, topics, boardIcons, byTopic, bySection, forumsPath, supportsPlatform,
@@ -199,7 +200,7 @@ function SectionBoard({ board, platform }: { board: BoardDefinition; platform: s
           <Icon size={20} color={board.tint} /> {heading} <ChevronRight size={17} />
         </Link>
       </h2>
-      <div className="section-subjects">
+      <div className="topic-grid section-subjects">
         {board.topics
           .map((topic, idx) => ({ topic, idx }))
           .filter(({ topic }) => supportsPlatform(board, platform, topic))
@@ -207,7 +208,10 @@ function SectionBoard({ board, platform }: { board: BoardDefinition; platform: s
             const topicLabel =
               lang !== 'en' ? getTranslation('catalog', `topic:${board.id}:${idx}`)?.text || topic : topic;
             return (
-              <Link key={topic} to={byTopic(board.id, platform, topic)}>{topicLabel}</Link>
+              <Link key={topic} to={byTopic(board.id, platform, topic)}>
+                <TopicLabel topic={topic} label={topicLabel} />
+                <ChevronRight size={14} aria-hidden="true" />
+              </Link>
             );
           })}
       </div>

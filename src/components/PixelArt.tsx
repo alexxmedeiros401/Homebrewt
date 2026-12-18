@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 const art = [
   `................
 ................
@@ -300,9 +302,10 @@ const portraits = colors.map(([bg, b, c], i) => {
 export function Portrait({ name, url, size = 41 }: { name: string; url?: string | null; size?: number }) {
   const index = [...name].reduce((n, k) => (n * 31 + k.charCodeAt(0)) >>> 0, 0) % portraits.length;
   const { bg, image } = portraits[index];
+  const [failed, setFailed] = useState<string>();
   return (
     <span className="ava" style={{ width: size, height: size, backgroundColor: bg }} aria-hidden="true">
-      {url ? <img src={url} alt="" loading="lazy" /> : image}
+      {url && failed !== url ? <img src={url} alt="" loading="lazy" onError={() => setFailed(url)} /> : image}
     </span>
   );
 }

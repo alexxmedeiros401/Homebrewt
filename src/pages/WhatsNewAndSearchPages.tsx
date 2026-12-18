@@ -65,7 +65,7 @@ export function WhatsNewPage() {
                 className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#1e202a]"
               >
                 <div className="flex items-start gap-3 min-w-0">
-                  <UserAvatar username={t.author.username} role={t.author.role} size="sm" />
+                  <UserAvatar username={t.author.username} url={t.author.avatar_url} role={t.author.role} size="sm" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {t.prefix && (
@@ -247,7 +247,7 @@ export function SearchPage() {
                     to={`/u/${m.username}`}
                     className="rounded-lg border border-[#2d3140] bg-[#13151c] p-3 flex items-center gap-3 hover:border-[#c2f538]/50"
                   >
-                    <UserAvatar username={m.username} role={m.role} size="sm" />
+                    <UserAvatar username={m.username} url={m.avatar_url} role={m.role} size="sm" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-bold text-white truncate">{m.username}</span>

@@ -677,7 +677,6 @@ export interface PillarGuide {
   metaDescription: string;
   quickAnswer: string;
   updatedAt: string;
-  authorUsername: string;
   engines: string[];
   table?: { headers: string[]; rows: string[][] };
   sections: GuideSection[];
@@ -696,7 +695,6 @@ export const PILLAR_GUIDES: PillarGuide[] = [
     quickAnswer:
       'Vibe coding games works best when you treat AI coding agents (Claude Code, Cursor) like fast junior engineers under strict architectural guardrails: pick a text-friendly stack (Three.js/WebGPU or Godot 4), lock engine version rules in CLAUDE.md, build one playable core mechanic at a time, commit every working build in Git, and connect engine MCP servers so the AI reads real runtime errors.',
     updatedAt: '2026-12-12',
-    authorUsername: 'FounderAlex',
     engines: ['Godot 4', 'Unity 6', 'Three.js / WebGPU', 'Roblox Studio'],
     table: {
       headers: ['Stage', 'Casual Vibe Coding Trap', 'Pro Homebrewt Pipeline', 'Recommended Stack'],
@@ -750,7 +748,6 @@ export const PILLAR_GUIDES: PillarGuide[] = [
     quickAnswer:
       'Game engine MCP (Model Context Protocol) servers eliminate AI "runtime-blindness" by letting Claude Code or Cursor inspect live scene hierarchies, edit nodes/prefabs, run PlayMode tests, capture editor screenshots, and read live console errors automatically without copy-pasting.',
     updatedAt: '2026-12-12',
-    authorUsername: 'ShaderWarden',
     engines: ['Godot 4', 'Unity 6', 'Unreal Engine 5', 'Blender'],
     table: {
       headers: ['Engine / DCC', 'Popular MCP Server', 'Core Capabilities', 'Best Pairing'],
@@ -788,7 +785,6 @@ export const PILLAR_GUIDES: PillarGuide[] = [
     quickAnswer:
       'Under Valve’s clarified Steam AI policy, behind-the-scenes efficiency tools — including AI coding assistants like Cursor, Claude Code, and GitHub Copilot, plus internal debugging helpers — do NOT require a Steam AI disclosure. You MUST disclose any AI-generated content shipped directly to players (textures, 3D meshes, sprites, writing, audio, voice, or store art) as well as live runtime AI.',
     updatedAt: '2026-12-12',
-    authorUsername: 'NeuralForge',
     engines: ['Godot 4', 'Unity 6', 'Unreal Engine 5'],
     table: {
       headers: ['Workflow Item', 'Disclosure Required?', 'Steamworks Category', 'Practical Note'],
@@ -820,7 +816,6 @@ export const PILLAR_GUIDES: PillarGuide[] = [
     quickAnswer:
       'Godot 4 is arguably the strongest native engine for AI-assisted game dev because .tscn scenes and .gd scripts are transparent plain text. Pair Claude Code with a strict Godot 4 CLAUDE.md rule file, wire up Godot MCP for live console error capture, use %UniqueNames instead of relative paths, and keep every mechanic in modular State nodes.',
     updatedAt: '2026-12-11',
-    authorUsername: 'ShaderWarden',
     engines: ['Godot 4'],
     sections: [
       {
@@ -849,7 +844,6 @@ export const PILLAR_GUIDES: PillarGuide[] = [
     quickAnswer:
       'Unity 6 benefits from 15+ years of C# training data, making GPT and Claude strong at MonoBehaviour and ScriptableObject systems — as long as you enforce strict .cursor/rules guardrails (no GetComponent in Update, explicit namespaces, [RequireComponent]) and never let AI touch .meta or raw prefab YAML without Unity MCP.',
     updatedAt: '2026-12-11',
-    authorUsername: 'NeuralForge',
     engines: ['Unity 6'],
     sections: [
       {

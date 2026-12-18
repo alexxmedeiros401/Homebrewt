@@ -1,0 +1,9 @@
+{
+  "name": "homebrewt-media",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "homebrewt-media" }],
+  "vars": { "ORIGIN": "https://homebrewt.com" }
+}

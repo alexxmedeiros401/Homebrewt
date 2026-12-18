@@ -3,7 +3,7 @@ import { seedIfEmpty } from './lib/seed.ts';
 
 async function main() {
   await initLocalDb();
-  seedIfEmpty(true);
+  seedIfEmpty(true, { examples: true });
   console.log('✅ Homebrewt.com database reset and re-seeded successfully.');
 }
 

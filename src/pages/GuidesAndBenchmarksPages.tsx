@@ -85,9 +85,7 @@ export function GuideDetailPage() {
       <div className="hb-card p-6 space-y-4">
         <div className="text-[11px] font-black uppercase tracking-wider text-[#c2f538]">
           {guide.eyebrow} · Updated {guide.updatedAt} · By{' '}
-          <Link to={`/u/${encodeURIComponent(guide.authorUsername)}`} className="underline">
-            {guide.authorUsername}
-          </Link>
+          <Link to="/about" className="underline">{SITE_NAME}</Link>
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight">{guide.title}</h1>
         <div className="rounded-lg border-l-4 border-[#c2f538] bg-[#13161f] p-4 text-sm text-slate-200 leading-relaxed">

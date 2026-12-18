@@ -50,7 +50,7 @@ function domain(value: unknown) {
 
 // No member names, thread titles, private paths, arbitrary searches or fragments.
 export function publicPage(path: string) {
-  if (/^\/(boards|media|blueprints|tools|rules|guides|benchmarks|about|whats-new)?$/.test(path)) return path;
+  if (/^\/(boards|media|blueprints|tools|rules|guides|benchmarks|about|whats-new|start|members|upgrades)?$/.test(path)) return path;
   if (/^\/(tools(?:\/compare)?|blueprints|guides|benchmarks|rules|boards(?:\/category)?|explore)\/[a-z0-9-]{1,80}$/.test(path)) return path;
   if (/^\/(t|f)\/[a-z0-9_-]+$/i.test(path) && !/^\/f\/(jr-vip-lounge|pipeline-vault|mkt-)/.test(path)) {
     return path.startsWith('/t/') ? '/t/thread' : '/f/board';

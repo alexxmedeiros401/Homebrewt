@@ -10,13 +10,12 @@ import {
   UsersRound, Zap,
   type LucideIcon,
 } from 'lucide-react';
-import { guideSlug } from '../../shared/discussions';
 import { forumMap, platforms } from '../../shared/forum-map';
 import { channelBoards, topics } from '../../shared/board-routing';
 
 export { platforms, supportsPlatform } from '../../shared/forum-map';
 export { boardById, classify, forumFor, inBoard, topicFor, topics, type Entry, type Board } from '../../shared/board-routing';
-export const guidePath = '/t/' + guideSlug;
+export const guidePath = '/start';
 export const platformIcons = [LayoutGrid, Globe, Smartphone, Monitor, Gamepad2];
 export const boardIcons: Record<string, LucideIcon> = {
   BadgeCheck, Binary, Blocks, Bone, BookMarked, BookOpen, Bot,

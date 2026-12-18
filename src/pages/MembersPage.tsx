@@ -120,7 +120,7 @@ export function MembersPage() {
             >
               <div className="flex items-start gap-3">
                 <div className="relative">
-                  <UserAvatar username={m.username} role={m.role} size="lg" isOnline={m.is_online} />
+                  <UserAvatar username={m.username} url={m.avatar_url} role={m.role} size="lg" isOnline={m.is_online} />
                   {i < 3 && (
                     <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-[#c2f538] text-[#141518] text-[10px] font-black flex items-center justify-center shadow">
                       #{i + 1}

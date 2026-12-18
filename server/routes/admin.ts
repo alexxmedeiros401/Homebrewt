@@ -11,9 +11,21 @@ import {
   serializeUser,
 } from '../lib/auth.ts';
 import type { UserRole } from '../../shared/types.ts';
+import { visitFilters, visitReport } from '../lib/visit-report.ts';
 import { report } from '../lib/analytics-report.ts';
 
 const router = Router();
+
+router.get('/analytics/visits', requireAdmin, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const filters = visitFilters(req.query);
+  if (!filters) return res.status(400).json({ error: 'Choose valid dates within the last 31 days.' });
+  try {
+    res.json(await visitReport(filters));
+  } catch {
+    res.status(503).json({ error: 'Visit history is temporarily unavailable.' });
+  }
+});
 
 router.get('/analytics', requireAdmin, async (req, res) => {
   res.set('Cache-Control', 'private, no-store');
@@ -88,6 +100,7 @@ router.get('/overview', requireStaff, (req: AuthedRequest, res) => {
     stats,
     settings,
     reports,
+    held: queryAll(`SELECT h.*,u.username FROM held_posts h JOIN users u ON u.id=h.user_id ORDER BY h.id LIMIT 50`),
     listings,
     waitlist,
     users,

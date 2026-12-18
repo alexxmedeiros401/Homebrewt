@@ -7,7 +7,7 @@ import { apiFetch } from '../lib/api';
 const RANK_LADDER = [
   { level: 1, title: 'Lurker', posts: 0, reactions: 0, color: '#9ca3af', perk: 'Read public boards, bookmark threads, copy Blueprints' },
   { level: 2, title: 'Newbie Brewer', posts: 5, reactions: 0, color: '#d4d4d8', perk: 'Vote in polls, submit Playtest Scorecards, rate AI Radar tools' },
-  { level: 3, title: 'Apprentice Dev', posts: 15, reactions: 5, color: '#34d399', perk: 'Unlock Profile Status updates & 25MB video/image uploads' },
+  { level: 3, title: 'Apprentice Dev', posts: 15, reactions: 5, color: '#34d399', perk: 'Unlock Profile Status updates' },
   { level: 4, title: 'Indie Builder', posts: 40, reactions: 15, color: '#2dd4bf', perk: 'Give ±1 Reputation & host official Playtest Lab threads' },
   { level: 5, title: 'Pipeline Architect', posts: 100, reactions: 40, color: '#60a5fa', perk: 'Eligible for Jr. VIP upgrade' },
   { level: 6, title: 'Master Brewer', posts: 250, reactions: 120, color: '#a78bfa', perk: 'Priority showcase features & Community Review Copy priority' },
@@ -75,7 +75,7 @@ export function UpgradesPage() {
               <Crown className="w-5 h-5 text-sky-400" /> Jr. VIP Qualification Checklist
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Unlocks the private Jr. VIP Lounge, Pipeline Vault, Signature Banners, 100MB Video Uploads, Thread Bump and ±2 Rep Power.
+              Unlocks the private Jr. VIP Lounge, Pipeline Vault, Signature Banners, 150 MB video uploads, Thread Bump and ±2 Rep Power.
             </p>
           </div>
 
@@ -175,7 +175,7 @@ export function UpgradesPage() {
             border: 'border-[#2f3444]',
             features: [
               'All public AI Game Dev boards',
-              '25MB image & gameplay video uploads',
+              'Up to 10 MB images and 50 MB videos after 3 posts and 24 hours',
               '±1 Reputation voting power',
               'Full Prompt Blueprint copying & bookmarks',
               'Automatic 7-tier post rank progression',
@@ -189,7 +189,7 @@ export function UpgradesPage() {
             features: [
               'Electric Lime username & Studio badge',
               'Signature links to your Steam/Itch page',
-              '75MB video uploads & Thread Bump',
+              '100 MB video uploads & Thread Bump',
               '±2 Reputation voting power',
             ],
           },
@@ -203,7 +203,7 @@ export function UpgradesPage() {
               'Iconic Cyan Jr. VIP username & banner',
               'Access to private Jr. VIP Lounge & Pipeline Vault',
               'Full Signature links & Custom User Title',
-              '100MB 4K clip uploads & 24h Thread Bump',
+              '150 MB clip uploads and Thread Bump',
               '±2 Rep Power',
             ],
           },
@@ -215,7 +215,7 @@ export function UpgradesPage() {
             features: [
               'Gold Executive VIP badge & priority support',
               'All private VIP Vaults & Beta Test rooms',
-              '200MB high-bitrate gameplay video uploads',
+              '250 MB gameplay video uploads',
               '±3 Reputation voting power',
               'Direct feature & roadmap council access',
             ],

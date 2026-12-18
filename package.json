@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently -n API,WEB -c green,cyan \"tsx watch server/index.ts\" \"vite\"",
     "build": "vite build && tsc --noEmit",
-    "test": "node --import tsx --test tests/marketplace-visibility.test.ts tests/seo-aeo.test.ts tests/trending-feed.test.ts tests/member-sign-in.test.ts tests/forum-directory.test.ts tests/translation.test.ts tests/analytics.test.ts",
+    "test": "node --import tsx --test tests/marketplace-visibility.test.ts tests/seo-aeo.test.ts tests/trending-feed.test.ts tests/member-sign-in.test.ts tests/forum-directory.test.ts tests/translation.test.ts tests/analytics.test.ts tests/empty-forum.test.ts tests/protection.test.ts",
     "start": "tsx server/index.ts",
     "seed:reset": "tsx server/reset-seed.ts"
   },
@@ -22,6 +22,7 @@
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0",
     "serverless-http": "^4.0.0",
+    "simple-icons": "^13.21.0",
     "sql.js": "^1.17.0"
   },
   "devDependencies": {

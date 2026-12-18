@@ -17,7 +17,7 @@ if (process.env.HB_SEO_FIXTURE) {
   const { guideSlug } = await import('../shared/discussions.ts');
 
   await initLocalDb();
-  seedIfEmpty(false);
+  seedIfEmpty(false, { examples: true });
   const invoke = serverless(createApp());
 
   async function reqPath(route: string, headers: Record<string, string> = {}) {

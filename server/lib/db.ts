@@ -175,6 +175,26 @@ const identitySchema = `
   );
 `;
 
+const protectionSchema = `
+  CREATE TABLE IF NOT EXISTS forum_limits (
+    scope TEXT PRIMARY KEY, expires INTEGER NOT NULL, hits INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS limits_expiry ON forum_limits(expires);
+  CREATE TABLE IF NOT EXISTS email_codes (
+    email TEXT PRIMARY KEY, digest TEXT NOT NULL, expires INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE TABLE IF NOT EXISTS held_posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    thread_id INTEGER, payload TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now'))
+  );
+  CREATE TABLE IF NOT EXISTS media_uploads (
+    name TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
+    type TEXT NOT NULL, size INTEGER NOT NULL, upload_id TEXT, ready INTEGER DEFAULT 0,
+    created INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS media_allowance ON media_uploads(user_id,created);
+`;
+
 const translationSchema = `
   CREATE TABLE IF NOT EXISTS content_translations (
     entity_type TEXT NOT NULL CHECK (entity_type IN ('thread_title', 'post', 'thread_preview', 'poll_question', 'poll_option', 'catalog')),
@@ -192,64 +212,40 @@ const translationSchema = `
   CREATE INDEX IF NOT EXISTS idx_translations_lookup ON content_translations(entity_type, entity_id, target_lang);
 `;
 
-export async function loadNetlifyDb(seedFn: (force?: boolean) => void): Promise<void> {
+export async function loadNetlifyDb(): Promise<void> {
   if (!sqlJsModule) {
     const wasmBinary = resolveSqlJsWasm();
     sqlJsModule = await initSqlJs(wasmBinary ? { wasmBinary } : undefined);
   }
 
-  let loadedFromBlob = false;
-  try {
-    const store = getStore({ name: DB_STORE_NAME, consistency: 'strong' });
-    const entry = await store.getWithMetadata(DB_BLOB_KEY, { type: 'arrayBuffer' });
-    if (entry && entry.data) {
-      if (sqlJsDb && entry.etag && entry.etag === lastBlobEtag) {
-        dbDirty = false;
-        return;
-      }
-      if (sqlJsDb) sqlJsDb.close();
-      sqlJsDb = new sqlJsModule.Database(new Uint8Array(entry.data as ArrayBuffer));
-      sqlJsDb.exec('PRAGMA foreign_keys = ON;');
-      // Existing snapshots skip seedIfEmpty/initSchema. The next write persists the new table.
-      sqlJsDb.exec(identitySchema);
-      sqlJsDb.exec(analyticsSchema);
-      sqlJsDb.exec(translationSchema);
-      lastBlobEtag = entry.etag ?? null;
-      dbDirty = false;
-      loadedFromBlob = true;
-    }
-  } catch (err) {
-    console.warn('[Blobs] Could not read DB blob, initializing fresh DB:', err);
-  }
+  // Production must never replace a missing or unreadable forum with a demo database.
+  const store = getStore({ name: DB_STORE_NAME, consistency: 'strong' });
+  const entry = await store.getWithMetadata(DB_BLOB_KEY, { type: 'arrayBuffer' });
+  if (!entry?.data || !entry.etag) throw new Error('Forum snapshot unavailable');
+  if (sqlJsDb && !dbDirty && entry.etag === lastBlobEtag) return;
 
-  if (!loadedFromBlob) {
-    if (!sqlJsDb) {
-      sqlJsDb = new sqlJsModule.Database();
-      sqlJsDb.exec('PRAGMA foreign_keys = ON;');
-      seedFn(false);
-      dbDirty = true;
-      await saveNetlifyDbIfDirty(true);
-    }
-  }
+  const snapshot = new sqlJsModule.Database(new Uint8Array(entry.data));
+  snapshot.exec('PRAGMA foreign_keys = ON;');
+  snapshot.exec(identitySchema);
+  snapshot.exec(analyticsSchema);
+  snapshot.exec(translationSchema);
+  snapshot.exec(protectionSchema);
+  sqlJsDb?.close();
+  sqlJsDb = snapshot;
+  lastBlobEtag = entry.etag;
+  dbDirty = false;
 }
 
-export async function saveNetlifyDbIfDirty(force = false): Promise<void> {
-  if (!IS_NETLIFY || !sqlJsDb) return;
-  if (!dbDirty && !force) return;
-  try {
-    const bytes = sqlJsDb.export();
-    const arrayBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-    const store = getStore({ name: DB_STORE_NAME, consistency: 'strong' });
-    const res = await store.set(DB_BLOB_KEY, arrayBuffer);
-    if (res && typeof (res as any).etag === 'string') {
-      lastBlobEtag = (res as any).etag;
-    } else {
-      lastBlobEtag = null;
-    }
-    dbDirty = false;
-  } catch (err) {
-    console.error('[Blobs] Failed saving DB snapshot:', err);
-  }
+export async function saveNetlifyDbIfDirty(): Promise<void> {
+  if (!sqlJsDb || !dbDirty || !lastBlobEtag) return;
+  const bytes = sqlJsDb.export();
+  // sql.js reopens the database during export, resetting connection pragmas.
+  sqlJsDb.exec('PRAGMA foreign_keys = ON;');
+  const store = getStore({ name: DB_STORE_NAME, consistency: 'strong' });
+  const result = await store.set(DB_BLOB_KEY, bytes.slice().buffer, { onlyIfMatch: lastBlobEtag });
+  if (!result.modified) throw new Error('Forum changed during save');
+  lastBlobEtag = result.etag ?? null;
+  dbDirty = false;
 }
 
 export function initSchema(): void {
@@ -293,6 +289,7 @@ export function initSchema(): void {
     ${analyticsSchema}
 
     ${translationSchema}
+    ${protectionSchema}
 
     CREATE TABLE IF NOT EXISTS sessions (
       token TEXT PRIMARY KEY,

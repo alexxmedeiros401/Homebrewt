@@ -1,3 +1,5 @@
+import { clientFamily } from './visit-profile.ts';
+import type { VisitProfile } from '../../shared/visits.ts';
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,9 +17,9 @@ export const digest = (key: string) => createHash('sha256').update(key).digest('
 export type Visit = {
   id: string; at: number; since: number; visitor: string; session: string; views: number;
   first: Touch; last: Touch; country: string; device: string;
-  browser?: string; os?: string; stats?: PageStats;
+  browser?: string; os?: string; stats?: PageStats; profile?: VisitProfile;
 };
-export type Signal = { id: string; at: number; signal: string; bot?: string };
+export type Signal = { id: string; at: number; signal: string; bot?: string; profile?: VisitProfile };
 export type Entry = Visit | Signal;
 export type Summary = { day: string; views: number; bots: number; sessions: number; visitors: number; capped: boolean };
 export const SHARDS = 16;
@@ -58,17 +60,8 @@ function pageStats(raw: Partial<PageStats> | null | undefined): PageStats | unde
   };
 }
 
-export function clientFamily(ua: string) {
-  const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows'
-    : /CrOS/i.test(ua) ? 'ChromeOS' : /Macintosh/i.test(ua) ? 'macOS' : /Linux/i.test(ua) ? 'Linux' : 'Other';
-  const browser = /Instagram|FBAN|FBAV|; wv\)/i.test(ua) ? 'In-app' : /Edg[AiOS]*\//i.test(ua) ? 'Edge'
-    : /Firefox|FxiOS/i.test(ua) ? 'Firefox' : /SamsungBrowser/i.test(ua) ? 'Samsung Internet'
-    : /OPR\//i.test(ua) ? 'Opera' : /Chrome|CriOS/i.test(ua) ? 'Chrome family' : /Safari/i.test(ua) ? 'Safari' : 'Other';
-  return { os, browser };
-}
-
 export function visit(body: any, ua: string, country: string, now = Date.now()): Visit | undefined {
-  if (!body || Object.keys(body).some(k => !['id','journey','session','views','stats'].includes(k))) return;
+  if (!body || Object.keys(body).some(k => !['id','journey','session','views','stats','profile'].includes(k))) return;
   const journey = parseJourney(body.journey, now);
   const stats = pageStats(body.stats);
   if (!journey || !isId(body.id) || !isId(body.session) || body.views !== 1 || ('stats' in body && !stats)) return;
@@ -108,13 +101,26 @@ export async function append(entry: Entry) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const prev = store ? await store.getWithMetadata(key, { type: 'json' }) : null;
     const events: Entry[] = (store ? prev?.data : readFile(key)) ?? [];
-    if (events.some(e => e.id === entry.id)) return true;
-    if (events.length >= dailyLimit() / SHARDS) return false;
-    events.push(entry);
+    const previous = events.find(e => e.id === entry.id);
+    if (previous) {
+      // A page opens immediately. Its final beacon updates the same view, even if the shard has filled.
+      if (!('session' in previous) || !('session' in entry) || previous.session !== entry.session ||
+          !previous.profile || !entry.profile || previous.profile.path !== entry.profile.path ||
+          previous.profile.ended >= entry.profile.ended) return true;
+      previous.profile.ended = entry.profile.ended;
+      previous.profile.username ||= entry.profile.username;
+      previous.stats = entry.stats;
+    } else {
+      if (events.length >= dailyLimit() / SHARDS) return false;
+      events.push(entry);
+    }
     if (!store) { writeFile(key, events); return true; }
     if (prev && !prev.etag) return false;
     const saved = await store.setJSON(key, events, prev ? { onlyIfMatch: prev.etag } : { onlyIfNew: true });
-    if (saved.modified) return true;
+    if (saved.modified) {
+      if (utcDay(entry.at) !== utcDay(Date.now())) await store.delete('compact/' + utcDay(entry.at));
+      return true;
+    }
   }
   return false;
 }

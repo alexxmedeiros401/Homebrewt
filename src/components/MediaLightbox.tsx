@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ForumVideo, mediaThumbnail } from './ForumVideo';
 import { Link } from 'react-router-dom';
 import {
   ChevronLeft,
@@ -32,8 +34,8 @@ export function MediaLightbox({
 }) {
   const [zoomed, setZoomed] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const [loopVideo, setLoopVideo] = useState(true);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [loopVideo, setLoopVideo] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   const current = items[index];
 
@@ -42,15 +44,22 @@ export function MediaLightbox({
   }, [index]);
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.playbackRate = speed;
-    }
-  }, [speed, index]);
+    const modal = dialog.current;
+    if (!modal) return;
+    const previous = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-inline-clip]')) video.pause();
+    modal.showModal();
+    return () => {
+      document.documentElement.style.overflow = previous;
+      modal.close();
+    };
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowRight') onChangeIndex((index + 1) % items.length);
+      if (e.target instanceof HTMLVideoElement || e.target instanceof HTMLSelectElement || document.fullscreenElement) return;
+      if (e.key === 'ArrowRight') onChangeIndex((index + 1) % items.length);
       else if (e.key === 'ArrowLeft') onChangeIndex((index - 1 + items.length) % items.length);
       else if (e.key.toLowerCase() === 'z' && current?.media_type === 'image') setZoomed((z) => !z);
     };
@@ -62,19 +71,21 @@ export function MediaLightbox({
 
   const embedSrc = current.media_type === 'embed' ? getEmbedUrl(current.url) || current.url : null;
 
-  return (
-    <div className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex flex-col">
+  const player = current.media_type === 'video' || current.media_type === 'embed';
+  return createPortal(
+    <dialog ref={dialog} aria-label="Media viewer" onCancel={onClose}
+      className="media-viewer fixed inset-0 m-0 w-full max-w-none max-h-none bg-black/95 text-white flex flex-col overflow-hidden">
       {/* Top Bar */}
-      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-[#14151a]/90">
+      <div className="viewer-bar shrink-0 flex items-center justify-between gap-3 px-4 py-2 border-b border-white/10 bg-[#14151a]/90">
         <div className="flex items-center gap-3 min-w-0">
           <span className="rounded bg-[#c2f538]/15 border border-[#c2f538]/40 px-2 py-0.5 text-xs font-bold text-[#c2f538] shrink-0">
             {index + 1} / {items.length}
           </span>
-          <div className="min-w-0">
+          <div className="viewer-title min-w-0">
             <div className="text-sm font-bold text-white truncate">
               {current.title || current.caption || 'Thread Media'}
             </div>
-            <div className="text-xs text-slate-400 flex items-center gap-2 flex-wrap">
+            <div className="viewer-detail text-xs text-slate-400 flex items-center gap-2 flex-wrap">
               {current.author_username && <span>by {current.author_username}</span>}
               {current.post_number && <span>• Post #{current.post_number}</span>}
               <span className="uppercase text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">
@@ -85,6 +96,10 @@ export function MediaLightbox({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {items.length > 1 && <div className="short-nav flex">
+            <button aria-label="Previous attachment" onClick={() => onChangeIndex((index + items.length - 1) % items.length)}><ChevronLeft /></button>
+            <button aria-label="Next attachment" onClick={() => onChangeIndex((index + 1) % items.length)}><ChevronRight /></button>
+          </div>}
           {current.media_type === 'image' && (
             <button
               onClick={() => setZoomed((z) => !z)}
@@ -98,19 +113,10 @@ export function MediaLightbox({
 
           {current.media_type === 'video' && (
             <>
-              <div className="hidden sm:flex items-center rounded-md border border-white/15 bg-white/5 p-0.5">
-                {[0.5, 1, 1.5, 2].map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setSpeed(s)}
-                    className={`px-2 py-1 text-[11px] font-bold rounded cursor-pointer ${
-                      speed === s ? 'bg-[#c2f538] text-[#141519]' : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {s}x
-                  </button>
-                ))}
-              </div>
+              <select aria-label="Playback speed" value={speed} onChange={e => setSpeed(Number(e.target.value))}
+                className="rounded-md border border-white/15 bg-[#191b24] text-xs font-bold">
+                {[0.5, 1, 1.5, 2].map(s => <option key={s} value={s}>{s}x</option>)}
+              </select>
               <button
                 onClick={() => setLoopVideo((l) => !l)}
                 className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
@@ -118,7 +124,7 @@ export function MediaLightbox({
                     ? 'border-[#c2f538]/50 bg-[#c2f538]/15 text-[#c2f538]'
                     : 'border-white/15 bg-white/5 text-slate-300'
                 }`}
-                title="Toggle Video Loop"
+                aria-pressed={loopVideo} aria-label="Loop video" title="Toggle Video Loop"
               >
                 <Repeat className="w-3.5 h-3.5" /> Loop
               </button>
@@ -127,6 +133,7 @@ export function MediaLightbox({
 
           {current.post_number && onJumpToPost && (
             <button
+              aria-label="Jump to post"
               onClick={() => {
                 onClose();
                 onJumpToPost(current.post_number!);
@@ -139,6 +146,7 @@ export function MediaLightbox({
 
           {current.thread_slug && !onJumpToPost && (
             <Link
+              aria-label="Open thread"
               to={`/t/${current.thread_slug}${current.post_number ? `#post-${current.post_number}` : ''}`}
               onClick={onClose}
               className="inline-flex items-center gap-1.5 rounded-md border border-[#c2f538]/40 bg-[#c2f538]/10 px-2.5 py-1.5 text-xs font-semibold text-[#c2f538] hover:bg-[#c2f538]/20"
@@ -151,7 +159,7 @@ export function MediaLightbox({
             href={current.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10"
+            className="viewer-file inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10"
             title="Open original file"
           >
             <ExternalLink className="w-3.5 h-3.5" />
@@ -160,7 +168,7 @@ export function MediaLightbox({
           <button
             onClick={onClose}
             className="rounded-md bg-white/10 p-1.5 text-slate-200 hover:bg-rose-500/80 hover:text-white cursor-pointer"
-            title="Close (Esc)"
+            aria-label="Close viewer" title="Close (Esc)"
           >
             <X className="w-5 h-5" />
           </button>
@@ -168,8 +176,8 @@ export function MediaLightbox({
       </div>
 
       {/* Main Stage */}
-      <div className="relative flex-1 flex items-center justify-center overflow-auto p-4 sm:p-8">
-        {items.length > 1 && (
+      <div className={`relative min-h-0 flex-1 flex items-center justify-center ${player ? 'overflow-hidden' : 'overflow-auto p-4 sm:p-8'}`}>
+        {!player && items.length > 1 && (
           <button
             onClick={() => onChangeIndex((index - 1 + items.length) % items.length)}
             className="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 rounded-full bg-[#17171a]/85 border border-white/15 p-3 text-white hover:border-[#c2f538] hover:text-[#c2f538] shadow-2xl cursor-pointer"
@@ -179,7 +187,7 @@ export function MediaLightbox({
           </button>
         )}
 
-        <div className="max-w-6xl w-full flex flex-col items-center justify-center">
+        <div className={`w-full flex flex-col items-center justify-center ${player ? 'h-full min-h-0' : 'max-w-6xl'}`}>
           {current.media_type === 'image' && (
             <img
               src={current.url}
@@ -192,17 +200,7 @@ export function MediaLightbox({
           )}
 
           {current.media_type === 'video' && (
-            <video
-              ref={videoRef}
-              key={current.url}
-              src={current.url}
-              poster={current.thumbnail_url || undefined}
-              controls
-              autoPlay
-              loop={loopVideo}
-              playsInline
-              className="max-h-[70vh] max-w-full rounded-lg border border-white/15 bg-black shadow-2xl"
-            />
+            <ForumVideo key={current.id} item={current} expanded speed={speed} loop={loopVideo} />
           )}
 
           {current.media_type === 'before_after' && current.secondary_url && (
@@ -216,7 +214,7 @@ export function MediaLightbox({
           )}
 
           {current.media_type === 'embed' && embedSrc && (
-            <div className="w-full max-w-4xl aspect-video rounded-lg overflow-hidden border border-white/15 bg-black">
+            <div className="w-full h-full min-h-0 bg-black">
               <iframe
                 src={embedSrc}
                 title={current.title || 'Embedded Video'}
@@ -228,11 +226,11 @@ export function MediaLightbox({
           )}
 
           {current.caption && (
-            <p className="mt-3 text-sm text-slate-300 text-center max-w-3xl">{current.caption}</p>
+            <p className="viewer-caption shrink-0 max-h-[12dvh] overflow-y-auto px-4 py-2 text-sm text-slate-300 text-center max-w-3xl break-words">{current.caption}</p>
           )}
         </div>
 
-        {items.length > 1 && (
+        {!player && items.length > 1 && (
           <button
             onClick={() => onChangeIndex((index + 1) % items.length)}
             className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 rounded-full bg-[#17171a]/85 border border-white/15 p-3 text-white hover:border-[#c2f538] hover:text-[#c2f538] shadow-2xl cursor-pointer"
@@ -245,20 +243,22 @@ export function MediaLightbox({
 
       {/* Filmstrip Rail for Effortless Maneuvering */}
       {items.length > 1 && (
-        <div className="border-t border-white/10 bg-[#121318]/95 px-4 py-2.5 overflow-x-auto">
+        <div className="viewer-strip shrink-0 border-t border-white/10 bg-[#121318]/95 px-4 py-2.5 overflow-x-auto">
           <div className="flex items-center justify-center gap-2 min-w-max mx-auto">
             {items.map((item, i) => {
               const active = i === index;
-              const thumb = item.thumbnail_url || (item.media_type === 'before_after' ? item.secondary_url || item.url : item.url);
+              const thumb = mediaThumbnail(item);
               return (
                 <button
                   key={item.id}
+                  aria-label={'View attachment ' + (i + 1)}
+                  aria-current={active}
                   onClick={() => onChangeIndex(i)}
                   className={`relative w-24 h-14 rounded-md overflow-hidden border-2 transition-all cursor-pointer shrink-0 ${
                     active ? 'border-[#c2f538] scale-105 shadow-[0_0_12px_rgba(194,245,56,0.45)]' : 'border-white/10 opacity-60 hover:opacity-100'
                   }`}
                 >
-                  {item.media_type === 'video' && !item.thumbnail_url ? (
+                  {!thumb ? (
                     <div className="w-full h-full bg-[#1d1f29] flex items-center justify-center">
                       <Film className="w-5 h-5 text-[#c2f538]" />
                     </div>
@@ -281,6 +281,7 @@ export function MediaLightbox({
           </div>
         </div>
       )}
-    </div>
+    </dialog>,
+    document.body,
   );
 }

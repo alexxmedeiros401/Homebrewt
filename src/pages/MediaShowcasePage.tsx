@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Film, Image as ImageIcon, Layers, Play, Search } from 'lucide-react';
 import { apiFetch, timeAgo } from '../lib/api';
 import { MediaLightbox } from '../components/MediaLightbox';
+import { mediaThumbnail } from '../components/ForumVideo';
 import { UsernameLink } from '../components/UserBadge';
 import type { MediaItem } from '../../shared/types';
 
@@ -105,7 +106,7 @@ export function MediaShowcasePage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {items.map((m, idx) => {
-            const thumb = m.thumbnail_url || (m.media_type === 'before_after' ? m.secondary_url || m.url : m.url);
+            const thumb = mediaThumbnail(m);
             return (
               <div
                 key={m.id}
@@ -115,11 +116,15 @@ export function MediaShowcasePage() {
                   onClick={() => setLightboxIdx(idx)}
                   className="relative aspect-video w-full bg-black overflow-hidden cursor-pointer text-left"
                 >
-                  <img
-                    src={thumb}
-                    alt={m.title || ''}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
+                  {thumb ? (
+                    <img
+                      src={thumb}
+                      alt={m.title || ''}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  ) : (
+                    <div className="grid place-items-center w-full h-full bg-[#191e24]"><Film size={28} className="text-[#c2f538]" /></div>
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                   <span className="absolute top-2.5 left-2.5 rounded bg-black/80 border border-[#c2f538]/40 px-2 py-0.5 text-[10px] font-black uppercase text-[#c2f538] inline-flex items-center gap-1">
                     {m.media_type === 'video' || m.media_type === 'embed' ? (

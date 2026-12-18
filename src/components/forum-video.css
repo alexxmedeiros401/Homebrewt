@@ -1,0 +1,73 @@
+.forum-clip {
+  background: #07080b;
+  width: 100%;
+  max-height: min(76dvh, 720px);
+  position: relative;
+  overflow: hidden;
+}
+.forum-clip.expanded {
+  min-height: 0;
+  max-height: 100%;
+  background: black;
+}
+.forum-clip video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.clip-start {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(135deg, #17232a66, #13141855);
+  cursor: pointer;
+  color: white;
+  font-size: 14px;
+}
+.clip-start svg {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  padding: 17px;
+  color: #121315;
+  background: #c2f538;
+  box-shadow: 0 4px 20px #0006;
+}
+.media-viewer {
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overscroll-behavior: contain;
+}
+.media-viewer .viewer-bar :is(button, a, select) {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 700px), (max-height: 500px) {
+  .media-viewer .viewer-bar { padding: 4px 6px; gap: 4px; }
+  .media-viewer .viewer-bar > div { gap: 4px; }
+  .media-viewer .viewer-bar :is(button, a) { padding: 0; font-size: 0; gap: 0; }
+  .media-viewer .viewer-bar :is(button, a) svg { width: 19px; height: 19px; }
+  .viewer-detail { display: none; }
+}
+@media (max-height: 500px) {
+  .media-viewer .viewer-strip, .media-viewer .viewer-caption { display: none; }
+}
+@media (min-height: 501px) {
+  .media-viewer .short-nav { display: none; }
+}
+@media (max-width: 480px) {
+  .media-viewer .viewer-title { display: none; }
+}
+@media (max-width: 370px) {
+  .media-viewer .viewer-file { display: none !important; }
+}

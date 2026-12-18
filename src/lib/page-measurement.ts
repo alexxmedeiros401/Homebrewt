@@ -1,8 +1,8 @@
 import type { PageStats } from '../../shared/analytics';
 
-// Attach a bounded summary to the one collector request already budgeted for this view.
+// Open a view immediately, then update that same event when the page is hidden or closed.
 // No interaction produces its own request. Never serialize targets, text, form values or hrefs.
-export function measure(page: string, initial: boolean, send: (stats: PageStats) => void) {
+export function measure(page: string, initial: boolean, send: (stats: PageStats, elapsed: number) => void, activity: () => void) {
   const start = performance.now();
   const nav = initial ? performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined : undefined;
   const stats: PageStats = {
@@ -16,6 +16,7 @@ export function measure(page: string, initial: boolean, send: (stats: PageStats)
   const { signal } = controller;
   let visible = !document.hidden;
   let since = start;
+  let visibleMs = 0;
   function scroll() {
     if (!visible || document.documentElement.scrollHeight <= innerHeight || scrollY <= 0) return;
     stats.depth = Math.max(stats.depth, Math.min(100, Math.floor((scrollY + innerHeight) * 4 / document.documentElement.scrollHeight) * 25));
@@ -36,26 +37,36 @@ export function measure(page: string, initial: boolean, send: (stats: PageStats)
       case 'google': stats.google = true; break;
       case 'apple': stats.apple = true; break;
       case 'error': stats.error = true; break;
-      case 'created': finish(); break;
+      case 'created': checkpoint(); break;
     }
   }, { signal });
-  function finish(discard = false) {
-    if (signal.aborted) return;
-    controller.abort();
-    clearTimeout(timer);
-    if (!visible || discard) return;
-    stats.seconds = Math.min(60, Math.floor((performance.now() - since) / 1000));
+  function checkpoint() {
+    if (!visible || signal.aborted) return;
+    const now = performance.now();
+    visibleMs += now - since;
+    since = now;
+    stats.seconds = Math.min(60, Math.floor(visibleMs / 1000));
     if (nav?.responseStart) stats.ttfb = Math.round(nav.responseStart);
     const fcp = initial && performance.getEntriesByName('first-contentful-paint')[0];
     if (fcp) stats.fcp = Math.round(fcp.startTime);
-    send(stats);
+    activity();
+    send(stats, Math.round(now - start));
   }
-  const timer = setTimeout(() => finish(), 60000);
+  function hide() { checkpoint(); visible = false; }
+  function finish(discard = false) {
+    if (!discard) checkpoint();
+    controller.abort();
+    clearInterval(timer);
+    clearTimeout(sample);
+  }
+  const sample = setTimeout(checkpoint, 60000);
+  const timer = setInterval(() => { if (visible) activity(); }, 60000);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) finish();
+    if (document.hidden) hide();
     else if (!visible) { visible = true; since = performance.now(); }
   }, { signal });
-  window.addEventListener('pagehide', () => finish(), { signal });
+  window.addEventListener('pagehide', hide, { signal });
+  send(stats, 0);
   return finish;
 }
 

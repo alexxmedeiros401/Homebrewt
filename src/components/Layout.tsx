@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { AnalyticsChoice } from './AnalyticsChoice';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import {
+  ArrowRight,
   BarChart3,
   Bell,
   Bookmark,
@@ -234,8 +235,9 @@ export function Layout({ children }: { children: ReactNode }) {
         <Link to={guidePath} className="btnlink startstripe">
           <Compass size="1.1em" aria-hidden="true" />
           <span>
-            {t('start_banner_prefix')} <strong>{t('start_banner_cta')}</strong> <span aria-hidden="true">➡️</span>
+            {t('start_banner_prefix')} <strong>{t('start_banner_cta')}</strong>
           </span>
+          <ArrowRight size="1em" aria-hidden="true" />
         </Link>
         <div className="newhead">
           <div className="inset">

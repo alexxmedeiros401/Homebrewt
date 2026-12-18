@@ -604,19 +604,6 @@ body {
   padding-block: clamp(26px, 5cqw, 46px);
   text-align: center;
 }
-.brew .following-faces {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
-}
-.brew .following-faces .ava {
-  box-shadow: 0 0 0 3px var(--bg);
-}
-.brew .following-faces .ava:nth-child(2) {
-  margin-inline: -6px;
-  z-index: 1;
-}
 .brew .following-login h2 {
   font: 680 clamp(1.5rem, 4cqw, 1.875rem)/1.2 'Space Grotesk', Inter, sans-serif;
   margin-bottom: 7px;

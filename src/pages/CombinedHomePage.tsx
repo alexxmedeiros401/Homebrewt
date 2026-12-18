@@ -213,7 +213,7 @@ function CombinedHomePage() {
             </>
           ) : (
             <div className="home-notice">
-              {following ? 'No threads here yet from developers you follow.' : 'No threads yet for this platform.'}
+              {following ? 'No threads here yet from developers you follow.' : platform ? 'No threads yet for this platform.' : 'No threads yet.'}
               {platform ? <Link to={destination({ platform: '' })}>See all platforms</Link>
                 : following ? <Link to="/members">Find developers</Link> : <Link to="/new-thread">Start a thread</Link>}
             </div>

@@ -19,6 +19,8 @@ npm start
 npm run seed:reset
 ```
 
+The forum starts empty. Only the explicit local demo reset above adds sample posts and demo accounts.
+
 ## Instant Demo Accounts (Password: `Password123!`)
 - **Admin:** `FounderAlex` (`admin@homebrewt.com`) — Full Admin Control Panel (`/admin`), Marketplace Launch Gate, User Promotion & Mod Queue
 - **Moderator:** `ShaderWarden` (`mod@homebrewt.com`) — Thread Pin/Lock/Move/Prefix & Reports Queue

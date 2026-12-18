@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ProfilePicture } from '../components/ProfilePicture';
 import { Bell, Bookmark, Crown, Languages, Save, Settings } from 'lucide-react';
 import { apiFetch, timeAgo } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -153,6 +154,8 @@ export function SettingsPage() {
       <h1 className="text-xl font-black text-white flex items-center gap-2">
         <Settings className="w-5 h-5 text-[#c2f538]" /> Account, Signature & AI Stack Settings
       </h1>
+
+      <ProfilePicture key={user.id} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>

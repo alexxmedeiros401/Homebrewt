@@ -4,7 +4,7 @@ import type { Request, Response } from 'express';
 import { queryAll, queryOne, safeJsonParse } from './db.ts';
 import { publicDescription, publicPost, readableForumIds, visibleForums } from './visibility.ts';
 import { MARKETPLACE_RELEASED } from '../../shared/marketplace.ts';
-import { trendWindow, trendWindows } from '../../shared/discussions.ts';
+import { guideTitle, trendWindow, trendWindows } from '../../shared/discussions.ts';
 import { forumMap, platforms, supportsPlatform } from '../../shared/forum-map.ts';
 import { boardById } from '../../shared/board-routing.ts';
 import { homeIndex } from './home.ts';
@@ -94,14 +94,8 @@ function safeJsonLd(data: Record<string, unknown> | Record<string, unknown>[]): 
   return JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 }
 
-function ogImageUrl(title: string, subtitle: string, badge = 'HOMEBREWT'): string {
-  const params = new URLSearchParams({
-    title: title.slice(0, 96),
-    subtitle: subtitle.slice(0, 120),
-    badge: badge.slice(0, 32),
-  });
-  return `${SITE_URL}/api/og.svg?${params.toString()}`;
-}
+const socialCard = SITE_URL + '/brand/homebrewt-social-v1.png';
+const socialAlt = 'Homebrewt.com AI Game Dev Forum. A lime-hooded explorer leaps across floating islands at sunset.';
 
 export function organizationGraphNodes(): Record<string, unknown>[] {
   return [
@@ -248,7 +242,6 @@ function renderHomePayload(req: Request): PageSeoPayload {
     canonical: `${SITE_URL}/`,
     robots: 'index, follow',
     ogType: 'website',
-    ogImage: ogImageUrl(BRAND_TITLE, 'Claude Code, Cursor, Godot/Unity/UE5 MCPs, ComfyUI Pipelines & Blueprints', 'AI GAME DEV COMMUNITY'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -339,7 +332,7 @@ function renderThreadPayload(slugOrId: string, pageParam: number): PageSeoPayloa
   const canonical = page > 1 ? `${SITE_URL}/t/${thread.slug}?page=${page}` : `${SITE_URL}/t/${thread.slug}`;
   const ogImg = heroMedia?.thumbnail_url || heroMedia?.url
     ? `${SITE_URL}${heroMedia.thumbnail_url || heroMedia.url}`
-    : ogImageUrl(String(thread.title), `${thread.forum_name} · ${replyCount} replies`, String(thread.engine || 'DISCUSSION').toUpperCase());
+    : socialCard;
 
   const commentsJson = posts.slice(1).map((p) => ({
     '@type': 'Comment',
@@ -476,7 +469,6 @@ function renderForumBoardPayload(slug: string, pageParam: number): PageSeoPayloa
     description: desc || `${String(forum.name)} discussions on Homebrewt.com.`,
     canonical,
     robots: isEmpty ? 'noindex, follow' : 'index, follow',
-    ogImage: ogImageUrl(String(forum.name), desc, 'COMMUNITY BOARD'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -513,7 +505,6 @@ function renderToolsIndexPayload(): PageSeoPayload {
       'Community-rated directory of AI coding agents, Godot/Unity/UE5 MCPs, 3D mesh generators, sprite pipelines, local NPC runtimes, and Steam AI disclosure classifications.',
     canonical: `${SITE_URL}/tools`,
     robots: 'index, follow',
-    ogImage: ogImageUrl('AI Game Dev Tools Radar', 'Community ratings, engine compatibility & Steam AI disclosure badges', 'TOOLS DIRECTORY'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -580,7 +571,6 @@ function renderToolDetailPayload(slug: string): PageSeoPayload {
     description: `${String(tool.description)} Rated ${Number(tool.rating_avg).toFixed(1)}/5 by ${Number(tool.votes_count)} AI game developers on Homebrewt. ${disclosure.shortLabel}.`,
     canonical,
     robots: 'index, follow',
-    ogImage: ogImageUrl(`${String(tool.name)} for Game Dev`, `${Number(tool.rating_avg).toFixed(1)}/5 (${Number(tool.votes_count)} votes) · ${disclosure.shortLabel}`, String(tool.category).toUpperCase()),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -634,7 +624,6 @@ function renderComparisonPayload(slug: string): PageSeoPayload {
     canonical,
     robots: 'index, follow',
     ogType: 'article',
-    ogImage: ogImageUrl(cmp.title, cmp.metaDescription, 'TOOL COMPARISON'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -693,7 +682,6 @@ function renderBlueprintsIndexPayload(): PageSeoPayload {
       'Copyable ComfyUI PBR workflows, zero-mixel pixel sprite prompts, GBNF local-LLM NPC grammars, and adaptive Suno combat stem recipes tested by shipping indie devs.',
     canonical: `${SITE_URL}/blueprints`,
     robots: 'index, follow',
-    ogImage: ogImageUrl('AI Game Dev Blueprints', 'Copy-paste ComfyUI, local-LLM NPC, sprite & Suno production recipes', 'BLUEPRINTS'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -764,7 +752,6 @@ function renderBlueprintDetailPayload(slugOrId: string): PageSeoPayload {
     canonical,
     robots: 'index, follow',
     ogType: 'article',
-    ogImage: ogImageUrl(String(bp.title), `${String(bp.tool_name)} · ${String(bp.model_version || bp.category)}`, 'PROMPT BLUEPRINT'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -811,7 +798,6 @@ function renderRulesIndexPayload(): PageSeoPayload {
       'Production-tested CLAUDE.md, AGENTS.md, .cursor/rules, and mcp.json starter packs for Godot 4, Unity 6, Unreal Engine 5, Three.js/WebGPU, Roblox Studio, and Blender MCP.',
     canonical: `${SITE_URL}/rules`,
     robots: 'index, follow',
-    ogImage: ogImageUrl('Game Dev Agent Rules & MCPs', 'CLAUDE.md, .cursorrules & mcp.json for Godot 4, Unity 6, UE5, Three.js & Blender', 'AGENT RULES'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -851,7 +837,6 @@ function renderRuleDetailPayload(slug: string): PageSeoPayload {
     canonical,
     robots: 'index, follow',
     ogType: 'article',
-    ogImage: ogImageUrl(rule.title, `${rule.engine} · ${rule.targetFile} · ${rule.agentCompatibility.join(', ')}`, 'AGENT RULES'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -892,7 +877,6 @@ function renderGuidesIndexPayload(): PageSeoPayload {
       'Step-by-step engineering playbooks for vibe coding games, Godot 4 & Unity 6 MCP servers, beating the Prompt Wall, and navigating Valve’s 2026 Steam AI disclosure rules.',
     canonical: `${SITE_URL}/guides`,
     robots: 'index, follow',
-    ogImage: ogImageUrl('AI Game Dev & Vibe Coding Guides', 'Production playbooks for Godot 4, Unity 6, MCP servers & Steam shipping', 'PLAYBOOKS'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -931,7 +915,6 @@ function renderGuideDetailPayload(slug: string): PageSeoPayload {
     canonical,
     robots: 'index, follow',
     ogType: 'article',
-    ogImage: ogImageUrl(guide.title, guide.metaDescription, guide.eyebrow.toUpperCase()),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -947,11 +930,7 @@ function renderGuideDetailPayload(slug: string): PageSeoPayload {
           description: guide.metaDescription,
           datePublished: `${guide.updatedAt}T00:00:00Z`,
           dateModified: `${guide.updatedAt}T00:00:00Z`,
-          author: {
-            '@type': 'Person',
-            name: guide.authorUsername,
-            url: `${SITE_URL}/u/${encodeURIComponent(guide.authorUsername)}`,
-          },
+          author: { '@id': `${SITE_URL}/#organization` },
           publisher: { '@id': `${SITE_URL}/#organization` },
         },
         ...(guide.faqs.length
@@ -991,7 +970,6 @@ function renderBenchmarksIndexPayload(): PageSeoPayload {
       'Quarterly Homebrewt empirical matrices comparing LLMs for GDScript/Unity C#/Three.js and AI 3D generators (Tripo3D, Meshy, Rodin, Hunyuan3D, TRELLIS) on real game pipelines.',
     canonical: `${SITE_URL}/benchmarks`,
     robots: 'index, follow',
-    ogImage: ogImageUrl('AI Game Dev Benchmarks (2026)', 'Empirical LLM coding & 3D mesh topology datasets by Homebrewt', 'BENCHMARKS'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -1020,7 +998,6 @@ function renderBenchmarkDetailPayload(slug: string): PageSeoPayload {
     canonical,
     robots: 'index, follow',
     ogType: 'article',
-    ogImage: ogImageUrl(bm.title, `${bm.quarter} Empirical Dataset · Homebrewt.com`, 'BENCHMARK'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -1066,7 +1043,6 @@ function renderAboutPayload(): PageSeoPayload {
     description: BRAND_ENTITY_BOILERPLATE,
     canonical,
     robots: 'index, follow',
-    ogImage: ogImageUrl('About Homebrewt.com', 'The independent community for dedicated AI-powered game developers', 'ABOUT'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -1126,7 +1102,6 @@ function renderProfilePayload(username: string): PageSeoPayload {
     canonical,
     robots: isIndexable ? 'index, follow' : 'noindex, follow',
     ogType: 'profile',
-    ogImage: ogImageUrl(String(user.username), String(user.custom_title || 'AI Game Developer on Homebrewt.com'), user.is_verified_dev ? 'VERIFIED DEV' : 'MEMBER'),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -1194,7 +1169,6 @@ function resolvePagePayload(req: Request): PageSeoPayload {
       description: 'Browse AI game development topics, engines (Godot, Unity, Unreal Engine 5, Roblox, Three.js, WebGPU, Bevy), and storefronts on Homebrewt.com.',
       canonical: `${SITE_URL}${cleanPath}`,
       robots: 'index, follow',
-      ogImage: ogImageUrl(label, 'Browse boards by engine, platform & workflow', 'DIRECTORY'),
       jsonLd: { '@context': 'https://schema.org', '@graph': organizationGraphNodes() },
       ssrHtml: wrapSsrShell(`<h1>${escapeHtml(label)}</h1><p>${escapeHtml(category?.description || board?.summary || 'Explore AI game development discussions by engine, platform and workflow.')}</p>${board ? '<ul>' + links + '</ul>' : links}`),
     };
@@ -1215,7 +1189,6 @@ function resolvePagePayload(req: Request): PageSeoPayload {
       description: 'Gameplay clips, Before/After 3D mesh retopology sliders, pixel spritesheets, and shader demos built by Homebrewt developers.',
       canonical: `${SITE_URL}/media`,
       robots: 'index, follow',
-      ogImage: ogImageUrl('Homebrewt Visual Showcase', 'Before/After 3D sliders, spritesheets & gameplay clips', 'SHOWCASE'),
       jsonLd: { '@context': 'https://schema.org', '@graph': organizationGraphNodes() },
       ssrHtml: wrapSsrShell(
         `<h1>AI Game Dev Visual Showcase</h1><ul>${items.map((m) => `<li><a href="/t/${escapeHtml(String(m.thread_slug))}" style="color:#ccff4a">${escapeHtml(String(m.title || m.thread_title))}</a>${m.caption ? ` — ${escapeHtml(String(m.caption))}` : ''}</li>`).join('')}</ul>`,
@@ -1251,7 +1224,11 @@ function resolvePagePayload(req: Request): PageSeoPayload {
     return renderProfilePayload(decodeURIComponent(cleanPath.slice(3)));
   }
   if (cleanPath === '/start') {
-    return { status: 302, redirectTo: '/t/welcome-to-homebrewt-com-the-1-forum-for-ai-first-video-game-development-manifesto', title: BRAND_TITLE, description: BRAND_DESCRIPTION, canonical: `${SITE_URL}/`, robots: 'noindex', ssrHtml: '' };
+    return {
+      status: 200, title: guideTitle, canonical: SITE_URL + '/start', robots: 'index, follow',
+      description: 'Build your first small game with AI, find the right forum and ask for a playtest.',
+      ssrHtml: wrapSsrShell('<h1>' + escapeHtml(guideTitle) + '</h1><a href="/boards">Explore forums</a>'),
+    };
   }
 
   // Known non-indexed utility/interactive SPA routes
@@ -1288,7 +1265,7 @@ export function renderSsrPage(req: Request, res: Response): void {
   }
 
   const template = loadHtmlTemplate();
-  const ogImg = payload.ogImage || ogImageUrl(payload.title, payload.description);
+  const ogImg = payload.ogImage || socialCard;
   const headTags = [
     `<title>${escapeHtml(payload.title)}</title>`,
     `<meta name="description" content="${escapeHtml(payload.description)}" />`,
@@ -1300,8 +1277,13 @@ export function renderSsrPage(req: Request, res: Response): void {
     `<meta property="og:description" content="${escapeHtml(payload.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(payload.canonical)}" />`,
     `<meta property="og:image" content="${escapeHtml(ogImg)}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    ...(ogImg === socialCard ? [
+      '<meta property="og:image:type" content="image/png" />',
+      '<meta property="og:image:width" content="1774" />',
+      '<meta property="og:image:height" content="887" />',
+      `<meta property="og:image:alt" content="${escapeHtml(socialAlt)}" />`,
+      `<meta name="twitter:image:alt" content="${escapeHtml(socialAlt)}" />`,
+    ] : []),
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escapeHtml(payload.title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(payload.description)}" />`,

@@ -17,6 +17,7 @@ import { apiFetch, formatJoinDate, timeAgo } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { RolePill, UserAvatar, UsernameLink } from '../components/UserBadge';
 import { MediaLightbox } from '../components/MediaLightbox';
+import { mediaThumbnail } from '../components/ForumVideo';
 
 export function ProfilePage() {
   const { username } = useParams();
@@ -65,10 +66,11 @@ export function ProfilePage() {
     e.preventDefault();
     if (!me) return openAuthModal('login');
     if (wallInput.trim().length < 2) return;
-    await apiFetch(`/api/users/${user.username}/profile-posts`, {
-      method: 'POST',
-      body: JSON.stringify({ content: wallInput }),
-    });
+    try {
+      await apiFetch(`/api/users/${user.username}/profile-posts`, {
+        method: 'POST',body: JSON.stringify({content:wallInput}),
+      });
+    } catch (e) { toast((e as Error).message,'error'); return; }
     setWallInput('');
     toast('Status posted!', 'success');
     load();
@@ -80,7 +82,7 @@ export function ProfilePage() {
       <div className="hb-card p-5 sm:p-6 space-y-5">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div className="flex items-start gap-4">
-            <UserAvatar username={user.username} role={user.role} size="xl" isOnline={user.is_online} />
+            <UserAvatar username={user.username} url={user.avatar_url} role={user.role} size="xl" isOnline={user.is_online} />
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-2xl font-black text-white">{user.username}</h1>
@@ -122,7 +124,7 @@ export function ProfilePage() {
                 to="/settings"
                 className="rounded-lg border border-[#353a4c] bg-[#1e212b] px-4 py-2 text-xs font-bold text-white hover:border-[#c2f538]"
               >
-                Edit Profile & Signature
+                Edit Profile & Picture
               </Link>
             ) : (
               <>
@@ -288,11 +290,15 @@ export function ProfilePage() {
                   onClick={() => setLightboxIdx(idx)}
                   className="aspect-video rounded-lg overflow-hidden border border-[#2f3444] bg-black relative cursor-pointer group"
                 >
-                  <img
-                    src={m.thumbnail_url || (m.media_type === 'before_after' ? m.secondary_url || m.url : m.url)}
-                    alt=""
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                  />
+                  {mediaThumbnail(m) ? (
+                    <img
+                      src={mediaThumbnail(m)}
+                      alt=""
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                    />
+                  ) : (
+                    <div className="grid place-items-center w-full h-full bg-[#191e24]"><Film size={28} className="text-[#c2f538]" /></div>
+                  )}
                   <span className="absolute bottom-1 left-1 right-1 bg-black/75 rounded px-1.5 py-0.5 text-[10px] text-white truncate flex items-center gap-1">
                     <Film className="w-2.5 h-2.5 text-[#c2f538] shrink-0" /> {m.title || m.thread_title}
                   </span>

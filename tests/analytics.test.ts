@@ -43,6 +43,7 @@ test('campaign, direct return, OAuth and private routes', () => {
     assert.equal(publicPage(path), '');
   }
   assert.equal(publicPage('/t/never-log-this-title'), '/t/thread');
+  for (const path of ['/start','/members','/upgrades']) assert.equal(publicPage(path),path);
   assert.equal(visit({ ...body, signup: true }, '', '', now), undefined);
   assert.equal(visit({ ...body, views: 500 }, '', '', now), undefined);
   assert.equal(botCategory('crawler', 'Googlebot'), 'Search crawlers');
@@ -166,7 +167,7 @@ test('local collector, conversion, deduplication, volume cap, expiry and outage 
   } finally {
     process.chdir(cwd);
     process.env = env;
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
 
@@ -207,5 +208,118 @@ test('Netlify collector and scheduled compaction with disposable local Blobs', a
     await server.stop();
     process.env = env;
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('profile privacy, trusted network, time updates, date boundaries and filtered summaries', async () => {
+  const cwd = process.cwd(), env = { ...process.env };
+  const dir = mkdtempSync(join(tmpdir(), 'hb-visit-profiles-'));
+  try {
+    process.chdir(dir);
+    Object.assign(process.env, { NETLIFY: '', AWS_LAMBDA_FUNCTION_NAME: '', HB_ANALYTICS: '1', HOMEBREWT_ORIGIN: 'https://homebrewt.com' });
+    const { groupVisits, visitFilters } = await import('../server/lib/visit-report.ts');
+    const start = Date.now() - 135000;
+    const payload = {
+      ...body, stats: { page: '/guides', seconds: 45 }, journey: JSON.stringify({ ...journey, since: start }),
+      profile: { started: start, elapsed: 0, path: '/guides', referrer: 'https://test:secret@www.example.org/article?hidden=yes#foo',
+        username: 'fake', ip: '192.0.2.1', city: 'fake', screen: '1024x768', timezone: 'Europe/Paris', language: 'fr-FR',
+        source: 'newsletter', medium: 'email', campaign: 'welcome' },
+    };
+    const headers = new Headers({ 'content-type':'application/json', origin: 'https://homebrewt.com',
+      cookie:'hb_metrics=v2', 'x-forwarded-for':'192.0.2.1', 'user-agent':'Mozilla/5.0 (X11; Linux x86_64) Firefox/120.2' });
+    const network = { ip:'2001:db8::42', geo:{ country:{ code:'FR', name:'France' }, city:'Paris', subdivision:{ name:'Ile-de-France' } } };
+    const send = () => collect(JSON.stringify(payload),headers,network);
+    assert.equal(await send(),204);
+    headers.set('cookie','hb_metrics=v3');
+    for(const signal of ['dnt','sec-gpc']){
+      headers.set(signal,'1');
+      assert.equal(await send(),204);
+      headers.delete(signal);
+    }
+    assert.equal((await readDay(utcDay(start))).events.length,0);
+    for(const privatePath of ['/messages','/admin','/search?q=secret','/settings']){
+      payload.profile.path = privatePath;
+      assert.equal(await send(),400);
+    }
+    payload.profile.path = '/guides';
+    await send();
+    payload.profile.elapsed = 120000;
+    await send();
+    payload.profile.elapsed = 60000;
+    await send();
+    const { events } = await readDay(utcDay(start));
+    assert.equal(events.length,1);
+    const v = events[0];
+    assert('session' in v && v.profile);
+    assert.equal(v.profile.ended - v.profile.started,120000);
+    assert.equal(v.profile.ip,network.ip);
+    assert.equal(v.profile.username,'');
+    assert.equal(v.profile.referrer,'https://www.example.org/article');
+    assert.equal(v.profile.domain,'example.org');
+    assert.equal(v.profile.browserVersion,'120.2');
+    assert.doesNotMatch(JSON.stringify(v.profile),/fake|secret|hidden|192\.0\.2\.1/);
+    const day = utcDay(start);
+    const query = { from:day, to:day, country:'FR', device:'Desktop', referrer:'EXAMPLE' };
+    const filters = visitFilters(query)!;
+    const midnight = Date.parse(day);
+    const earlier = { ...v, at:midnight-500, profile:{...v.profile, path:'/about', started:midnight-500, ended:midnight} };
+    const report = groupVisits([v,earlier],filters,false);
+    assert('rows' in report);
+    assert.equal(report.total,1);
+    assert.equal(report.rows[0].views,2);
+    assert.equal(report.rows[0].landing,'/about');
+    assert.equal(report.rows[0].exit,'/guides');
+    assert.equal(report.average,v.profile.ended-earlier.at);
+    for(const change of [{country:'US'},{device:'Tablet'},{referrer:'missing'},{from:utcDay(start-DAY),to:utcDay(start-DAY)}]){
+      assert.equal(groupVisits([v],visitFilters({...query,...change})!,false).total,0);
+    }
+    for(const change of [{to:'2026-02-31'},{page:'-1'},{session:'invalid'},{from:utcDay(start-40*DAY)}]){
+      assert.equal(visitFilters({...query,...change}),null);
+    }
+    const records=Array.from({length:51},(_,i)=>({...v,session:digest(String(i))}));
+    const paged=groupVisits(records,{...filters,page:3},false);
+    assert('rows' in paged && paged.rows.length===11 && paged.pages===3);
+    const history=groupVisits(Array(51).fill(v),{...filters,page:2,session:v.session},false);
+    assert(Array.isArray(history.pages) && history.pages.length===1);
+    await maintain(start + DAY * 32);
+    assert.equal((await readDay(day)).events.length,0);
+    assert.doesNotMatch(readFileSync(join(dir,'data','analytics','daily',day),'utf8'),/Paris|2001:db8|example.org/);
+  } finally {
+    process.chdir(cwd);
+    process.env=env;
+    rmSync(dir,{recursive:true,force:true});
+  }
+});
+
+test('edge crawler forwards trusted geo with a public path, no login cookie or raw query', async () => {
+  const { default: observe } = await import('../netlify/edge-functions/analytics.ts');
+  const original = globalThis.fetch;
+  const messages: Request[] = [];
+  const tasks: Promise<unknown>[] = [];
+  try {
+    Object.assign(globalThis,{Netlify:{env:{get:(key:string)=>key==='HB_ANALYTICS'?'1':'fixture-key'}}});
+    globalThis.fetch=async(input,init)=>{
+      messages.push(new Request(input,init));
+      return new Response(null,{status:204});
+    };
+    for (const path of ['/admin','/messages','/start?utm_source=test&secret=ignored']) {
+      observe(new Request('https://homebrewt.com'+path,{headers:{
+        'netlify-agent-category':'crawler','user-agent':'Googlebot/2.1',cookie:'hb_session=secret',
+        referer:'https://example.org/secret?session=bad',
+      }}),{ip:'192.0.2.12',geo:{city:'Boston',country:{code:'US'}},waitUntil:job=>tasks.push(job)});
+    }
+    await Promise.all(tasks);
+    assert.equal(messages.length,1);
+    assert.equal(messages[0].headers.get('cookie'),null);
+    assert.equal(messages[0].headers.get('x-hb-edge'),'fixture-key');
+    const data=await messages[0].json();
+    assert.equal(data.network.ip,'192.0.2.12');
+    assert.equal(data.network.geo.city,'Boston');
+    assert.equal(data.path,'/start');
+    assert.equal(data.source,'test');
+    assert.doesNotMatch(JSON.stringify(data),/secret|ignored/);
+  } finally {
+    globalThis.fetch=original;
+    Reflect.deleteProperty(globalThis,'Netlify');
   }
 });

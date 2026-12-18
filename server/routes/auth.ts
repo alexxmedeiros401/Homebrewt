@@ -18,6 +18,11 @@ import socialRoutes, { enabledProviders } from './social.ts';
 import { isTranslationConfigured, translationModel } from '../lib/translate.ts';
 import { recordMember } from '../lib/analytics-members.ts';
 import { enabled } from '../lib/analytics-store.ts';
+import { avatarPng, changeAvatar } from '../lib/avatar.ts';
+
+import { checkCode, hasLink, ipLimit, limit, mailReady, protectedSignup, sendCode } from '../lib/protection.ts';
+import { r2Enabled } from '../lib/media.ts';
+import { newcomer } from '../../shared/media.ts';
 
 const router = Router();
 
@@ -60,6 +65,9 @@ router.get('/me', (req: AuthedRequest, res) => {
       marketplace_live: isMarketplaceLive(),
       registration_open: getSetting('registration_open', 'true') === 'true',
       social_providers: enabledProviders(),
+      turnstile_key: process.env.HB_TURNSTILE_KEY || null,
+      email_signup: !protectedSignup() || (mailReady() && !!process.env.HB_TURNSTILE_KEY),
+      direct_media: r2Enabled(),
       analytics_enabled: enabled(),
       translation_enabled: isTranslationConfigured(),
       translation_model: translationModel(),
@@ -69,7 +77,9 @@ router.get('/me', (req: AuthedRequest, res) => {
   });
 });
 
+router.post('/verification-code', sendCode);
 router.post('/register', (req, res) => {
+  if (!ipLimit(req, res, 'register', 12, 3600)) return;
   if (getSetting('registration_open', 'true') !== 'true') {
     res.status(403).json({ error: 'Registrations are currently closed.' });
     return;
@@ -80,6 +90,9 @@ router.post('/register', (req, res) => {
   const password = String(req.body?.password || '');
   const engineTags = Array.isArray(req.body?.engine_tags) ? req.body.engine_tags.slice(0, 6) : [];
   const aiStackTags = Array.isArray(req.body?.ai_stack_tags) ? req.body.ai_stack_tags.slice(0, 8) : [];
+  if ([...engineTags, ...aiStackTags].some(tag => typeof tag !== 'string' || tag.length > 64 || hasLink(tag))) {
+    return res.status(400).json({ error: 'Use short names without links for engine and AI tags.' });
+  }
 
   if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username)) {
     res.status(400).json({ error: 'Username must be 3–24 letters, numbers, underscores, or hyphens.' });
@@ -100,6 +113,7 @@ router.post('/register', (req, res) => {
     return;
   }
 
+  if (!checkCode(req,res,email)) return;
   const result = db
     .prepare(
       `INSERT INTO users (username, email, password_hash, engine_tags, ai_stack_tags, custom_title)
@@ -125,6 +139,7 @@ router.post('/register', (req, res) => {
 
 router.post('/login', (req, res) => {
   const identifier = String(req.body?.identifier || req.body?.username || '').trim();
+  if (!ipLimit(req,res,'login',30,900)) return;
   const password = String(req.body?.password || '');
 
   const userRow = queryOne<Record<string, any>>(
@@ -193,8 +208,21 @@ router.post('/logout', (req, res) => {
   res.json({ ok: true });
 });
 
+router.patch('/avatar', requireAuth, async (req: AuthedRequest, res) => {
+  if (!limit(res,'avatar',String(req.user!.id),12,3600)) return;
+  const pixels = req.body?.pixels;
+  const png = avatarPng(pixels);
+  if (pixels !== null && !png) {
+    res.status(400).json({ error: 'Invalid profile picture. Choose another image.' });
+    return;
+  }
+  const { id, avatar_url } = req.user!;
+  res.json({ avatar_url: await changeAvatar(id, avatar_url, png) });
+});
+
 router.patch('/preferences', requireAuth, (req: AuthedRequest, res) => {
   const u = req.user!;
+  if (newcomer(u) && hasLink(JSON.stringify(req.body || {}))) return res.status(403).json({error:'Profile links unlock after three posts and a day of membership.'});
   const bio = typeof req.body?.bio === 'string' ? req.body.bio.slice(0, 500) : u.bio;
   const location = typeof req.body?.location === 'string' ? req.body.location.slice(0, 80) : u.location;
   const website = typeof req.body?.website === 'string' ? req.body.website.slice(0, 160) : u.website;
@@ -273,7 +301,7 @@ router.post('/upgrade-jrvip', requireAuth, (req: AuthedRequest, res) => {
   awardEligibleTrophies(u.id);
   const updated = queryOne<Record<string, any>>('SELECT * FROM users WHERE id = ?', u.id)!;
   res.json({
-    message: 'Welcome to Jr. VIP! Signature links, 100MB uploads, Thread Bump, and Jr. VIP Lounge are now unlocked.',
+    message: 'Welcome to Jr. VIP! Signature links, larger uploads, Thread Bump, and Jr. VIP Lounge are now unlocked.',
     user: {
       ...serializeUser(updated, true),
       email: updated.email,

@@ -47,6 +47,7 @@ import { usePageMeta } from '../lib/usePageMeta';
 import { BRAND_DESCRIPTION, BRAND_TITLE, SITE_NAME } from '../../shared/seo-content';
 import { trendWindow, trendWindows } from '../../shared/discussions';
 import { MediaLightbox } from '../components/MediaLightbox';
+import { TopicBar } from '../components/TopicBar';
 import { ForumDialog } from '../components/ForumDialog';
 import { Portrait } from '../components/PixelArt';
 import { SocialButtons } from '../components/SocialAuth';
@@ -428,11 +429,7 @@ export function FollowingSignIn() {
   const { openAuthModal, site } = useAuth();
   return (
     <div className="following-login">
-      <div className="following-faces" aria-hidden="true">
-        <Portrait name="PixelRook" size={40} />
-        <Portrait name="IndieMilo" size={48} />
-        <Portrait name="ShaderWarden" size={40} />
-      </div>
+      <UsersRound className="mx-auto mb-4 lime" size={36} aria-hidden="true" />
       <h2>Sign in to see your feed</h2>
       <p>Catch up on threads from developers you follow.</p>
       <div className="following-options">
@@ -641,7 +638,7 @@ function Feed({ locationKey }: { locationKey: string }) {
         !list.length ||
         panel ||
         document.querySelector('[role=dialog],dialog[open]') ||
-        (e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')
+        (e.target as HTMLElement).closest('input,textarea,select,[contenteditable],.topic-bar')
       )
         return;
       const k = e.key.toLowerCase();
@@ -824,17 +821,7 @@ function Feed({ locationKey }: { locationKey: string }) {
                   : board.summary}
               </p>
             )}
-            <div role="group" aria-label={'Filter ' + title + ' by topic'}>
-              <button aria-pressed={!subject} onClick={() => change('subject', '')}>{tr('all_topics')}</button>
-              {board.topics
-                .map((tp, idx) => ({ tp, idx }))
-                .filter(({ tp }) => supportsPlatform(board, platform, tp))
-                .map(({ tp, idx }) => (
-                  <button key={tp} aria-pressed={tp === subject} onClick={() => change('subject', tp)}>
-                    {lang !== 'en' ? getTranslation('catalog', `topic:${board.id}:${idx}`)?.text || tp : tp}
-                  </button>
-                ))}
-            </div>
+            <TopicBar board={board} platform={platform} selected={subject} select={value => change('subject', value)} />
           </div>
         )}
         {key && key.platforms.length > 1 && (
@@ -903,13 +890,13 @@ function Feed({ locationKey }: { locationKey: string }) {
           </div>
         ) : list.length === 0 ? (
           <div className="empty">
-            <SearchX size={28} />
+            {activeFilters.length ? <SearchX size={28} /> : <MessageSquare size={26} />}
             <h2>
               {lane === 'Unread'
                 ? 'You’re caught up'
                 : activeFilters.length > 0
                   ? 'No matching threads'
-                  : 'Be the first to post here'}
+                  : board?.id === 'notice' ? 'No announcements yet' : 'No threads yet'}
             </h2>
             {activeFilters.length > 0 ? (
               <button className="secondary" onClick={clear}>
@@ -917,7 +904,7 @@ function Feed({ locationKey }: { locationKey: string }) {
               </button>
             ) : (
               <>
-                <p>Ask a question, share a build or show what you’ve tried.</p>
+                {board?.id !== 'notice' && <p>Start the conversation with a question or a project update.</p>}
                 {board?.id !== 'notice' && <NewThread params={postArgs} />}
               </>
             )}

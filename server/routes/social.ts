@@ -4,6 +4,8 @@ import { createSession, SESSION_COOKIE, sessionOptions, verifyPassword } from '.
 import { recordMember } from '../lib/analytics-members.ts';
 import { authorization, providerConfig, seal, unseal, verifyCode, type Config } from '../lib/social.ts';
 
+import { ipLimit } from '../lib/protection.ts';
+
 const router = Router();
 export const enabledProviders = () => ['google', 'apple'].filter(name => providerConfig(name));
 const registrationOpen = () => getSetting('registration_open', 'true') === 'true';
@@ -120,6 +122,7 @@ async function complete(req: Request, res: Response) {
   const { email, owner, subject } = claims;
   const linking = typeof owner === 'number';
   if (req.method === 'GET') return res.json({ linking });
+  if (!ipLimit(req,res,'social-finish',15,3600)) return;
   const username = String(req.body?.username || '').trim();
   if (identity(config, subject)) return res.status(409).json({ error: 'Already connected. Please sign in again.' });
   if (linking) {

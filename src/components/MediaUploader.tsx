@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { Film, Image as ImageIcon, Layers, Link2, Plus, Trash2, Upload } from 'lucide-react';
 import { uploadMediaFile } from '../lib/api';
+import { uploadDirect } from '../lib/direct-media';
+import { allowance } from '../../shared/media';
 import { useAuth } from '../context/AuthContext';
 import type { MediaType } from '../../shared/types';
 
@@ -8,6 +10,7 @@ export interface PendingMediaAttachment {
   media_type: MediaType;
   url: string;
   secondary_url?: string;
+  thumbnail_url?: string;
   title: string;
   caption: string;
   mime_type?: string;
@@ -16,11 +19,15 @@ export interface PendingMediaAttachment {
 export function MediaUploader({
   items,
   onChange,
+  onBusy,
 }: {
   items: PendingMediaAttachment[];
   onChange: (next: PendingMediaAttachment[]) => void;
+  onBusy: (busy:boolean)=>void;
 }) {
-  const { toast } = useAuth();
+  const { toast, user, site } = useAuth();
+  const [progress,setProgress]=useState(0);
+  const rules=user ? allowance(user) : null;
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [mode, setMode] = useState<'upload' | 'embed' | 'compare'>('upload');
@@ -30,31 +37,39 @@ export function MediaUploader({
   const [afterUrl, setAfterUrl] = useState('');
 
   const handleFiles = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
+    if (!files || files.length === 0 || uploading || !rules) return;
+    if (items.length+files.length>rules.attachments) return toast('Up to '+rules.attachments+' attachments per post.','error');
     setUploading(true);
+    onBusy(true);
     try {
       const added: PendingMediaAttachment[] = [];
       for (const file of Array.from(files)) {
-        const res = await uploadMediaFile(file);
+        setProgress(0);
+        const max=file.type.startsWith('video/')?rules.video:rules.image;
+        if (site.direct_media && file.size>max*1048576) throw new Error('This file exceeds your '+max+' MB limit.');
+        const res = site.direct_media ? await uploadDirect(file,setProgress) : await uploadMediaFile(file);
         added.push({
           media_type: res.media_type,
           url: res.url,
+          thumbnail_url: res.thumbnail_url,
           title: res.original_name.replace(/\.[^.]+$/, ''),
           caption: '',
           mime_type: res.mime_type,
         });
+        onChange([...items, ...added]);
       }
-      onChange([...items, ...added]);
       toast(`Uploaded ${added.length} media file(s)!`, 'success');
     } catch (e: any) {
       toast(e.message || 'Upload failed', 'error');
     } finally {
       setUploading(false);
+      onBusy(false);
       if (fileRef.current) fileRef.current.value = '';
     }
   };
 
   const addExternal = () => {
+    if (rules && items.length>=rules.attachments) return toast('Attachment limit reached.','error');
     const clean = extUrl.trim();
     if (!clean) return;
     const isVideoEmbed = /(youtube\.com|youtu\.be|vimeo\.com|loom\.com)/i.test(clean);
@@ -73,6 +88,7 @@ export function MediaUploader({
   };
 
   const addBeforeAfter = () => {
+    if (rules && items.length>=rules.attachments) return toast('Attachment limit reached.','error');
     if (!beforeUrl.trim() || !afterUrl.trim()) return;
     onChange([
       ...items,
@@ -90,7 +106,7 @@ export function MediaUploader({
   };
 
   return (
-    <div className="rounded-lg border border-[#2f3342] bg-[#13151c] p-3 space-y-3">
+    <fieldset disabled={uploading} className="rounded-lg border border-[#2f3342] bg-[#13151c] p-3 space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
           <Film className="w-3.5 h-3.5 text-[#c2f538]" /> Attach Screenshots, Videos & Sliders ({items.length})
@@ -134,16 +150,17 @@ export function MediaUploader({
             ref={fileRef}
             type="file"
             multiple
-            accept="image/*,video/mp4,video/webm,video/quicktime"
+            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
             className="hidden"
             onChange={(e) => handleFiles(e.target.files)}
           />
           <Upload className="w-6 h-6 mx-auto text-[#c2f538] mb-1.5" />
           <div className="text-xs font-semibold text-slate-200">
-            {uploading ? 'Uploading to Homebrewt Media Server...' : 'Drop screenshots or gameplay videos here, or click to browse'}
+            {uploading ? 'Uploading... '+progress+'%' : 'Drop screenshots or gameplay videos here, or click to browse'}
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5">
-            PNG, JPG, WEBP, GIF, MP4, WEBM supported • Auto-indexed in Thread Media Lightbox
+            PNG, JPG, WebP, GIF, MP4, WebM and MOV
+            {site.direct_media && rules && <p>{rules.attachments} files per post · {rules.image} MB per image · {rules.video} MB per video · {rules.daily} MB per 24 hours including thumbnails</p>}
           </div>
         </div>
       )}
@@ -261,6 +278,6 @@ export function MediaUploader({
           ))}
         </div>
       )}
-    </div>
+    </fieldset>
   );
 }

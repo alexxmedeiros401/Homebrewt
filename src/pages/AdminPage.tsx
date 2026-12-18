@@ -22,7 +22,7 @@ export function AdminPage() {
   const [data, setData] = useState<any>(null);
   const [translationStats, setTranslationStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'marketplace' | 'reports' | 'users' | 'forums' | 'analytics'>(MARKETPLACE_RELEASED ? 'marketplace' : 'reports');
+  const [tab, setTab] = useState<'marketplace' | 'reports' | 'users' | 'forums' | 'analytics'>(new URLSearchParams(location.search).get('tab') === 'analytics' ? 'analytics' : MARKETPLACE_RELEASED ? 'marketplace' : 'reports');
   const [noticeText, setNoticeText] = useState('');
 
   // Create Forum Board form
@@ -140,7 +140,7 @@ export function AdminPage() {
             ['Posts', data.stats.posts],
             ['Media', data.stats.media],
             ['Blueprints', data.stats.blueprints],
-            ['Open Reports', data.stats.open_reports],
+            ['Open Reports', data.stats.open_reports + data.held.length],
             ...(translationStats ? [['Cached Translations', translationStats.cached_entries]] : []),
             ...(MARKETPLACE_RELEASED ? [['Staged BSTs', data.stats.staged_listings], ['Waitlist', data.stats.waitlist_count]] : []),
           ].map(([k, v]) => (
@@ -237,14 +237,20 @@ export function AdminPage() {
       <div className="flex flex-wrap gap-1.5">
         {[
           ...(MARKETPLACE_RELEASED ? [['marketplace', `Marketplace Vault (${data.listings.length} BSTs • ${data.waitlist.length} Waitlist)`]] : []),
-          ['reports', `Mod Reports (${data.stats.open_reports} open)`],
+          ['reports', `Mod Reports (${data.stats.open_reports + data.held.length} open)`],
           ['users', `Members & Ranks (${data.users.length})`],
           ['forums', `Boards & Categories (${data.forums.length})`],
           ...(data.is_admin ? [['analytics', 'Analytics']] : []),
         ].map(([k, lbl]) => (
           <button
             key={k}
-            onClick={() => setTab(k as any)}
+            onClick={() => {
+              setTab(k as any);
+              const url = new URL(location.href);
+              if (k === 'analytics') url.searchParams.set('tab', k);
+              else url.searchParams.delete('tab');
+              history.replaceState(history.state, '', url);
+            }}
             className={`rounded-lg px-3.5 py-2 text-xs font-bold cursor-pointer ${
               tab === k ? 'bg-[#c2f538] text-[#141518]' : 'border border-[#2f3342] bg-[#17171a] text-slate-300'
             }`}
@@ -263,7 +269,7 @@ export function AdminPage() {
         <div className="space-y-4">
           <div className="hb-card overflow-hidden">
             <div className="px-4 py-3 border-b border-[#282c38] bg-[#1b1d26] text-xs font-black uppercase text-white">
-              Staged BST Listings — BHW-Style Technical Review Queue
+              Staged BST Listings | BHW-Style Technical Review Queue
             </div>
             <div className="divide-y divide-[#252834]">
               {data.listings.map((l: any) => (
@@ -296,7 +302,7 @@ export function AdminPage() {
                           method: 'PATCH',
                           body: JSON.stringify({
                             status: 'approved_staged',
-                            mod_review_notes: `Staff Verified & Approved by ${user.username} — Staged for Launch.`,
+                            mod_review_notes: `Staff Verified & Approved by ${user.username}. Staged for Launch.`,
                           }),
                         });
                         toast('Listing Approved & Staged!', 'success');
@@ -365,8 +371,25 @@ export function AdminPage() {
       {/* Tab: Mod Reports */}
       {tab === 'reports' && (
         <div className="hb-card divide-y divide-[#252834]">
-          {data.reports.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-400">Clean queue — zero reports!</div>
+          {data.held.map((item:any)=>{
+            const body=JSON.parse(item.payload);
+            const review=async (decision:string)=>{
+              try {
+                await apiFetch('/api/admin/held/'+item.id,{method:'POST',body:JSON.stringify({decision})});
+                toast(decision==='approve'?'Published as '+item.username:'Submission rejected','success');
+                load();
+              } catch(e) { toast((e as Error).message,'error'); }
+            };
+            return <section key={item.id} className="p-4 space-y-3 text-sm">
+              <strong className="text-[#c2f538]">Link review · {item.username} · {item.thread_id?'Reply to #'+item.thread_id:'New thread'}</strong>
+              <h3>{body.title}</h3><p className="whitespace-pre-wrap break-words">{body.content}</p>
+              <details><summary>All submission fields</summary><pre className="whitespace-pre-wrap break-all">{JSON.stringify(body,null,2)}</pre></details>
+              <button className="text-[#c2f538] p-2" onClick={()=>review('approve')}>Approve and publish</button>
+              <button className="text-rose-300 p-2" onClick={()=>review('reject')}>Reject</button>
+            </section>;
+          })}
+          {data.reports.length === 0 && data.held.length === 0 ? (
+            <div className="p-8 text-center text-xs text-slate-400">No open reports.</div>
           ) : (
             data.reports.map((r: any) => (
               <div key={r.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">

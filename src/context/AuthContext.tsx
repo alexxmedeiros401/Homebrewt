@@ -8,6 +8,9 @@ export interface SiteInfo {
   global_notice: string;
   marketplace_live: boolean;
   registration_open: boolean;
+  direct_media?: boolean;
+  turnstile_key?: string | null;
+  email_signup?: boolean;
   analytics_enabled?: boolean;
   social_providers: ('google' | 'apple')[];
   translation_enabled?: boolean;

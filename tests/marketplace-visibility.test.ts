@@ -13,7 +13,7 @@ if (process.env.HB_PRELAUNCH_FIXTURE) {
   const { seedIfEmpty } = await import('../server/lib/seed.ts');
   const { createApp } = await import('../server/app.ts');
   await initLocalDb();
-  seedIfEmpty(false);
+  seedIfEmpty(false, { examples: true });
   const invoke = serverless(createApp());
   async function check(route: string, expected = 200, method = 'GET') {
     const [pathname, q] = route.split('?');

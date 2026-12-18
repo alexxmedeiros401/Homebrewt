@@ -8,6 +8,7 @@ import { getStore } from '@netlify/blobs';
 import { IS_NETLIFY, UPLOADS_DIR } from './lib/db.ts';
 import { attachAuth } from './lib/auth.ts';
 import authRoutes from './routes/auth.ts';
+import mediaRoutes, { mediaOrigin, publicLegacy } from './lib/media.ts';
 import forumRoutes from './routes/forums.ts';
 import discussionRoutes from './routes/discussions.ts';
 import threadRoutes from './routes/threads.ts';
@@ -26,10 +27,10 @@ export function createApp() {
   app.use(cors({ origin: process.env.HOMEBREWT_ORIGIN?.trim().replace(/\/$/, '') || false, credentials: true }));
   app.use(cookieParser());
   if (!IS_NETLIFY) {
-    app.post('/api/analytics/collect', express.text({ type: 'application/json', limit: '4kb' }), async (req, res) => {
+    app.post('/api/analytics/collect', express.text({ type: 'application/json', limit: '8kb' }), async (req, res) => {
       const headers = new Headers();
-      for (const name of ['origin','content-type','user-agent','sec-gpc','dnt']) headers.set(name, req.get(name) || '');
-      res.status(await collect(req.body || '', headers, '', true)).end();
+      for (const name of ['origin','content-type','user-agent','sec-gpc','dnt','cookie']) headers.set(name, req.get(name) || '');
+      res.status(await collect(req.body || '', headers, { ip: req.socket.remoteAddress }, true)).end();
     });
   }
   app.use(express.json({ limit: '10mb' }));
@@ -42,13 +43,12 @@ export function createApp() {
     next();
   });
 
-  app.use(attachAuth);
-
-  // Serve dynamic user uploads from Netlify Blobs when running on Netlify
+  // Public upload requests do not need a forum session or a database snapshot.
   if (IS_NETLIFY) {
     app.get('/uploads/:filename', async (req, res) => {
       try {
         const key = path.basename(String(req.params.filename));
+        if (publicLegacy(key)) return res.redirect(307,mediaOrigin()+'/legacy/'+key);
         const store = getStore({ name: 'homebrewt-uploads', consistency: 'strong' });
         const entry = await store.getWithMetadata(key, { type: 'arrayBuffer' });
         if (!entry || !entry.data) {
@@ -58,7 +58,22 @@ export function createApp() {
         const ct = String((entry.metadata as any)?.contentType || 'application/octet-stream');
         res.setHeader('Content-Type', ct);
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        res.send(Buffer.from(entry.data as ArrayBuffer));
+        const bytes = Buffer.from(entry.data as ArrayBuffer);
+        if (ct.startsWith('video/') || ct === 'application/octet-stream') {
+          res.set('Accept-Ranges', 'bytes');
+          const range = req.method === 'GET' && !req.headers['if-range'] && req.range(bytes.length);
+          if (range === -1) {
+            res.status(416).set('Content-Range', 'bytes */' + bytes.length).end();
+            return;
+          }
+          if (Array.isArray(range) && range.type === 'bytes' && range.length === 1) {
+            const { start, end } = range[0];
+            res.status(206).set('Content-Range', `bytes ${start}-${end}/${bytes.length}`)
+              .send(bytes.subarray(start, end + 1));
+            return;
+          }
+        }
+        res.send(bytes);
       } catch (err) {
         console.error('[Uploads Blob Error]', err);
         res.status(500).json({ error: 'Failed to serve upload' });
@@ -82,10 +97,12 @@ export function createApp() {
     );
   }
 
+  app.use(attachAuth);
   app.get('/api/health', (_req, res) =>
     res.json({ ok: true, name: 'Homebrewt.com API', runtime: IS_NETLIFY ? 'netlify' : 'local' }),
   );
   app.use('/api/auth', authRoutes);
+  app.use('/api', mediaRoutes);
   app.use('/api', forumRoutes);
   app.use('/api', discussionRoutes);
   app.use('/api', threadRoutes);

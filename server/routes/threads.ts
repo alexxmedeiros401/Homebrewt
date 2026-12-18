@@ -1,11 +1,15 @@
 import { publicPost, visibleForums } from '../lib/visibility.ts';
-import { Router } from 'express';
+import { Router, type Response } from 'express';
+import { guardWrite, limit, type Submission } from '../lib/protection.ts';
+import { validAttachments } from '../lib/media.ts';
+import { readableForumIds } from '../lib/visibility.ts';
 import { db, isMarketplaceLive, queryAll, queryOne, safeJsonParse, slugify } from '../lib/db.ts';
 import {
   type AuthedRequest,
   awardEligibleTrophies,
   createNotification,
   requireAuth,
+  requireStaff,
   serializeUser,
 } from '../lib/auth.ts';
 import { hasRoleAccess } from '../lib/ranks.ts';
@@ -346,7 +350,8 @@ router.get('/threads/:slugOrId', (req: AuthedRequest, res) => {
 });
 
 // POST /api/threads — Create Thread with Media, Prompt Blueprint, Poll & Devlog Metadata
-router.post('/threads', requireAuth, (req: AuthedRequest, res) => {
+router.post('/threads', requireAuth, (req: AuthedRequest, res) => publishThread(req,res));
+function publishThread(req:Submission,res:Response,reviewed=false) {
   const u = req.user!;
   const forumId = Number(req.body?.forum_id);
   const title = String(req.body?.title || '').trim();
@@ -387,11 +392,13 @@ router.post('/threads', requireAuth, (req: AuthedRequest, res) => {
     res.status(403).json({ error: 'This forum is locked.' });
     return;
   }
-  if (!hasRoleAccess(u.role, (forum.min_role_post || 'member') as UserRole)) {
+  if (!readableForumIds(u.role).includes(forumId) || !hasRoleAccess(u.role, (forum.min_role_post || 'member') as UserRole)) {
     res.status(403).json({ error: `Requires ${String(forum.min_role_post).toUpperCase()} rank to start threads here.` });
     return;
   }
 
+  if (!validAttachments(u,mediaList)) return res.status(400).json({error:'Invalid attachment, owner or attachment count.'});
+  if (!reviewed && !guardWrite(req,res,'thread',content)) return;
   const slug = `${slugify(title)}-${Date.now().toString(36)}`;
   const tRes = db
     .prepare(
@@ -501,10 +508,11 @@ router.post('/threads', requireAuth, (req: AuthedRequest, res) => {
   }
 
   res.status(201).json({ id: threadId, slug, post_id: postId });
-});
+}
 
 // POST /api/threads/:id/posts — Reply to Thread
-router.post('/threads/:id/posts', requireAuth, (req: AuthedRequest, res) => {
+router.post('/threads/:id/posts', requireAuth, (req:AuthedRequest,res)=>publishReply(req,res));
+function publishReply(req:Submission,res:Response,reviewed=false) {
   const u = req.user!;
   const threadId = Number(req.params.id);
   const content = String(req.body?.content || '').trim();
@@ -517,7 +525,7 @@ router.post('/threads/:id/posts', requireAuth, (req: AuthedRequest, res) => {
     return;
   }
 
-  const thread = queryOne<Record<string, any>>('SELECT * FROM threads WHERE id = ?', threadId);
+  const thread = findThreadByParam(String(threadId));
   if (!thread) {
     res.status(404).json({ error: 'Thread not found.' });
     return;
@@ -527,6 +535,11 @@ router.post('/threads/:id/posts', requireAuth, (req: AuthedRequest, res) => {
     return;
   }
 
+  if (!readableForumIds(u.role).includes(Number(thread.forum_id)) || (!u.role_meta.isStaff && (thread.forum_locked || !hasRoleAccess(u.role, thread.min_role_post || 'member')))) {
+    return res.status(403).json({error:'You cannot reply in this forum.'});
+  }
+  if (!validAttachments(u,mediaList)) return res.status(400).json({error:'Invalid attachment, owner or attachment count.'});
+  if (!reviewed && !guardWrite(req,res,'reply',content,threadId)) return;
   const lastNumRow = queryOne<{ m: number }>('SELECT MAX(post_number) as m FROM posts WHERE thread_id = ?', threadId);
   const nextNum = Number(lastNumRow?.m || 0) + 1;
 
@@ -638,8 +651,30 @@ router.post('/threads/:id/posts', requireAuth, (req: AuthedRequest, res) => {
   }
 
   awardEligibleTrophies(u.id);
-  notifyIndexNow([`/t/${thread.slug}`]);
+  if (thread.min_role_read==='guest' && thread.category_read==='guest') notifyIndexNow([`/t/${thread.slug}`]);
   res.status(201).json({ id: postId, post_number: nextNum });
+}
+
+router.post('/admin/held/:id',requireStaff,(req:AuthedRequest,res)=>{
+  const held=queryOne<{id:number;thread_id:number|null;user_id:number;payload:string}>('SELECT * FROM held_posts WHERE id=?',req.params.id);
+  if (!held) return res.status(404).json({error:'Already reviewed.'});
+  const remove=()=>db.prepare('DELETE FROM held_posts WHERE id=?').run(held.id);
+  if (req.body?.decision==='reject') { remove(); return res.json({ok:true}); }
+  if (req.body?.decision!=='approve') return res.sendStatus(400);
+  const author=queryOne<Record<string,any>>('SELECT * FROM users WHERE id=? AND is_banned=0',held.user_id);
+  if (!author) return res.status(403).json({error:'Author is no longer eligible to post.'});
+  const submission:Submission={body:JSON.parse(held.payload),params:{id:String(held.thread_id)},user:serializeUser(author,true)};
+  db.exec('SAVEPOINT review');
+  try {
+    if (held.thread_id) publishReply(submission,res,true);
+    else publishThread(submission,res,true);
+    if (res.statusCode===201) remove();
+    else db.exec('ROLLBACK TO review');
+    db.exec('RELEASE review');
+  } catch (error) {
+    db.exec('ROLLBACK TO review; RELEASE review');
+    throw error;
+  }
 });
 
 // PATCH /api/posts/:id — Edit post with revision log
@@ -663,6 +698,7 @@ router.patch('/posts/:id', requireAuth, (req: AuthedRequest, res) => {
     return;
   }
 
+  if (!guardWrite(req,res,'edit',content)) return;
   db.prepare('INSERT INTO post_edits (post_id, editor_id, previous_content, reason) VALUES (?, ?, ?, ?)').run(
     postId,
     u.id,
@@ -886,6 +922,7 @@ router.post('/posts/:id/report', requireAuth, (req: AuthedRequest, res) => {
     res.status(400).json({ error: 'Please explain why you are reporting this post.' });
     return;
   }
+  if (!limit(res,'reports',String(req.user!.id),12,3600)) return;
   db.prepare("INSERT INTO reports (reporter_id, target_type, target_id, reason) VALUES (?, 'post', ?, ?)").run(
     req.user!.id,
     Number(req.params.id),
@@ -1023,6 +1060,7 @@ router.post('/threads/:id/playtests', requireAuth, (req: AuthedRequest, res) => 
     return;
   }
 
+  if (!guardWrite(req,res,'playtest',summary)) return;
   const clampScore = (v: unknown) => Math.min(5, Math.max(1, Number(v || 4)));
   const fpsAvg = req.body?.fps_avg ? Math.max(1, Math.min(999, Number(req.body.fps_avg))) : null;
 

@@ -6,7 +6,7 @@ import { Layout } from './components/Layout';
 import { ForumHomePage } from './pages/ForumHomePage';
 import { HomePage } from './pages/CombinedHomePage';
 import { BoardsPage } from './pages/BoardsPage';
-import { guidePath } from './lib/directory';
+import { StarterGuide } from './components/StarterGuide';
 import { ForumBoardPage } from './pages/ForumBoardPage';
 import { ThreadDetailPage } from './pages/ThreadDetailPage';
 import { NewThreadPage } from './pages/NewThreadPage';
@@ -64,7 +64,7 @@ export default function App() {
             <Route path="/boards/category/:category" element={<BoardsPage />} />
             <Route path="/boards/:topic" element={<ForumHomePage />} />
             <Route path="/explore/:channel" element={<ForumHomePage />} />
-            <Route path="/start" element={<Navigate to={guidePath} replace />} />
+            <Route path="/start" element={<StarterGuide />} />
             <Route path="/f/:slug" element={<ForumBoardPage />} />
             <Route path="/t/:slug" element={<ThreadDetailPage />} />
             <Route path="/new-thread" element={<NewThreadPage />} />
